@@ -32,9 +32,9 @@ Zależności systemów ASR instaluje się tylko tam, gdzie dany system będzie u
 
 Formaty WAV, FLAC, OGG i MP3 obsługuje pakiet `soundfile`, M4A — PyAV (instalowany razem z `faster-whisper`) albo `ffmpeg` w `PATH`.
 
-Do kompilacji sprawozdania potrzebna jest dystrybucja LaTeX z `latexmk` i LuaLaTeX (np. MiKTeX).
+Do kompilacji sprawozdania potrzebna jest dystrybucja LaTeX z LuaLaTeX (np. MiKTeX). `latexmk` jest opcjonalny — to skrypt Perla, więc bez zainstalowanego Perla (np. Strawberry Perl) kompilacja wywołuje LuaLaTeX bezpośrednio, dwa razy.
 
-**Bez karty NVIDIA** (tak przeprowadzono to badanie) oba modele lokalne działają na CPU: Whisper przez `faster-whisper` z `device = "cpu"`, a Parakeet przez `onnx-asr`. Żaden z nich nie używa wtedy karty graficznej. Czasy przetwarzania całego zbioru podaje sprawozdanie (rozdz. 7). Pomiar na karcie NVIDIA opisuje sekcja „Pomiar na GPU” niżej; oba modele trzeba wtedy uruchomić na tym samym GPU, bo inaczej pomiar czasu nie będzie porównywalny.
+**Bez karty NVIDIA** (tak przeprowadzono badanie główne) oba modele lokalne działają na CPU: Whisper przez `faster-whisper` z `device = "cpu"`, a Parakeet przez `onnx-asr`. Żaden z nich nie używa wtedy karty graficznej. Czasy przetwarzania całego zbioru podaje sprawozdanie (rozdz. 7). Pomiar na karcie NVIDIA (wykonany na laptopie z GeForce GTX 1650 Ti Max-Q, wyniki w `results/*/gpu.*`) opisuje sekcja „Pomiar na GPU” niżej; oba modele trzeba wtedy uruchomić na tym samym GPU, bo inaczej pomiar czasu nie będzie porównywalny.
 
 **Długie obciążenie CPU.** Komputer badawczy wyłączał się przy wielominutowym pełnym obciążeniu 8 wątków przez Whispera w `float32`, dlatego `config.toml` ogranicza oba systemy do `cpu_threads = 4`, Whisper używa `compute_type = "int8"` (ok. 2× mniej obliczeń; na próbce transkrypcje identyczne jak w `float32`), a między nagraniami jest przerwa `pause_s = 1` (nie wlicza się do pomiaru czasu). Przerwany przebieg wznawia się tym samym poleceniem.
 
@@ -78,7 +78,7 @@ Na komputerze z kartą NVIDIA (Windows, sterownik z obsługą CUDA 12, Python 3.
 
 1. Skopiuj cały folder `Cwiczenie-1` razem z `data/audio` (ok. 75 MB). Folder `nagrania-testowe` nie jest potrzebny.
 2. W folderze `Cwiczenie-1` uruchom `powershell -ExecutionPolicy Bypass -File .\pomiar-gpu.ps1`. Skrypt:
-   - tworzy środowisko `.venv` z `faster-whisper`, `onnx-asr` i `onnxruntime-gpu[cuda,cudnn]` (biblioteki CUDA i cuDNN instalują się jako pakiety pip, bez CUDA Toolkit),
+   - tworzy środowisko `.venv` z `faster-whisper`, `onnx-asr` i `onnxruntime-gpu[cuda,cudnn]==1.26.*` (biblioteki CUDA 12 i cuDNN 9 instalują się jako pakiety pip, bez CUDA Toolkit; nowsze onnxruntime-gpu przechodzą na CUDA 13, z którą CTranslate2 4.x nie działa — Whisper zgłasza wtedy brak `cublas64_12.dll`),
    - sprawdza kartę poleceniem `python -m asr_bench gpu-check`,
    - uruchamia po kolei `transcribe --system parakeet --profile gpu` i `transcribe --system whisper --profile gpu`.
 

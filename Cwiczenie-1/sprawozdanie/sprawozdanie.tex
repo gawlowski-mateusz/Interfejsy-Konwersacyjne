@@ -38,19 +38,11 @@
 \title{Interfejsy konwersacyjne\\[4pt]
   \Large Ćwiczenie 1. Badanie porównawcze systemów rozpoznawania mowy (ASR)\\[2pt]
   \large na potrzeby asystenta hurtowni części samochodowych Toyota/Lexus}
-\author{Mateusz Gawłowski}
+\author{Mateusz Gawłowski, Igor Wojtun}
 \date{\today}
 
 \begin{document}
 \maketitle
-
-\begin{abstract}
-\noindent
-Porównano dwa systemy rozpoznawania mowy uruchamiane lokalnie --- \wynik{whisper}{nazwa} i \wynik{parakeet}{nazwa} --- na wspólnej bazie nagrań roku (\zbior{wypowiedzi} wypowiedzi, \zbior{mowcy} mówców, \zbior{minuty}\,min) według dziewięciu kryteriów z wagami podanymi w opisie ćwiczenia, z dodatkową analizą informacji kluczowych dla projektowanego asystenta hurtowni części Toyota/Lexus: nazw modeli, oznaczeń części i intencji zamówienia.
-Whisper rozpoznaje mowę istotnie dokładniej (WER \wynik{whisper}{WER} wobec \wynik{parakeet}{WER}; nazwy własne \wynik{whisper}{NE} wobec \wynik{parakeet}{NE}; wypowiedzi z poprawną intencją i wszystkimi parametrami \wynik{whisper}{INTS} wobec \wynik{parakeet}{INTS}), a podpowiedzi słownictwa Toyota/Lexus dodatkowo poprawiają jego wynik w nagraniach motoryzacyjnych.
-Na procesorze jest jednak wielokrotnie wolniejszy (mediana opóźnienia \wynik{whisper}{LAT} wobec \wynik{parakeet}{LAT}), przez co w ocenie ważonej wygrywa Parakeet (\wynik{parakeet}{TOTAL} wobec \wynik{whisper}{TOTAL}\pkt).
-Dla asystenta hurtowni rekomendowany jest Whisper z podpowiedziami słownictwa i dopasowaniem rozmytym do katalogu, uruchomiony na GPU.
-\end{abstract}
 
 \tableofcontents
 
@@ -90,6 +82,7 @@ Parakeet-TDT-0.6b-v3 & \kod{onnx-asr} 0.12.0 --- oficjalne wagi NVIDIA w formaci
 \end{table}
 
 Oba modele uruchomiono na tym samym procesorze (AMD Ryzen 7 7700) z limitem 4 wątków i sekundową przerwą między nagraniami (niewliczaną do pomiaru), ponieważ komputer badawczy ma kartę graficzną AMD, a referencyjne implementacje obu modeli wymagają GPU NVIDIA. Limit wątków wprowadzono po tym, jak przy wielominutowym pełnym obciążeniu 8 wątków komputer kilkukrotnie się wyłączał.
+\ifgpu Jako drugi scenariusz sprzętowy oba modele uruchomiono na komputerze z kartą NVIDIA (p.~\ref{sec:gpu}); wyniki główne i ocena ważona dotyczą przebiegu na CPU.\fi
 Whisper działa w kwantyzacji \kod{int8} --- standardowej konfiguracji CPU dla \kod{faster-whisper}, która na próbce nagrań dawała transkrypcje identyczne z \kod{float32} przy około dwukrotnie krótszym czasie.
 
 % =====================================================================
@@ -195,7 +188,7 @@ Robocze kopie nagrań (\kod{data/audio/}) są wykluczone z repozytorium, a imion
 \begin{enumerate}
 \item Oba systemy otrzymują te same pliki WAV 16\,kHz mono, bez przetwarzania wstępnego poza tym, które system wykonuje sam (filtr VAD jest częścią konfiguracji Whispera).
 \item Język Whispera ustawiono na polski; Parakeet nie ma parametru języka i wykrywa go sam (w wynikach nie wystąpiła transkrypcja w innym języku).
-\item Parametry systemów, data przebiegu i opis sprzętu są zapisane w plikach \path{results/<system>/base.meta.json}.
+\item Parametry systemów, data przebiegu i opis sprzętu są zapisane w plikach \path{results/<system>/base.meta.json}\ifgpu{} (przebieg na GPU: \path{gpu.meta.json}, z nazwą karty, sterownikiem i wersjami bibliotek)\fi.
 \item Hipotezy obu systemów przechodzą tę samą normalizację co referencje (p.~\ref{sec:normalizacja}).
 \item Ocena ważona dotyczy wariantu bez podpowiedzi słownictwa; podpowiedzi badano osobno (p.~\ref{sec:podpowiedzi-metoda}).
 \end{enumerate}
@@ -208,7 +201,7 @@ Opis ćwiczenia wymaga pomiaru czasu „w rzeczywistym przepływie rozpoznawania
 \item \textbf{wczytanie modelu} nie wlicza się do $T_{proc}$ (w działającym interfejsie model jest wczytany raz) i jest raportowane osobno;
 \item \textbf{rozgrzewka} --- pierwsze wywołanie jest wykonywane i odrzucane;
 \item \textbf{próbka pomiarowa} --- po 15 nagrań z każdej kategorii (\zbior{probkaCzasu} nagrań), wybór deterministyczny;
-\item \textbf{sprzęt} --- oba systemy na tym samym CPU, z tym samym limitem wątków, uruchamiane kolejno.
+\item \textbf{sprzęt} --- oba systemy na tym samym CPU, z tym samym limitem wątków, uruchamiane kolejno\ifgpu{}; w scenariuszu GPU oba na tej samej karcie, również kolejno\fi.
 \end{itemize}
 Współczynnik czasu rzeczywistego liczymy z sum, analogicznie do WER:
 \begin{equation}
@@ -345,7 +338,7 @@ Google ma dojrzałe biblioteki klienckie, interfejs REST i gRPC oraz tryb strumi
 Usługi API zwracają JSON ze znacznikami czasu słów, pewnością rozpoznania i wynikami częściowymi (5); modele lokalne --- tekst z interpunkcją i znacznikami czasu, bez kalibrowanej pewności słów (4).
 
 \paragraph{Wymagania sprzętowe.}
-Usługi API nie wymagają sprzętu po stronie wdrożenia (5). Whisper large-v3 osiągnął na CPU medianę opóźnienia \wynik{whisper}{LAT}, więc do dialogu wymaga GPU (2). Parakeet na tym samym CPU osiągnął \wynik{parakeet}{LAT} przy RTF \wynik{parakeet}{RTF} --- działa w czasie rzeczywistym bez GPU (4; ocenę podniesiono po pomiarze z 3, bo dokumentacja NeMo sugerowała konieczność GPU NVIDIA).
+Usługi API nie wymagają sprzętu po stronie wdrożenia (5). Whisper large-v3 osiągnął na CPU medianę opóźnienia \wynik{whisper}{LAT}\ifgpu{}, a na laptopowej karcie \zbior{gpuKarta} --- \wynik{whisperGPU}{LAT}, więc do dialogu wymaga wydajnego GPU (2)\else{}, więc do dialogu wymaga GPU (2)\fi. Parakeet na tym samym CPU osiągnął \wynik{parakeet}{LAT} przy RTF \wynik{parakeet}{RTF} --- działa w czasie rzeczywistym bez GPU (4; ocenę podniesiono po pomiarze z 3, bo dokumentacja NeMo sugerowała konieczność GPU NVIDIA).
 
 \paragraph{Koszty.}
 Modele lokalne nie mają opłat licencyjnych (MIT, CC-BY-4.0), a kosztem jest sprzęt (4); usługi API są rozliczane za czas nagrania, a koszt rośnie liniowo z ruchem (3).
@@ -364,8 +357,16 @@ python -m asr_bench transcribe --system whisper          # wyniki Whispera
 python -m asr_bench transcribe --system whisper --hints --ids <nagrania motoryzacyjne>
 python -m asr_bench evaluate --pdf                       # raport, tabele, ten PDF
 \end{Verbatim}
+\ifgpu
+Na komputerze z kartą NVIDIA (skrypt \kod{pomiar-gpu.ps1}):
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+python -m asr_bench gpu-check                            # karta, CUDA, dostawcy onnxruntime
+python -m asr_bench transcribe --system parakeet --profile gpu
+python -m asr_bench transcribe --system whisper --profile gpu
+\end{Verbatim}
+\fi
 
-Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min (Whisper) i \wynik{parakeet}{czasCalosc}\,min (Parakeet). Pełne tabele, w tym analiza błędów, są w \path{results/raport.md}, a wyniki każdej wypowiedzi --- w \path{results/wyniki_wypowiedzi.csv}.
+Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min (Whisper) i \wynik{parakeet}{czasCalosc}\,min (Parakeet)\ifgpu{}, a na GPU \wynik{whisperGPU}{czasCalosc}\,min i \wynik{parakeetGPU}{czasCalosc}\,min\fi. Pełne tabele, w tym analiza błędów, są w \path{results/raport.md}, a wyniki każdej wypowiedzi --- w \path{results/wyniki_wypowiedzi.csv}.
 
 % =====================================================================
 \section{Wyniki i wnioski}
@@ -380,7 +381,7 @@ Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min
 
 W ocenie ważonej (tab.~\ref{tab:ocena}) wygrywa Parakeet (\wynik{parakeet}{TOTAL}\pkt{} wobec \wynik{whisper}{TOTAL}\pkt).
 Whisper jest lepszy w sześciu kryteriach --- we wszystkich dotyczących dokładności rozpoznawania (przy odporności akustycznej różnica jest niewielka) --- a Parakeet w trzech: szybkości, stabilności i integracji.
-O wyniku przesądza szybkość zmierzona na CPU (p.~\ref{sec:czas}).
+O wyniku przesądza szybkość zmierzona na CPU (p.~\ref{sec:czas})\ifgpu{}; na GPU kolejność się nie zmienia, a różnica maleje z \para{strataPkt}{wszystkie} do \para{strataPkt}{gpu}\pkt{} (p.~\ref{sec:gpu})\fi.
 
 \subsection{Który system dokładniej rozpoznaje wypowiedzi charakterystyczne dla interfejsu?}
 
@@ -439,16 +440,19 @@ Bez kryterium szybkości (pozostałe wagi przeskalowane do 1) Whisper uzyskuje \
 Remis w ocenie ważonej wymagałby oceny szybkości Whispera ok.~\para{remisSzybkosc}{wszystkie} zamiast \wynik{whisper}{ocenaspeed}, np. mediany opóźnienia ok.~2,4\,s przy RTF 0,3\ifgpu{} --- dlatego oba systemy zmierzono dodatkowo na GPU (tab.~\ref{tab:gpu})\else{} --- wartości osiągalnych na GPU, ale w tym badaniu niezmierzonych\fi.
 
 \ifgpu
-\paragraph{Pomiar na GPU.}
-Oba systemy uruchomiono dodatkowo na drugim komputerze z kartą \zbior{gpuKarta} (\zbior{gpuPamiec} VRAM, procesor \zbior{gpuProcesor}) na tych samych nagraniach, z tą samą próbką pomiaru czasu i tymi samymi regułami oceny (profil \kod{gpu} w \kod{config.toml}).
-Whisper działał w trybie \kod{int8\_float16} --- wagi int8 jak w przebiegu CPU, obliczenia w float16 --- co mieści model w 4\,GB pamięci karty; Parakeet w pełnej precyzji przez CUDA.
+\paragraph{Pomiar na GPU.}\label{sec:gpu}
+Oba systemy uruchomiono dodatkowo na drugim komputerze (laptop) z kartą \zbior{gpuKarta} (\zbior{gpuPamiec} VRAM, procesor \zbior{gpuProcesor}) na tych samych nagraniach, z tą samą próbką pomiaru czasu i tymi samymi regułami oceny (profil \kod{gpu} w \kod{config.toml}).
+Whisper działał w trybie \kod{int8\_float16} --- wagi int8 jak w przebiegu CPU, obliczenia w float16 --- co mieści model w 4\,GB pamięci karty; Parakeet w pełnej precyzji przez CUDA (\kod{onnxruntime-gpu}). Oba systemy korzystały z tych samych bibliotek CUDA~12 i cuDNN~9.
 Mediana opóźnienia Whispera spadła z \wynik{whisper}{LAT} do \wynik{whisperGPU}{LAT} (\wynik{whisperGPU}{przyspieszenie}$\times$), a Parakeeta z \wynik{parakeet}{LAT} do \wynik{parakeetGPU}{LAT} (\wynik{parakeetGPU}{przyspieszenie}$\times$).
-W scenariuszu GPU ocena ważona wynosi \wynik{whisperGPU}{TOTAL}\pkt{} dla Whispera i \wynik{parakeetGPU}{TOTAL}\pkt{} dla Parakeeta (tab.~\ref{tab:gpu}).
-Transkrypcje na GPU są identyczne z CPU (po normalizacji) w \wynik{whisperGPU}{takiSamTekst} nagraniach Whispera i \wynik{parakeetGPU}{takiSamTekst} Parakeeta; różnice wynikają z innej kolejności i precyzji obliczeń zmiennoprzecinkowych.
+W scenariuszu GPU ocena ważona wynosi \wynik{whisperGPU}{TOTAL}\pkt{} dla Whispera i \wynik{parakeetGPU}{TOTAL}\pkt{} dla Parakeeta (tab.~\ref{tab:gpu}) --- wygrywa nadal \para{lider}{gpu}, ale przewagą \para{strataPkt}{gpu} zamiast \para{strataPkt}{wszystkie}\pkt.
+Transkrypcje na GPU są identyczne z CPU (po normalizacji) w \wynik{whisperGPU}{takiSamTekst} nagraniach Whispera i \wynik{parakeetGPU}{takiSamTekst} Parakeeta. Różnice u Whispera wynikają z obliczeń w float16 zamiast float32, które zmieniają przebieg wyszukiwania wiązkowego. Dotyczą interpunkcji i pojedynczych słów, w obie strony (na GPU poprawnie „Prusa'' i „laktozy'', błędnie „Wykatowicach'' zamiast „Katowicach''), a WER zmienił się nieznacznie (\wynik{whisper}{WER} $\rightarrow$ \wynik{whisperGPU}{WER}).
+
+Na tej karcie Whisper nadal nie mieści się w progu płynnego dialogu: mediana \wynik{whisperGPU}{LAT} przekracza 3\,s, więc ocena opóźnienia wynosi 0, a ocena szybkości (\wynik{whisperGPU}{ocenaspeed}) pochodzi wyłącznie z RTF (\wynik{whisperGPU}{RTF}). Remis wymagałby przy tym samym RTF mediany ok.~\para{remisOpoznienie}{gpu}.
+\zbior{gpuKarta} to laptopowa karta klasy podstawowej (architektura Turing bez rdzeni Tensor, ograniczony pobór mocy), więc wynik jest dolnym oszacowaniem szybkości Whispera na GPU; kart wydajniejszych w badaniu nie mierzono.
 
 \begin{table}[H]
 \centering\small
-\caption{Ten sam zbiór na CPU (\zbior{gpuProcesor}, wyniki główne) i na GPU (\zbior{gpuKarta})}\label{tab:gpu}
+\caption{Ten sam zbiór na CPU (\zbior{cpuProcesor}, 4 wątki, wyniki główne) i na GPU (\zbior{gpuKarta}, laptop z~procesorem \zbior{gpuProcesor})}\label{tab:gpu}
 \tabela{gpu}
 \end{table}
 \fi
@@ -522,7 +526,7 @@ Według wag z opisu ćwiczenia korzystniejszy jest Parakeet (\wynik{parakeet}{TO
 \paragraph{Dla asystenta hurtowni części Toyota/Lexus --- Whisper large-v3.}
 W tym zastosowaniu o poprawnym działaniu decyduje rozpoznanie modelu samochodu, części i oznaczeń, a nie ogólny WER. Tu przewaga Whispera jest największa (nazwy w dopasowaniu przybliżonym \wynik{whisper}{DOMNEfuzzy} wobec \wynik{parakeet}{DOMNEfuzzy}, zapytania z kompletem parametrów \wynik{whisper}{DOMINTSpct} wobec \wynik{parakeet}{DOMINTSpct}), a błędy Parakeeta w nazwach modeli są nieodwracalne dla zapytania do bazy. Rekomendowana konfiguracja:
 \begin{enumerate}
-\item \textbf{Whisper large-v3 na GPU} --- opóźnienie na CPU (\wynik{whisper}{LAT}, 90.~percentyl \wynik{whisper}{LATp}) wyklucza dialog na żywo\ifgpu{}, a na karcie \zbior{gpuKarta} mediana wyniosła \wynik{whisperGPU}{LAT} (90.~percentyl \wynik{whisperGPU}{LATp})\else{}; przed wdrożeniem trzeba potwierdzić pomiarem, że na GPU spada poniżej ok.~1,5\,s\fi;
+\item \textbf{Whisper large-v3 na GPU} --- opóźnienie na CPU (\wynik{whisper}{LAT}, 90.~percentyl \wynik{whisper}{LATp}) wyklucza dialog na żywo\ifgpu{}, a na laptopowej karcie \zbior{gpuKarta} mediana wyniosła \wynik{whisperGPU}{LAT} (90.~percentyl \wynik{whisperGPU}{LATp}) --- to nadal za dużo, więc serwer asystenta wymaga wydajniejszej karty, a przed wdrożeniem trzeba potwierdzić pomiarem, że mediana spada poniżej ok.~1,5\,s\else{}; przed wdrożeniem trzeba potwierdzić pomiarem, że na GPU spada poniżej ok.~1,5\,s\fi;
 \item \textbf{podpowiedzi słownictwa z katalogu hurtowni} (modele Toyota/Lexus, kategorie części), najlepiej w formach odmienionych, aby nie narzucać mianownika;
 \item \textbf{dopasowanie rozmyte do bazy} w warstwie NLU (model, rocznik, część, numer katalogowy) --- usuwa błędy odmiany i pojedynczych liter, które są typowe dla Whispera;
 \item \textbf{potwierdzanie rozpoznanych parametrów} („Szukam zamienników filtra kabinowego do Lexusa IS z 2003 roku --- zgadza się?'') przed zapytaniem do bazy;
@@ -558,7 +562,7 @@ H4: Parakeet będzie najszybszy, Whisper najwolniejszy z modeli lokalnych &
 \item \textbf{Referencje}: \zbior{wykluczone} nagrania wyłączono z powodu niezgodnej transkrypcji; pozostałych nie odsłuchiwano, a oznaczenia encji i intencji przygotowała jedna osoba.
 \item \textbf{Odporność}: nagrania w hałasie i w ciszy mają różną treść, a hałas pochodzi z niekontrolowanych środowisk; \dWER{} jest przybliżeniem.
 \ifgpu
-\item \textbf{Sprzęt}: wyniki główne zmierzono na CPU z limitem 4 wątków, a pomiar na GPU (\zbior{gpuKarta}) wykonano na innym komputerze; ranking ważony zależy od scenariusza sprzętowego.
+\item \textbf{Sprzęt}: wyniki główne zmierzono na CPU z limitem 4 wątków, a pomiar na GPU wykonano na innym komputerze, na jednej laptopowej karcie klasy podstawowej (\zbior{gpuKarta}); na wydajniejszym GPU różnica szybkości między systemami byłaby mniejsza, a ranking ważony mógłby się odwrócić, czego nie zmierzono.
 \else
 \item \textbf{Sprzęt}: czas zmierzono na CPU z limitem 4 wątków; na GPU oba systemy byłyby szybsze, a od tego zależy ranking ważony.
 \fi

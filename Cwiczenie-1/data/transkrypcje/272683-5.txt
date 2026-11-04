@@ -1,0 +1,1 @@
+Czy przy zakupie powyżej [liczba: dwustu] złotych [intencja: dostawa] na ulicę [ne: Kościuszki] jest [intencja: darmowa]?

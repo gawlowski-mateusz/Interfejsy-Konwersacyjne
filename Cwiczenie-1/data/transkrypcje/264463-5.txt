@@ -1,0 +1,1 @@
+[intencja: Napisz wiadomość email] do serwisu [ne: ASO Toyota] i poproś o [intencja: listę zamienników] [intencja: filtra kabinowego] w modelu [ne: Lexus IS] z [czas: 2003 roku]

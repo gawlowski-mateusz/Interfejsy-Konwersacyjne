@@ -1,0 +1,1 @@
+[intencja: Dodaj] krótki [intencja: opis] i [intencja: zdjęcie]: przy wejściu głównym jest wysoki próg.

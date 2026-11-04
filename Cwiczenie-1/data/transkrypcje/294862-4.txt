@@ -1,0 +1,1 @@
+Koordynator [intencja: pobrał] [liczba: dwadzieścia] [intencja: raportów] z budynku [ne,kod: D-20] do pliku CSV dla programu [ne: QGIS].

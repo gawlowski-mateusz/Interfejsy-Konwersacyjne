@@ -1,0 +1,1 @@
+Jaka jest minimalna bezpieczna [intencja: głębokość bieżnika] w [intencja: oponach letnich]?

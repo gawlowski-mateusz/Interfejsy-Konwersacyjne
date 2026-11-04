@@ -1,0 +1,1 @@
+[intencja: Ustaw nawigację] do najbliższej [intencja: stacji benzynowej] [ne: Shell], omiń płatne odcinki drogi.

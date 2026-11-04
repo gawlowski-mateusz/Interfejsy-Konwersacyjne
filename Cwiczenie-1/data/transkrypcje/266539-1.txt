@@ -1,0 +1,1 @@
+[intencja: Znajdź] mi najbliższy [intencja: pociąg] z [ne: Wrocławia Głównego] do [ne: Poznania Głównego]

@@ -1,0 +1,1 @@
+[intencja: Szukam] dobrej [intencja: książki popularnonaukowej] o [intencja: fizyce kwantowej] dla amatorów. Przeczytaj mi [liczba: trzy] najlepsze recenzje i powiedz, czy warto wydać na nią ponad [liczba: pięćdziesiąt] złotych.

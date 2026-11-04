@@ -1,0 +1,1 @@
+[intencja: Szukam przepisu] na [intencja: spaghetti alla carbonara] albo na [intencja: tiramisu z mascarpone]. Pokaż tylko te, które mają mniej niż [liczba: 450] kalorii na porcję i przygotowuje się je krócej niż [czas: 45 minut]. [intencja: Zapisz] je do ulubionych.

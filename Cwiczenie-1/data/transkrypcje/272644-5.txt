@@ -1,0 +1,1 @@
+[intencja: Wybieram procesor] [ne,kod: Intel i5-13600K] i zasilacz [liczba: 750]W.

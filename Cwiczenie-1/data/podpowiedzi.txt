@@ -1,0 +1,51 @@
+# Słownictwo dziedzinowe asystenta hurtowni części Toyota/Lexus (podpowiedzi dla Whispera, initial_prompt).
+# Źródło: gama modeli obu marek i typowe kategorie katalogu części — NIE transkrypcje zbioru testowego.
+# Celowo bez marek spoza oferty hurtowni (Kia, Hyundai, Škoda, Volkswagen itd.).
+Toyota
+Lexus
+Corolla
+Yaris
+Yaris Cross
+Auris
+Avensis
+Camry
+RAV4
+C-HR
+Prius
+Aygo
+Land Cruiser
+Hilux
+Proace
+Verso
+Lexus IS
+Lexus ES
+Lexus GS
+Lexus NX
+Lexus RX
+Lexus UX
+Lexus CT
+Lexus LS
+hybryda
+ASO
+numer katalogowy
+numer VIN
+zamiennik
+oryginał
+filtr oleju
+filtr powietrza
+filtr kabinowy
+filtr paliwa
+olej silnikowy 0W20
+olej silnikowy 5W30
+klocki hamulcowe
+tarcze hamulcowe
+sprzęgło
+skrzynia biegów
+rozrząd
+pompa wody
+amortyzator
+wahacz
+łożysko koła
+świece zapłonowe
+akumulator
+wycieraczki

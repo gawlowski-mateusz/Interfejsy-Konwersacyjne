@@ -1,0 +1,1 @@
+[wykrz: Halo], czy w hotelu [ne: Gwiazda Morza] jest dostępny [intencja: transport z lotniska]? Nasz lot przybędzie o godzinie [czas: 22:45] i chcemy wiedzieć, czy recepcja będzie wtedy otwarta.

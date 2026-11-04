@@ -1,0 +1,1 @@
+[intencja: Poproszę] [liczba: dwa] [intencja: bilety ulgowe] na pociąg [ne: Intercity] numer [liczba: sto czterdzieści osiem], z [ne: Wrocławia Głównego] do [ne: Warszawy Centralnej], [czas: piętnastego listopada], odjazd o [czas: siódmej pięćdziesiąt pięć], wagon [liczba: trzeci], miejsca [liczba: czterdzieści dwa] i [liczba: czterdzieści trzy]

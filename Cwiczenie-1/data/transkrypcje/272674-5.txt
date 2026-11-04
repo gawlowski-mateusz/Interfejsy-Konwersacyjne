@@ -1,0 +1,1 @@
+[intencja: Przelicz] mi wszystkie [intencja: składniki] z tego przepisu na zapiekankę ziemniaczaną na [liczba: sześć] pełnych porcji, a do tego [intencja: pomiń] całkowicie [intencja: pieczarki], bo jeden z gości ma silne uczulenie. Podyktuj mi nową, zaktualizowaną listę zakupów.

@@ -1,0 +1,1 @@
+[intencja: Zmień krycie warstwy] na [liczba: siedemdziesiąt pięć] procent i [intencja: przesuń] ją pod warstwę [ne: Kolory]

@@ -1,0 +1,1 @@
+Chcę [intencja: zwrócić bilet] na pociąg [ne: TLK] numer [liczba: sto dwadzieścia trzy], z [ne: Kędzierzyna-Koźla] do [ne: Rzeszowa Głównego], [czas: dwudziestego ósmego października], godzina [czas: dwudziesta trzecia piętnaście], z przesiadką w [ne: Katowicach], i zapytać o opłatę manipulacyjną

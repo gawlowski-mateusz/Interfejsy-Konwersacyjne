@@ -1,0 +1,1 @@
+[intencja: Poproszę] [liczba: jedną] [intencja: pizzę pepperoni] i [liczba: jedną] [intencja: capricciosa] na godzinę [czas: 18:30] do pokoju [liczba: 303].

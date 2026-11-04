@@ -1,0 +1,1 @@
+Ile [czas: sekund] muszę jeszcze [intencja: czekać] na dokładny [intencja: pomiar pozycji] GPS?

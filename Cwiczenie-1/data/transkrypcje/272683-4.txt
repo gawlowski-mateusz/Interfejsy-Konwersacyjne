@@ -1,0 +1,1 @@
+[intencja: Zamówienie] numer [liczba: 4582] na pistolet klejowy [ne,kod: Bosch PKP 18 E] proszę [intencja: odebrać] [czas: 12 maja] o godzinie [czas: czternastej trzydzieści].

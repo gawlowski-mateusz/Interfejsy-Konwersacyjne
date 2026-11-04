@@ -1,0 +1,1 @@
+[intencja: Wygeneruj zestawienie materiałów] wraz z odpływem liniowym i [intencja: zapisz projekt] pod nazwą [ne: Wariant Główny]!

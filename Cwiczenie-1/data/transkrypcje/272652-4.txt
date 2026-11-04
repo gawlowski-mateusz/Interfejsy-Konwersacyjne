@@ -1,0 +1,1 @@
+Chciałbym pomalować pokój na jasnobeżowy kolor. [intencja: Ile farby] potrzebuję na [liczba: dwie] warstwy i czy muszę wcześniej [intencja: zagruntować] ściany?

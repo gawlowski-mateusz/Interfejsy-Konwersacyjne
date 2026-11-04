@@ -1,0 +1,1 @@
+Dzień dobry, dzwonię z zapytaniem czy mają Państwo w ofercie [intencja: samochód] z silnikiem o mocy [liczba: 100] KM, [liczba: 4] cylindrami i w kolorze czerwonym? Interesuje mnie rocznik od [czas: 2020].

@@ -1,0 +1,1 @@
+Chcę zrobić tę zupę na [liczba: sześć] porcji zamiast na [liczba: cztery]. [intencja: Przelicz] mi wszystkie [intencja: składniki] i podaj nową listę krok po kroku.

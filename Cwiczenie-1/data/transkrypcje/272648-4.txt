@@ -1,0 +1,1 @@
+[intencja: Interesuje mnie] [ne: Volkswagen Tiguan] z rocznika [czas: 2025], najlepiej w wersji [ne,kod: 2.0 TDI] o mocy [liczba: 150] koni mechanicznych, z napędem [ne,kod: 4Motion] i automatyczną skrzynią [ne: DSG]. Budżet to [liczba: 165 000] zł, a zakup planuję do [czas: 15 grudnia 2026 roku]. Ważne, żeby emisja CO₂ nie przekraczała [liczba: 140] g/km.

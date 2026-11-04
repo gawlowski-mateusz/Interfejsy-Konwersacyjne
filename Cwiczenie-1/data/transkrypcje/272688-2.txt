@@ -1,0 +1,1 @@
+[intencja: Adres dostawy] to ulica [ne: Marszałkowska] [liczba: 120/15] w [ne: Warszawie], nazwisko to [ne: Jan Kowalski].

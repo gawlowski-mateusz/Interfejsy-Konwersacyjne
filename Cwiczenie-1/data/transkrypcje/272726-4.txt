@@ -1,0 +1,1 @@
+[intencja: Interesuje mnie] [ne: Toyota Corolla Hybrid] albo [ne: Škoda Octavia] [kod: dwa przecinek zero TDI] ze [liczba: stu pięćdziesięcioma] końmi, rocznik [czas: dwa tysiące dwadzieścia dwa], z napędem [kod: 4x4] i normą emisji [ne,kod: Euro 6d]. Chciałbym go odebrać [czas: przed piętnastym grudnia].

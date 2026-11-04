@@ -1,0 +1,12 @@
+# Nagrania uczestników (kopie z ../nagrania-testowe) nie trafiają do repozytorium
+data/audio/*
+!data/audio/.gitkeep
+
+__pycache__/
+.pytest_cache/
+*.egg-info/
+
+# Pliki pomocnicze LaTeX (latexmk)
+sprawozdanie/build/
+# Środowisko tworzone przez pomiar-gpu.ps1
+.venv/

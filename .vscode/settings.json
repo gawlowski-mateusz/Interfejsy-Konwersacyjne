@@ -1,7 +1,17 @@
 {
   // Sprawozdanie z Ćwiczenia 1: zapis pliku .tex kompiluje PDF (LaTeX Workshop),
   // z tymi samymi ustawieniami co `python -m asr_bench pdf` (Cwiczenie-1/sprawozdanie/latexmkrc).
+  // Domyślny przepis wywołuje LuaLaTeX bezpośrednio (dwa przebiegi: spis treści i odwołania),
+  // bo latexmk z MiKTeX wymaga osobno zainstalowanego Perla. Pliki pomocnicze trafiają do
+  // build/ (opcja MiKTeX -aux-directory), PDF obok pliku .tex.
   "latex-workshop.latex.tools": [
+    {
+      "name": "lualatex-sprawozdanie",
+      "command": "lualatex",
+      "args": ["-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
+               "-synctex=1", "-aux-directory=build", "%DOC%"],
+      "env": {}
+    },
     {
       "name": "latexmk-sprawozdanie",
       "command": "latexmk",
@@ -10,10 +20,12 @@
     }
   ],
   "latex-workshop.latex.recipes": [
-    { "name": "Sprawozdanie (latexmk + LuaLaTeX)", "tools": ["latexmk-sprawozdanie"] }
+    { "name": "Sprawozdanie (LuaLaTeX ×2)", "tools": ["lualatex-sprawozdanie", "lualatex-sprawozdanie"] },
+    { "name": "Sprawozdanie (latexmk + LuaLaTeX, wymaga Perla)", "tools": ["latexmk-sprawozdanie"] }
   ],
   "latex-workshop.latex.recipe.default": "first",
   "latex-workshop.latex.autoBuild.run": "onSave",
   "latex-workshop.latex.outDir": "%DIR%",
+  "latex-workshop.latex.auxDir": "%DIR%/build",
   "latex-workshop.view.pdf.viewer": "tab"
 }

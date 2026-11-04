@@ -8,5 +8,6 @@ __pycache__/
 
 # Pliki pomocnicze LaTeX (latexmk)
 sprawozdanie/build/
+sprawozdanie/*.synctex.gz
 # Środowisko tworzone przez pomiar-gpu.ps1
 .venv/

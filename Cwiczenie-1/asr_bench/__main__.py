@@ -205,12 +205,15 @@ def cmd_pdf(cfg, args) -> int:
     if not (cfg.results_dir / "latex" / "makra.tex").exists():
         print("Brak results/latex — najpierw uruchom `evaluate`.")
         return 1
-    # latexmk czyta ustawienia (LuaLaTeX, katalog pomocniczy) z sprawozdanie/latexmkrc
-    if shutil.which("latexmk"):
+    # latexmk czyta ustawienia (LuaLaTeX, katalog pomocniczy) z sprawozdanie/latexmkrc.
+    # latexmk to skrypt Perla — MiKTeX instaluje latexmk.exe także bez Perla, który wtedy nie działa.
+    if shutil.which("latexmk") and shutil.which("perl"):
         cmd = ["latexmk", "-r", "latexmkrc", "sprawozdanie.tex"]
         runs = [cmd]
     elif shutil.which("lualatex"):
-        cmd = ["lualatex", "-interaction=nonstopmode", "-halt-on-error", "sprawozdanie.tex"]
+        # -aux-directory (MiKTeX): pliki pomocnicze w build/ jak w latexmkrc, PDF obok .tex
+        cmd = ["lualatex", "-interaction=nonstopmode", "-halt-on-error", "-file-line-error",
+               "-aux-directory=build", "sprawozdanie.tex"]
         runs = [cmd, cmd]  # drugi przebieg: spis treści i odwołania
     else:
         print("Brak latexmk i lualatex w PATH — zainstaluj dystrybucję LaTeX (np. MiKTeX).")

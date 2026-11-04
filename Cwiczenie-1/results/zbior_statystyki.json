@@ -1,0 +1,40 @@
+{
+  "utterances": 186,
+  "speakers": 38,
+  "words_reference": 4115,
+  "words_normalized": 4025,
+  "minutes": 38.225341666666665,
+  "with_audio": 186,
+  "mean_duration_s": 12.330755376344086,
+  "per_category": {
+    "POL": 74,
+    "SPO": 37,
+    "ENT": 37,
+    "HAL": 38,
+    "OGL": 0
+  },
+  "per_acoustic": {
+    "czyste": 156,
+    "zaklocone": 30
+  },
+  "per_tag": {
+    "ne": 146,
+    "czas": 80,
+    "liczba": 139,
+    "intencja": 361,
+    "kod": 36,
+    "wykrz": 15
+  },
+  "utterances_with_intent": 186,
+  "per_speaker_min": 2,
+  "per_speaker_max": 5,
+  "excluded": [
+    "276263-2",
+    "276263-3",
+    "276263-4",
+    "276264-2"
+  ],
+  "requirements_unmet": [
+    "liczba wypowiedzi 186 < 200"
+  ]
+}

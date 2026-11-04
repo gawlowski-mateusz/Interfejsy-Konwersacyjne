@@ -1,0 +1,28 @@
+{
+  "system": "whisper",
+  "variant": "base",
+  "config": {
+    "adapter": "whisper",
+    "model": "large-v3",
+    "device": "cpu",
+    "compute_type": "int8",
+    "cpu_threads": 4,
+    "pause_s": 1.0,
+    "language": "pl",
+    "beam_size": 5,
+    "vad_filter": true,
+    "condition_on_previous_text": false
+  },
+  "hints": 0,
+  "audio_dir": "C:\\Users\\mateu\\Desktop\\Studies\\Semestr-9\\Interfejsy Konwersacyjne\\Interfejsy-Konwersacyjne\\Cwiczenie-1\\data\\audio",
+  "sample_rate": 16000,
+  "model_load_time_s": 4.914135300001362,
+  "started": "2026-11-04T14:16:41.130614+00:00",
+  "finished": "2026-11-04T14:45:38.432317+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD Ryzen 7 7700 8-Core Processor",
+    "python": "3.12.2",
+    "host": "DESKTOP-RJRVT47"
+  }
+}

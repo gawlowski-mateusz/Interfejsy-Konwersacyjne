@@ -1,2 +1,23 @@
-% brak wyników pomiaru na GPU
-\emph{brak wyników pomiaru na GPU}
+% Wygenerowane automatycznie przez `python -m asr_bench evaluate` — nie edytować.
+\begin{tabular}{lrrrr}
+\toprule
+ & \multicolumn{2}{c}{Whisper} & \multicolumn{2}{c}{Parakeet} \\
+\cmidrule(lr){2-3} \cmidrule(lr){4-5}
+Miara & CPU & GPU & CPU & GPU \\
+\midrule
+typ obliczeń & cpu int8 & cuda int8\_float16 & CPU & CUDA \\
+mediana opóźnienia (60 nagrań) & 7,38\,s & 3,19\,s & 0,48\,s & 0,23\,s \\
+90. percentyl opóźnienia & 11,95\,s & 5,01\,s & 0,92\,s & 0,42\,s \\
+RTF ($\Sigma T_{proc} / \Sigma T_{audio}$) & 0,611 & 0,258 & 0,041 & 0,019 \\
+mediana RTF, nagrania $<8$\,s & 0,99 & 0,41 & 0,04 & 0,02 \\
+wczytanie modelu & 4,9\,s & 8,1\,s & 5,9\,s & 12,5\,s \\
+cały zbiór & 25,8\,min & 10,5\,min & 1,6\,min & 0,7\,min \\
+WER & 7,7\,\% & 7,8\,\% & 13,4\,\% & 13,4\,\% \\
+nazwy własne & 76,7\,\% & 76,0\,\% & 50,7\,\% & 50,7\,\% \\
+intencja i wszystkie encje & 72,6\,\% & 71,5\,\% & 45,7\,\% & 45,7\,\% \\
+tekst identyczny jak na CPU & \multicolumn{2}{c}{170/186} & \multicolumn{2}{c}{186/186} \\
+ocena szybkości (0--1) & 0,194 & 0,371 & 0,946 & 0,991 \\
+\midrule
+\textbf{ocena ważona} & \textbf{78,3} & \textbf{80,0} & \textbf{80,8} & \textbf{81,3} \\
+\bottomrule
+\end{tabular}

@@ -1,0 +1,57 @@
+{
+  "system": "parakeet",
+  "variant": "gpu",
+  "profile": "gpu",
+  "config": {
+    "adapter": "parakeet",
+    "backend": "onnx",
+    "model": "nvidia/parakeet-tdt-0.6b-v3",
+    "onnx_model": "nemo-parakeet-tdt-0.6b-v3",
+    "cpu_threads": 4,
+    "pause_s": 0.0,
+    "providers": [
+      "CUDAExecutionProvider",
+      "CPUExecutionProvider"
+    ]
+  },
+  "runtime": {
+    "providers": {
+      "sesja0": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "sesja1": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ],
+      "sesja2": [
+        "CUDAExecutionProvider",
+        "CPUExecutionProvider"
+      ]
+    }
+  },
+  "hints": 0,
+  "audio_dir": "C:\\Users\\wifra\\Desktop\\Interfejsy-Konwersacyjne\\Cwiczenie-1\\data\\audio",
+  "sample_rate": 16000,
+  "model_load_time_s": 12.499343000000408,
+  "started": "2026-11-04T19:54:42.562327+00:00",
+  "finished": "2026-11-04T19:55:26.564535+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "python": "3.12.16",
+    "host": "Laptop-MSI",
+    "gpu": "NVIDIA GeForce GTX 1650 Ti with Max-Q Design",
+    "gpu_details": {
+      "name": "NVIDIA GeForce GTX 1650 Ti with Max-Q Design",
+      "memory_mib": 4096,
+      "driver": "621.14"
+    },
+    "libraries": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.8.5",
+      "onnx-asr": "0.12.0",
+      "onnxruntime-gpu": "1.26.0"
+    }
+  }
+}

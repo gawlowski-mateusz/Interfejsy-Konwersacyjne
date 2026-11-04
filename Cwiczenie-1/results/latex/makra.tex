@@ -31,7 +31,11 @@
 \expandafter\def\csname zbior/tagintencja\endcsname{361}
 \expandafter\def\csname zbior/tagkod\endcsname{36}
 \expandafter\def\csname zbior/tagwykrz\endcsname{15}
-\newif\ifgpu
+\newif\ifgpu \gputrue
+\expandafter\def\csname zbior/gpuKarta\endcsname{NVIDIA GeForce GTX 1650 Ti with Max-Q Design}
+\expandafter\def\csname zbior/gpuPamiec\endcsname{4\,GB}
+\expandafter\def\csname zbior/gpuProcesor\endcsname{Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz}
+\expandafter\def\csname zbior/cpuProcesor\endcsname{AMD Ryzen 7 7700 8-Core Processor}
 \expandafter\def\csname wynik/whisper/nazwa\endcsname{Whisper large-v3}
 \expandafter\def\csname wynik/whisper/WER\endcsname{7,7\,\%}
 \expandafter\def\csname wynik/whisper/CER\endcsname{3,7\,\%}
@@ -176,6 +180,140 @@
 \expandafter\def\csname wynik/parakeet/ocenaspeed\endcsname{0,946}
 \expandafter\def\csname wynik/parakeet/ocenastability\endcsname{1,000}
 \expandafter\def\csname wynik/parakeet/ocenaintegration\endcsname{0,750}
+\expandafter\def\csname wynik/whisperGPU/nazwa\endcsname{Whisper large-v3}
+\expandafter\def\csname wynik/whisperGPU/WER\endcsname{7,8\,\%}
+\expandafter\def\csname wynik/whisperGPU/CER\endcsname{3,9\,\%}
+\expandafter\def\csname wynik/whisperGPU/S\endcsname{183}
+\expandafter\def\csname wynik/whisperGPU/D\endcsname{104}
+\expandafter\def\csname wynik/whisperGPU/I\endcsname{27}
+\expandafter\def\csname wynik/whisperGPU/N\endcsname{4025}
+\expandafter\def\csname wynik/whisperGPU/WERCER\endcsname{2,0}
+\expandafter\def\csname wynik/whisperGPU/WERPOL\endcsname{4,2\,\%}
+\expandafter\def\csname wynik/whisperGPU/WERSPO\endcsname{8,3\,\%}
+\expandafter\def\csname wynik/whisperGPU/WERENT\endcsname{6,5\,\%}
+\expandafter\def\csname wynik/whisperGPU/WERHAL\endcsname{14,5\,\%}
+\expandafter\def\csname wynik/whisperGPU/WEROGL\endcsname{---}
+\expandafter\def\csname wynik/whisperGPU/NE\endcsname{76,0\,\%}
+\expandafter\def\csname wynik/whisperGPU/NEfrac\endcsname{76,0\,\% (111/146)}
+\expandafter\def\csname wynik/whisperGPU/DN\endcsname{96,3\,\%}
+\expandafter\def\csname wynik/whisperGPU/DNfrac\endcsname{96,3\,\% (211/219)}
+\expandafter\def\csname wynik/whisperGPU/CZAS\endcsname{100,0\,\% (80/80)}
+\expandafter\def\csname wynik/whisperGPU/LICZBA\endcsname{94,2\,\% (131/139)}
+\expandafter\def\csname wynik/whisperGPU/INT\endcsname{84,4\,\%}
+\expandafter\def\csname wynik/whisperGPU/INTfrac\endcsname{84,4\,\% (157/186)}
+\expandafter\def\csname wynik/whisperGPU/INTS\endcsname{71,5\,\%}
+\expandafter\def\csname wynik/whisperGPU/INTSfrac\endcsname{71,5\,\% (133/186)}
+\expandafter\def\csname wynik/whisperGPU/WYKRZ\endcsname{86,7\,\% (13/15)}
+\expandafter\def\csname wynik/whisperGPU/KOD\endcsname{80,6\,\%}
+\expandafter\def\csname wynik/whisperGPU/KODfrac\endcsname{80,6\,\% (29/36)}
+\expandafter\def\csname wynik/whisperGPU/NEfuzzy\endcsname{92,5\,\%}
+\expandafter\def\csname wynik/whisperGPU/KODfuzzy\endcsname{91,7\,\%}
+\expandafter\def\csname wynik/whisperGPU/DOMWER\endcsname{5,6\,\%}
+\expandafter\def\csname wynik/whisperGPU/DOMNE\endcsname{65,4\,\% (17/26)}
+\expandafter\def\csname wynik/whisperGPU/DOMDN\endcsname{97,4\,\% (38/39)}
+\expandafter\def\csname wynik/whisperGPU/DOMKOD\endcsname{81,8\,\% (9/11)}
+\expandafter\def\csname wynik/whisperGPU/DOMINT\endcsname{84,0\,\% (21/25)}
+\expandafter\def\csname wynik/whisperGPU/DOMINTS\endcsname{60,0\,\% (15/25)}
+\expandafter\def\csname wynik/whisperGPU/DOMINTpct\endcsname{84,0\,\%}
+\expandafter\def\csname wynik/whisperGPU/DOMINTSpct\endcsname{60,0\,\%}
+\expandafter\def\csname wynik/whisperGPU/DOMNEpct\endcsname{65,4\,\%}
+\expandafter\def\csname wynik/whisperGPU/DOMNEfuzzy\endcsname{92,3\,\% (24/26)}
+\expandafter\def\csname wynik/whisperGPU/DOMKODpct\endcsname{81,8\,\%}
+\expandafter\def\csname wynik/whisperGPU/ROBnoisy\endcsname{16,4\,\%}
+\expandafter\def\csname wynik/whisperGPU/ROBclean\endcsname{5,8\,\%}
+\expandafter\def\csname wynik/whisperGPU/dROB\endcsname{$+10{,}5$\,pp}
+\expandafter\def\csname wynik/whisperGPU/ROBnoisyNonEmpty\endcsname{14,8\,\%}
+\expandafter\def\csname wynik/whisperGPU/LAT\endcsname{3,19\,s}
+\expandafter\def\csname wynik/whisperGPU/LATp\endcsname{5,01\,s}
+\expandafter\def\csname wynik/whisperGPU/RTF\endcsname{0,258}
+\expandafter\def\csname wynik/whisperGPU/RTFshort\endcsname{0,41}
+\expandafter\def\csname wynik/whisperGPU/RTFlong\endcsname{0,22}
+\expandafter\def\csname wynik/whisperGPU/czasCalosc\endcsname{10,5}
+\expandafter\def\csname wynik/whisperGPU/LOAD\endcsname{8,1\,s}
+\expandafter\def\csname wynik/whisperGPU/OK\endcsname{185/186}
+\expandafter\def\csname wynik/whisperGPU/PUSTE\endcsname{1}
+\expandafter\def\csname wynik/whisperGPU/HALUC\endcsname{0}
+\expandafter\def\csname wynik/whisperGPU/INTEG\endcsname{3,6}
+\expandafter\def\csname wynik/whisperGPU/TOTAL\endcsname{80,0}
+\expandafter\def\csname wynik/whisperGPU/TOTALbezSzybkosci\endcsname{84,8}
+\expandafter\def\csname wynik/whisperGPU/ocenawer\endcsname{0,922}
+\expandafter\def\csname wynik/whisperGPU/ocenanamed_entities\endcsname{0,760}
+\expandafter\def\csname wynik/whisperGPU/ocenadates_numbers\endcsname{0,963}
+\expandafter\def\csname wynik/whisperGPU/ocenaspontaneous\endcsname{0,917}
+\expandafter\def\csname wynik/whisperGPU/ocenarobustness\endcsname{0,649}
+\expandafter\def\csname wynik/whisperGPU/ocenaintent\endcsname{0,844}
+\expandafter\def\csname wynik/whisperGPU/ocenaspeed\endcsname{0,371}
+\expandafter\def\csname wynik/whisperGPU/ocenastability\endcsname{0,995}
+\expandafter\def\csname wynik/whisperGPU/ocenaintegration\endcsname{0,650}
+\expandafter\def\csname wynik/parakeetGPU/nazwa\endcsname{Parakeet-TDT-0.6b-v3}
+\expandafter\def\csname wynik/parakeetGPU/WER\endcsname{13,4\,\%}
+\expandafter\def\csname wynik/parakeetGPU/CER\endcsname{5,5\,\%}
+\expandafter\def\csname wynik/parakeetGPU/S\endcsname{382}
+\expandafter\def\csname wynik/parakeetGPU/D\endcsname{131}
+\expandafter\def\csname wynik/parakeetGPU/I\endcsname{27}
+\expandafter\def\csname wynik/parakeetGPU/N\endcsname{4025}
+\expandafter\def\csname wynik/parakeetGPU/WERCER\endcsname{2,5}
+\expandafter\def\csname wynik/parakeetGPU/WERPOL\endcsname{9,9\,\%}
+\expandafter\def\csname wynik/parakeetGPU/WERSPO\endcsname{11,8\,\%}
+\expandafter\def\csname wynik/parakeetGPU/WERENT\endcsname{13,8\,\%}
+\expandafter\def\csname wynik/parakeetGPU/WERHAL\endcsname{20,3\,\%}
+\expandafter\def\csname wynik/parakeetGPU/WEROGL\endcsname{---}
+\expandafter\def\csname wynik/parakeetGPU/NE\endcsname{50,7\,\%}
+\expandafter\def\csname wynik/parakeetGPU/NEfrac\endcsname{50,7\,\% (74/146)}
+\expandafter\def\csname wynik/parakeetGPU/DN\endcsname{89,5\,\%}
+\expandafter\def\csname wynik/parakeetGPU/DNfrac\endcsname{89,5\,\% (196/219)}
+\expandafter\def\csname wynik/parakeetGPU/CZAS\endcsname{90,0\,\% (72/80)}
+\expandafter\def\csname wynik/parakeetGPU/LICZBA\endcsname{89,2\,\% (124/139)}
+\expandafter\def\csname wynik/parakeetGPU/INT\endcsname{71,5\,\%}
+\expandafter\def\csname wynik/parakeetGPU/INTfrac\endcsname{71,5\,\% (133/186)}
+\expandafter\def\csname wynik/parakeetGPU/INTS\endcsname{45,7\,\%}
+\expandafter\def\csname wynik/parakeetGPU/INTSfrac\endcsname{45,7\,\% (85/186)}
+\expandafter\def\csname wynik/parakeetGPU/WYKRZ\endcsname{80,0\,\% (12/15)}
+\expandafter\def\csname wynik/parakeetGPU/KOD\endcsname{38,9\,\%}
+\expandafter\def\csname wynik/parakeetGPU/KODfrac\endcsname{38,9\,\% (14/36)}
+\expandafter\def\csname wynik/parakeetGPU/NEfuzzy\endcsname{78,8\,\%}
+\expandafter\def\csname wynik/parakeetGPU/KODfuzzy\endcsname{75,0\,\%}
+\expandafter\def\csname wynik/parakeetGPU/DOMWER\endcsname{10,2\,\%}
+\expandafter\def\csname wynik/parakeetGPU/DOMNE\endcsname{42,3\,\% (11/26)}
+\expandafter\def\csname wynik/parakeetGPU/DOMDN\endcsname{94,9\,\% (37/39)}
+\expandafter\def\csname wynik/parakeetGPU/DOMKOD\endcsname{63,6\,\% (7/11)}
+\expandafter\def\csname wynik/parakeetGPU/DOMINT\endcsname{68,0\,\% (17/25)}
+\expandafter\def\csname wynik/parakeetGPU/DOMINTS\endcsname{28,0\,\% (7/25)}
+\expandafter\def\csname wynik/parakeetGPU/DOMINTpct\endcsname{68,0\,\%}
+\expandafter\def\csname wynik/parakeetGPU/DOMINTSpct\endcsname{28,0\,\%}
+\expandafter\def\csname wynik/parakeetGPU/DOMNEpct\endcsname{42,3\,\%}
+\expandafter\def\csname wynik/parakeetGPU/DOMNEfuzzy\endcsname{65,4\,\% (17/26)}
+\expandafter\def\csname wynik/parakeetGPU/DOMKODpct\endcsname{63,6\,\%}
+\expandafter\def\csname wynik/parakeetGPU/ROBnoisy\endcsname{22,9\,\%}
+\expandafter\def\csname wynik/parakeetGPU/ROBclean\endcsname{11,5\,\%}
+\expandafter\def\csname wynik/parakeetGPU/dROB\endcsname{$+11{,}4$\,pp}
+\expandafter\def\csname wynik/parakeetGPU/ROBnoisyNonEmpty\endcsname{22,9\,\%}
+\expandafter\def\csname wynik/parakeetGPU/LAT\endcsname{0,23\,s}
+\expandafter\def\csname wynik/parakeetGPU/LATp\endcsname{0,42\,s}
+\expandafter\def\csname wynik/parakeetGPU/RTF\endcsname{0,019}
+\expandafter\def\csname wynik/parakeetGPU/RTFshort\endcsname{0,02}
+\expandafter\def\csname wynik/parakeetGPU/RTFlong\endcsname{0,02}
+\expandafter\def\csname wynik/parakeetGPU/czasCalosc\endcsname{0,7}
+\expandafter\def\csname wynik/parakeetGPU/LOAD\endcsname{12,5\,s}
+\expandafter\def\csname wynik/parakeetGPU/OK\endcsname{186/186}
+\expandafter\def\csname wynik/parakeetGPU/PUSTE\endcsname{0}
+\expandafter\def\csname wynik/parakeetGPU/HALUC\endcsname{0}
+\expandafter\def\csname wynik/parakeetGPU/INTEG\endcsname{4,0}
+\expandafter\def\csname wynik/parakeetGPU/TOTAL\endcsname{81,3}
+\expandafter\def\csname wynik/parakeetGPU/TOTALbezSzybkosci\endcsname{79,3}
+\expandafter\def\csname wynik/parakeetGPU/ocenawer\endcsname{0,866}
+\expandafter\def\csname wynik/parakeetGPU/ocenanamed_entities\endcsname{0,507}
+\expandafter\def\csname wynik/parakeetGPU/ocenadates_numbers\endcsname{0,895}
+\expandafter\def\csname wynik/parakeetGPU/ocenaspontaneous\endcsname{0,882}
+\expandafter\def\csname wynik/parakeetGPU/ocenarobustness\endcsname{0,621}
+\expandafter\def\csname wynik/parakeetGPU/ocenaintent\endcsname{0,715}
+\expandafter\def\csname wynik/parakeetGPU/ocenaspeed\endcsname{0,991}
+\expandafter\def\csname wynik/parakeetGPU/ocenastability\endcsname{1,000}
+\expandafter\def\csname wynik/parakeetGPU/ocenaintegration\endcsname{0,750}
+\expandafter\def\csname wynik/whisperGPU/takiSamTekst\endcsname{170/186}
+\expandafter\def\csname wynik/whisperGPU/przyspieszenie\endcsname{2,3}
+\expandafter\def\csname wynik/parakeetGPU/takiSamTekst\endcsname{186/186}
+\expandafter\def\csname wynik/parakeetGPU/przyspieszenie\endcsname{2,1}
 \expandafter\def\csname para/dWER/wszystkie\endcsname{$-5{,}7$\,pp}
 \expandafter\def\csname para/CI/wszystkie\endcsname{[$-7{,}2$\,pp; $-4{,}3$\,pp]}
 \expandafter\def\csname para/pW/wszystkie\endcsname{$<0{,}001$}
@@ -236,4 +374,11 @@
 \expandafter\def\csname para/A/domena\endcsname{19}
 \expandafter\def\csname para/B/domena\endcsname{1}
 \expandafter\def\csname para/remis/domena\endcsname{5}
+\expandafter\def\csname para/strataPkt/wszystkie\endcsname{2,5}
+\expandafter\def\csname para/lider/wszystkie\endcsname{Parakeet-TDT-0.6b-v3}
 \expandafter\def\csname para/remisSzybkosc/wszystkie\endcsname{0,45}
+\expandafter\def\csname para/remisOpoznienie/wszystkie\endcsname{1,6\,s}
+\expandafter\def\csname para/strataPkt/gpu\endcsname{1,3}
+\expandafter\def\csname para/lider/gpu\endcsname{Parakeet-TDT-0.6b-v3}
+\expandafter\def\csname para/remisSzybkosc/gpu\endcsname{0,50}
+\expandafter\def\csname para/remisOpoznienie/gpu\endcsname{2,3\,s}

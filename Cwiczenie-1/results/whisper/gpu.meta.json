@@ -1,0 +1,45 @@
+{
+  "system": "whisper",
+  "variant": "gpu",
+  "profile": "gpu",
+  "config": {
+    "adapter": "whisper",
+    "model": "large-v3",
+    "device": "cuda",
+    "compute_type": "int8_float16",
+    "cpu_threads": 4,
+    "pause_s": 0.0,
+    "language": "pl",
+    "beam_size": 5,
+    "vad_filter": true,
+    "condition_on_previous_text": false
+  },
+  "runtime": {
+    "device": "cuda",
+    "compute_type": "int8_float16"
+  },
+  "hints": 0,
+  "audio_dir": "C:\\Users\\wifra\\Desktop\\Interfejsy-Konwersacyjne\\Cwiczenie-1\\data\\audio",
+  "sample_rate": 16000,
+  "model_load_time_s": 8.129453100000319,
+  "started": "2026-11-04T19:43:56.028448+00:00",
+  "finished": "2026-11-04T19:54:28.940312+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26200-SP0",
+    "processor": "Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz",
+    "python": "3.12.16",
+    "host": "Laptop-MSI",
+    "gpu": "NVIDIA GeForce GTX 1650 Ti with Max-Q Design",
+    "gpu_details": {
+      "name": "NVIDIA GeForce GTX 1650 Ti with Max-Q Design",
+      "memory_mib": 4096,
+      "driver": "621.14"
+    },
+    "libraries": {
+      "faster-whisper": "1.2.1",
+      "ctranslate2": "4.8.5",
+      "onnx-asr": "0.12.0",
+      "onnxruntime-gpu": "1.26.0"
+    }
+  }
+}

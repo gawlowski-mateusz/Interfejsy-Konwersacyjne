@@ -1,6 +1,6 @@
 # Raport z badania porównawczego systemów rozpoznawania mowy
 
-Wygenerowano automatycznie: 2026-11-04 18:59. Opis metodyki i reguł oceny: `sprawozdanie/sprawozdanie.pdf`.
+Wygenerowano automatycznie: 2026-11-04 21:02. Opis metodyki i reguł oceny: `sprawozdanie/sprawozdanie.pdf`.
 
 ## 1. Zbiór testowy
 
@@ -144,6 +144,21 @@ Pomiar na próbce 60 nagrań (po równo z każdej kategorii), po rozgrzewce mode
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | whisper | 60 | 7.38 s | 11.95 s | 8.40 s | 0.611 | 0.659 | 4.9 s | AMD Ryzen 7 7700 8-Core Processor |
 | parakeet | 60 | 0.48 s | 0.92 s | 0.56 s | 0.041 | 0.040 | 5.9 s | AMD Ryzen 7 7700 8-Core Processor |
+
+### Pomiar na GPU (drugi scenariusz sprzętowy)
+
+Wyniki wariantu `gpu`: te same nagrania, ta sama próbka pomiaru czasu i te same reguły oceny; zmienia się sprzęt (i typ obliczeń).
+
+| System | Scenariusz | Sprzęt | Obliczenia | Opóźnienie mediana | p90 | RTF | Wczytanie | WER | Nazwy własne | Intencja + encje | Ocena szybkości | Ocena ważona |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| whisper | CPU | AMD Ryzen 7 7700 8-Core Processor | cpu int8 | 7.38 s | 11.95 s | 0.611 | 4.9 s | 7.7% | 76.7% | 72.6% | 0.194 | 78.3 |
+| whisper | GPU | NVIDIA GeForce GTX 1650 Ti with Max-Q Design | cuda int8_float16 | 3.19 s | 5.01 s | 0.258 | 8.1 s | 7.8% | 76.0% | 71.5% | 0.371 | 80.0 |
+| parakeet | CPU | AMD Ryzen 7 7700 8-Core Processor | CPU | 0.48 s | 0.92 s | 0.041 | 5.9 s | 13.4% | 50.7% | 45.7% | 0.946 | 80.8 |
+| parakeet | GPU | NVIDIA GeForce GTX 1650 Ti with Max-Q Design | CUDA | 0.23 s | 0.42 s | 0.019 | 12.5 s | 13.4% | 50.7% | 45.7% | 0.991 | 81.3 |
+
+- whisper: identyczny tekst po normalizacji w 170/186 nagraniach
+
+- parakeet: identyczny tekst po normalizacji w 186/186 nagraniach
 
 ## 8. Stabilność i kompletność
 

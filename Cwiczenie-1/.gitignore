@@ -11,3 +11,15 @@ sprawozdanie/build/
 sprawozdanie/*.synctex.gz
 # Środowisko tworzone przez pomiar-gpu.ps1
 .venv/
+
+# Pliki pomocnicze prezentacji (pdflatex)
+prezentacja/*.aux
+prezentacja/*.log
+prezentacja/*.nav
+prezentacja/*.out
+prezentacja/*.snm
+prezentacja/*.toc
+prezentacja/*.vrb
+prezentacja/*.fls
+prezentacja/*.fdb_latexmk
+prezentacja/*.synctex.gz

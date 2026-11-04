@@ -1,0 +1,303 @@
+% Kompilacja (w folderze prezentacja/):  latexmk -pdf prezentacja.tex   (lub 2× pdflatex)
+% Liczby pochodzą z ../results/latex/makra.tex — po `python -m asr_bench evaluate` wystarczy
+% ponownie skompilować prezentację.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{pifont}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18,
+  % legenda wykresu słupkowego: pełny prostokąt w kolorze serii
+  mn bar legend/.style={legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.3cm,0.08cm);}}}
+\usetheme{minimal}
+
+\input{../results/latex/makra.tex}
+% wartość liczbowa (kropka dziesiętna) do współrzędnych wykresów
+\newcommand{\val}[2]{\csname wynik/#1/#2raw\endcsname}
+\newcommand{\tak}{\acc{\ding{51}}}
+\newcommand{\nie}{\muted{\ding{55}}}
+\newcommand{\kod}[1]{\texttt{#1}}
+
+\title[ASR dla asystenta hurtowni części Toyota/Lexus]{Porównanie systemów rozpoznawania mowy dla asystenta hurtowni części samochodowych Toyota/Lexus}
+\subtitle{Interfejsy konwersacyjne \,·\, Ćwiczenie 1}
+\author{Mateusz Gawłowski, Igor Wojtun}
+\institute{Informatyka Stosowana, studia II stopnia \,·\, Politechnika Wrocławska}
+\date{listopad 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\section{Cel i dane}
+% ---------------------------------------------------------------------
+\begin{frame}{Co musi rozpoznać asystent hurtowni?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.54\textwidth}
+      \keybox{\small „Poproś o~listę zamienników \acc{filtra kabinowego} w~modelu \acc{Lexus IS} z~\acc{2003} roku''\\[-1pt]{\scriptsize\muted{nagranie 264463-5}}}
+      \vskip0.1cm
+      \begin{itemize}\setlength{\itemsep}{0.3em}
+        \item \textbf{marka i model} --- nazwy obce i odmieniane („Toyoty Corolli'')
+        \item \textbf{rocznik, ilość, cena} --- liczby i daty
+        \item \textbf{oznaczenia techniczne} --- kody („J160'', „5W40'', „2.0 TDI'')
+        \item \textbf{czynność i część} --- intencja zapytania do bazy
+      \end{itemize}
+    \column{0.40\textwidth}
+      {\small\muted{Zbiór testowy --- nagrania roku}}\par\vskip0.15cm
+      {\Huge\acc{\zbior{wypowiedzi}}}\;{\small wypowiedzi}\par\vskip0.05cm
+      {\large \zbior{mowcy}}\;\muted{\small mówców} \quad {\large \zbior{minuty}}\;\muted{\small min}\par
+      \vskip0.25cm
+      {\footnotesize
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        polecenia (POL) & \zbior{katPOL} \\
+        spontaniczne (SPO) & \zbior{katSPO} \\
+        nazwy, liczby (ENT) & \zbior{katENT} \\
+        w hałasie (HAL) & \zbior{katHAL} \\
+        \midrule
+        \acc{motoryzacyjne} & \acc{\zbior{domenaWyp}} \\
+        \bottomrule
+      \end{tabular*}}
+      \vskip0.1cm
+      {\scriptsize\muted{\zbior{wykluczone} nagrania wyłączone --- referencja niezgodna z~nagraniem}}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Cztery systemy, te same warunki}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \node[mn box,minimum width=2.1cm,minimum height=1.0cm] (wav) {WAV 16\,kHz\\[-1pt]\scriptsize\color{mnMuted}\zbior{wypowiedzi} nagrań};
+    \node[mn box,text width=4.6cm,right=0.7cm of wav,yshift=0.81cm] (l1) {Whisper large-v3 \;\scriptsize\color{mnMuted}lokalnie};
+    \node[mn box,text width=4.6cm,below=0.1cm of l1] (l2) {Parakeet-TDT-0.6b-v3 \;\scriptsize\color{mnMuted}lokalnie};
+    \node[mn accent box,text width=4.6cm,below=0.1cm of l2] (a1) {Google Chirp 3 \;\scriptsize API, region eu};
+    \node[mn accent box,text width=4.6cm,below=0.1cm of a1] (a2) {Amazon Transcribe \;\scriptsize API, eu-central-1};
+    \node[mn box,minimum width=2.2cm,minimum height=1.0cm,right=0.7cm of l2,yshift=-0.36cm] (norm) {Normalizacja\\[-1pt]\scriptsize\color{mnMuted}liczby, jednostki};
+    \node[mn box,minimum width=2.3cm,minimum height=1.0cm,right=0.4cm of norm] (ev) {9 kryteriów\\[-1pt]\scriptsize\color{mnMuted}wagi z~instrukcji};
+    \foreach \m in {l1,l2,a1,a2} {
+      \draw[mn arrow] (wav.east) -- ++(0.4,0) |- (\m.west);
+      \draw[mn arrow] (\m.east) -| ($(norm.west)+(-0.4,0)$) -- (norm.west);
+    }
+    \draw[mn arrow] (norm) -- (ev);
+  \end{tikzpicture}
+
+  \vskip0.2cm
+  \raggedright
+  \small
+  \begin{itemize}\setlength{\itemsep}{0.15em}
+    \item \textbf{Miary:} WER, poprawność nazw własnych, liczb, kodów i~intencji, opóźnienie i~RTF
+    \item \textbf{Statystyka:} porównanie sparowane --- bootstrap 95\,\% CI i~test Wilcoxona
+    \item \textbf{Podpowiedzi słownictwa:} 48 fraz z~oferty Toyota/Lexus, \zbior{domenaWyp} nagrań motoryzacyjnych
+  \end{itemize}
+\end{frame}
+
+% =====================================================================
+\section{Wyniki}
+% ---------------------------------------------------------------------
+\begin{frame}{Ocena ważona: wyraźna wygrana Google}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[
+          xbar=1pt, width=0.92\linewidth, height=5.4cm,
+          bar width=6pt, xmin=60, xmax=100, enlarge y limits=0.18,
+          symbolic y coords={Whisper,Amazon,Parakeet,Google}, ytick=data,
+          axis line style={mnFaint}, tick style={draw=none},
+          xmajorgrids, grid style={mnFaint!60},
+          tick label style={font=\scriptsize,text=mnMuted},
+          yticklabel style={font=\footnotesize,text=mnText},
+          legend style={font=\scriptsize,draw=none,at={(0.5,-0.2)},anchor=north,legend columns=2},
+          mn bar legend,
+          nodes near coords={\pgfmathprintnumber[fixed,precision=1,use comma]{\pgfplotspointmeta}},
+          nodes near coords style={font=\tiny,text=mnText},
+          xlabel={\scriptsize pkt (0--100)}, xlabel style={text=mnMuted},
+        ]
+          \addplot[fill=mnFaint,draw=none] coordinates {
+            (\val{whisper}{TOTALbezSzybkosci},Whisper) (\val{amazon}{TOTALbezSzybkosci},Amazon)
+            (\val{parakeet}{TOTALbezSzybkosci},Parakeet) (\val{google}{TOTALbezSzybkosci},Google)};
+          \addplot[fill=mnAccent,draw=none] coordinates {
+            (\val{whisper}{TOTAL},Whisper) (\val{amazon}{TOTAL},Amazon)
+            (\val{parakeet}{TOTAL},Parakeet) (\val{google}{TOTAL},Google)};
+          \legend{bez kryterium szybkości, wagi z~instrukcji}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.40\textwidth}
+      {\Huge\acc{\wynik{google}{TOTAL}}}\;{\small pkt}\;\muted{\small Google Chirp 3}\par
+      \vskip0.1cm
+      {\small przewaga \acc{\zbior{liderPrzewaga}\,pkt} nad drugim systemem}\par
+      \vskip0.3cm
+      \begin{itemize}\setlength{\itemsep}{0.35em}
+        \item najlepszy w~5 z~9 kryteriów, remis w~2
+        \item prowadzi także \textbf{bez kryterium szybkości}
+        \item pozostałe trzy systemy dzieli $< 3$\,pkt --- o~kolejności decyduje szybkość na CPU
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Dokładność rozpoznawania}
+  \centering
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+    \toprule
+    & \multicolumn{3}{c}{\textbf{WER}} & \multicolumn{3}{c}{\textbf{poprawnie rozpoznane}} \\
+    \cmidrule(lr){2-4}\cmidrule(lr){5-7}
+    \textbf{System} & cały zbiór & polecenia & hałas & nazwy własne & kody & intencja + encje \\
+    \midrule
+    \acc{Google Chirp 3} & \acc{\wynik{google}{WER}} & \acc{\wynik{google}{WERPOL}} & \acc{\wynik{google}{WERHAL}} & \acc{\wynik{google}{NE}} & \acc{\wynik{google}{KOD}} & \acc{\wynik{google}{INTS}} \\
+    Whisper large-v3 & \wynik{whisper}{WER} & \wynik{whisper}{WERPOL} & \wynik{whisper}{WERHAL} & \wynik{whisper}{NE} & \wynik{whisper}{KOD} & \wynik{whisper}{INTS} \\
+    Amazon Transcribe & \wynik{amazon}{WER} & \wynik{amazon}{WERPOL} & \wynik{amazon}{WERHAL} & \wynik{amazon}{NE} & \wynik{amazon}{KOD} & \wynik{amazon}{INTS} \\
+    Parakeet-TDT-0.6b-v3 & \wynik{parakeet}{WER} & \wynik{parakeet}{WERPOL} & \wynik{parakeet}{WERHAL} & \wynik{parakeet}{NE} & \wynik{parakeet}{KOD} & \wynik{parakeet}{INTS} \\
+    \bottomrule
+  \end{tabular*}}
+
+  \vskip0.35cm
+  \raggedright
+  \begin{itemize}\setlength{\itemsep}{0.35em}
+    \item Kolejność \textbf{Google $>$ Whisper $>$ Amazon $>$ Parakeet}; każda różnica sąsiednich systemów istotna (Whisper $-$ Google: \parasys{whisper}{google}{dWER}{wszystkie}, \parasys{whisper}{google}{pWrel}{wszystkie})
+    \item \textbf{Hałas} najbardziej różnicuje systemy: WER Google rośnie o~\wynik{google}{dROB}, pozostałych o~ok.~10--11\,pp
+    \item Lokalny Whisper jest dokładniejszy od usługi Amazon (Whisper $-$ Amazon: \parasys{whisper}{amazon}{dWER}{wszystkie})
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Dokładność a szybkość}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{semilogxaxis}[
+          width=\linewidth, height=5.6cm, xmin=0.15, xmax=12, ymin=2, ymax=16,
+          axis line style={mnFaint}, tick style={draw=none},
+          grid=major, grid style={mnFaint!60},
+          tick label style={font=\scriptsize,text=mnMuted},
+          xtick={0.3,1,3,10}, xticklabels={{0,3},1,3,10},
+          xlabel={\scriptsize mediana opóźnienia [s], skala log.}, ylabel={\scriptsize WER [\%]},
+          xlabel style={text=mnMuted}, ylabel style={text=mnMuted},
+          clip=false,
+        ]
+          \fill[mnAccentSoft,opacity=0.6] (axis cs:0.15,2) rectangle (axis cs:3,16);
+          \draw[mnAccent,dashed,line width=0.6pt] (axis cs:3,2) -- (axis cs:3,16)
+            node[pos=0.97,anchor=north west,font=\tiny,text=mnAccent] {3\,s};
+          \addplot[only marks,mark=*,mark size=2.6pt,color=mnAccent] coordinates {
+            (\val{google}{LAT},\val{google}{WER})};
+          \addplot[only marks,mark=*,mark size=2.6pt,color=mnText] coordinates {
+            (\val{whisper}{LAT},\val{whisper}{WER}) (\val{parakeet}{LAT},\val{parakeet}{WER})
+            (\val{amazon}{LAT},\val{amazon}{WER})};
+          \ifgpu
+          \addplot[only marks,mark=o,mark size=2.6pt,color=mnMuted] coordinates {
+            (\val{whisperGPU}{LAT},\val{whisperGPU}{WER}) (\val{parakeetGPU}{LAT},\val{parakeetGPU}{WER})};
+          \draw[mn arrow] (axis cs:\val{whisper}{LAT},\val{whisper}{WER}) -- (axis cs:\val{whisperGPU}{LAT},\val{whisperGPU}{WER});
+          \draw[mn arrow] (axis cs:\val{parakeet}{LAT},\val{parakeet}{WER}) -- (axis cs:\val{parakeetGPU}{LAT},\val{parakeetGPU}{WER});
+          \fi
+          \node[font=\scriptsize,text=mnAccent,anchor=south] at (axis cs:\val{google}{LAT},\val{google}{WER}) {Google};
+          \node[font=\scriptsize,anchor=south] at (axis cs:\val{whisper}{LAT},\val{whisper}{WER}) {Whisper};
+          \node[font=\scriptsize,anchor=south] at (axis cs:\val{parakeet}{LAT},\val{parakeet}{WER}) {Parakeet};
+          \node[font=\scriptsize,anchor=south] at (axis cs:\val{amazon}{LAT},\val{amazon}{WER}) {Amazon};
+        \end{semilogxaxis}
+      \end{tikzpicture}
+
+      {\scriptsize\muted{$\bullet$ CPU / API \quad $\circ$ GPU (laptop, GTX 1650 Ti)\quad tło: poniżej progu 3\,s}}
+    \column{0.41\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.45em}
+        \item \textbf{Google}: \wynik{google}{LAT} z~przesłaniem przez internet --- dokładny \emph{i}~szybki
+        \item \textbf{Parakeet}: najszybszy (\wynik{parakeet}{LAT} na CPU), ale najmniej dokładny
+        \item \textbf{Whisper}: \wynik{whisper}{LAT} na CPU, \wynik{whisperGPU}{LAT} na laptopowym GPU --- nadal powyżej progu 3\,s płynnego dialogu
+        \item \textbf{Amazon}: \wynik{amazon}{LAT}, dokładność między modelami lokalnymi
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Dziedzina Toyota/Lexus}
+% ---------------------------------------------------------------------
+\begin{frame}{Nagrania motoryzacyjne: jak systemy mylą nazwy}
+  \centering
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.12}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lllll@{}}
+    \toprule
+    \textbf{Referencja} & \textbf{Google} & \textbf{Whisper} & \textbf{Amazon} & \textbf{Parakeet} \\
+    \midrule
+    Lexus IS & lexus gs & lexus ps & lexus ps & xxps \\
+    Toyotę Corollę & \tak & toyota corolle & toyotę colę & toyote corole \\
+    Hyundaia Tucsona & \tak & hyundai tucsona & hyundaia tusona & hyda \\
+    Exedy & \tak & \tak & ed & excedi \\
+    4Motion & \tak & \tak & fmotion & fon \\
+    \midrule
+    \textbf{WER} & \acc{\wynik{google}{DOMWER}} & \wynik{whisper}{DOMWER} & \wynik{amazon}{DOMWER} & \wynik{parakeet}{DOMWER} \\
+    \textbf{zapytanie kompletne}$^{*}$ & \acc{\wynik{google}{DOMINTSpct}} & \wynik{whisper}{DOMINTSpct} & \wynik{amazon}{DOMINTSpct} & \wynik{parakeet}{DOMINTSpct} \\
+    \bottomrule
+  \end{tabular*}}
+  {\raggedright\scriptsize\muted{\tak{} --- poprawnie; $^{*}$intencja i~wszystkie parametry poprawne, asystent nie musi dopytywać (\zbior{domenaWyp} nagrań motoryzacyjnych)\par}}
+
+  \vskip0.15cm
+  \raggedright
+  \begin{itemize}\setlength{\itemsep}{0.3em}
+    \item Google jako jedyny poprawnie \textbf{odmienia nazwy modeli}; błędy Google i~Whispera to pojedyncze litery --- naprawi je dopasowanie rozmyte do katalogu
+    \item Parakeet gubi nazwy całkowicie („Lexus IS'' $\rightarrow$ „xxps'') --- zapytanie do bazy bez modelu
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Podpowiedzi słownictwa z katalogu Toyota/Lexus}
+  \centering
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.25}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccl@{}}
+    \toprule
+    \textbf{System} & \textbf{nazwy własne} & \textbf{zapytanie kompletne} & \textbf{zmienione fragmenty} \\
+    \midrule
+    Whisper {\scriptsize\muted{(prompt)}} & \wynik{whisper}{HINTnamed_entitiesbase} $\rightarrow$ \acc{\wynik{whisper}{HINTnamed_entitieshints}} & \wynik{whisper}{HINTintent_strictbase} $\rightarrow$ \acc{\wynik{whisper}{HINTintent_stricthints}} & \tak{} ASO Toyota, Golf 7; \nie{} „filtr kabinowego'' \\
+    Google {\scriptsize\muted{(PhraseSet)}} & \wynik{google}{HINTnamed_entitiesbase} $\rightarrow$ \acc{\wynik{google}{HINTnamed_entitieshints}} & \wynik{google}{HINTintent_strictbase} $\rightarrow$ \wynik{google}{HINTintent_stricthints} & \tak{} Lexus IS, ASO Toyota \\
+    Amazon {\scriptsize\muted{(vocabulary)}} & \wynik{amazon}{HINTnamed_entitiesbase} $\rightarrow$ \wynik{amazon}{HINTnamed_entitieshints} & \wynik{amazon}{HINTintent_strictbase} $\rightarrow$ \wynik{amazon}{HINTintent_stricthints} & \tak{} Toyoty Corolli; \nie{} DSG $\rightarrow$ „nap'' \\
+    \bottomrule
+  \end{tabular*}}
+  {\raggedright\scriptsize\muted{bez podpowiedzi $\rightarrow$ z~podpowiedziami, na tych samych \zbior{domenaWyp} nagraniach motoryzacyjnych; \tak{} naprawione, \nie{} zepsute\par}}
+
+  \vskip0.15cm
+  \raggedright
+  \begin{itemize}\setlength{\itemsep}{0.3em}
+    \item Słownik Amazona dla \kod{pl-PL} przyjmuje tylko małe litery bez cyfr --- prawie bez efektu
+    \item Marek spoza listy (Kia, Hyundai, Škoda) podpowiedzi nie zepsuły w~żadnym systemie
+  \end{itemize}
+  \vskip0.05cm
+  \keybox{\small „Lexus IS'' bez podpowiedzi nie rozpoznał żaden system --- krótkie, nietypowe nazwy modeli muszą trafić do podpowiedzi i~reguł dopasowania}
+  {\scriptsize\muted{Mała próba: niewiele zmienionych fragmentów --- wynik kierunkowy, nie rozstrzygający}}
+\end{frame}
+
+% =====================================================================
+\section{Wnioski}
+% ---------------------------------------------------------------------
+\begin{frame}{Rekomendacja dla asystenta hurtowni}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      {\small\muted{Rekomendowana konfiguracja}}\par\vskip0.1cm
+      \begin{enumerate}\setlength{\itemsep}{0.2em}
+        \item \textbf{Google Chirp 3} przez API (region eu)
+        \item \textbf{adaptacja mowy} z~katalogu hurtowni
+        \item \textbf{dopasowanie rozmyte} do bazy części
+        \item \textbf{potwierdzanie parametrów} przed zapytaniem
+        \item umowa powierzenia danych z~dostawcą
+      \end{enumerate}
+    \column{0.42\textwidth}
+      {\small\muted{Alternatywy}}\par\vskip0.1cm
+      \begin{itemize}\setlength{\itemsep}{0.25em}
+        \item \textbf{dane nie mogą opuszczać firmy} $\rightarrow$ Whisper na wydajnym GPU (cel: mediana $< 1{,}5$\,s)
+        \item \textbf{bez GPU i~bez chmury} $\rightarrow$ Parakeet + częste dopytywanie
+        \item \textbf{Amazon} --- nie: mniej dokładny niż lokalny Whisper
+      \end{itemize}
+  \end{columns}
+  \vskip0.15cm
+  {\scriptsize\muted{Ograniczenia: \zbior{wypowiedzi} wypowiedzi (mniej niż zalecane 5--10 tys. słów), tylko \zbior{domenaWyp} nagrań motoryzacyjnych, usługi API zmierzone z~jednego łącza w~dniu badania.}}
+  \vfill
+  \centering{\Large\acc{Dziękujemy za uwagę}}
+  \vskip0.2cm
+\end{frame}
+
+\end{document}

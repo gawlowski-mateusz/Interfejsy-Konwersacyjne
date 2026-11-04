@@ -151,6 +151,9 @@ def _macros(result: dict) -> str:
         mem = (hw.get("gpu_details") or {}).get("memory_mib")
         define("zbior", "gpuPamiec", num(mem / 1024, 0) + r"\,GB" if isinstance(mem, int) else "---")
         define("zbior", "gpuProcesor", esc(hw.get("processor", "---")))
+        # procesor przebiegu głównego (CPU) — inny komputer niż w scenariuszu GPU
+        cpu_hw = scen[0]["cpu"].metrics["speed"]["hardware"] or {}
+        define("zbior", "cpuProcesor", esc(cpu_hw.get("processor", "---")))
 
     for s, key_name in [(s, s.name) for s in systems] + [(x["gpu"], x["system"] + "GPU")
                                                          for x in scen]:
@@ -221,11 +224,34 @@ def _macros(result: dict) -> str:
                                "A": r["a_better"], "B": r["b_better"], "remis": r["ties"]}.items():
                 define(f"para/{key}", group, str(value))
         a, b = (next(s for s in systems if s.name == p[k]) for k in ("a", "b"))
-        low, high = (a, b) if (a.total or 0) < (b.total or 0) else (b, a)
-        if low.criteria.get("speed") is not None and weights.get("speed"):
-            tie = low.criteria["speed"] + ((high.total or 0) - (low.total or 0)) / weights["speed"]
-            define("para/remisSzybkosc", "wszystkie", num(tie, 2))
+        _tie_macros(define, "wszystkie", a, b, weights, result.get("scoring") or {})
+        # ta sama para w scenariuszu GPU (jeśli oba systemy mają przebieg GPU)
+        gpu = {x["system"]: x["gpu"] for x in scen}
+        if a.name in gpu and b.name in gpu:
+            _tie_macros(define, "gpu", gpu[a.name], gpu[b.name], weights, result.get("scoring") or {})
     return "\n".join(lines) + "\n"
+
+
+def _tie_macros(define, group: str, a: SystemEval, b: SystemEval, weights: dict,
+                scoring: dict) -> None:
+    """Różnica ocen ważonych pary i szybkość, przy której słabszy system zremisowałby.
+
+    remisSzybkosc — ocena cząstkowa szybkości dająca remis (pozostałe kryteria bez zmian),
+    remisOpoznienie — mediana opóźnienia, która przy tym samym RTF daje taką ocenę.
+    """
+    low, high = (a, b) if (a.total or 0) < (b.total or 0) else (b, a)
+    define("para/strataPkt", group, num(100 * ((high.total or 0) - (low.total or 0))))
+    define("para/lider", group, name(high.name))
+    if low.criteria.get("speed") is None or not weights.get("speed"):
+        return
+    tie = low.criteria["speed"] + ((high.total or 0) - (low.total or 0)) / weights["speed"]
+    define("para/remisSzybkosc", group, num(tie, 2))
+    sp = low.metrics["speed"]
+    best, worst = scoring.get("latency_best_s", 0.3), scoring.get("latency_worst_s", 3.0)
+    if sp.get("rtf_score") is not None:
+        lat_score = 2 * tie - sp["rtf_score"]  # speed = ½·s_op + ½·s_RTF
+        if 0 <= lat_score <= 1:
+            define("para/remisOpoznienie", group, sec(worst - lat_score * (worst - best), 1))
 
 
 def _none_mul(x: float | None, k: float) -> float | None:

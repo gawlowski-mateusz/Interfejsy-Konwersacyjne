@@ -336,6 +336,7 @@ def evaluate_all(cfg: Config) -> dict:
 
     return {"gpu": gpu, "gpu_variant": gpu_variant,"dataset": ds, "stats": dataset_stats(ds), "systems": systems, "pairs": pairs,
             "speed_ids": sorted(speed_ids), "weights": cfg.section("weights"),
+            "scoring": cfg.section("scoring"),
             "normalizer": normalizer, "domain": cfg.section("domain"),
             "exclude_reason": cfg.section("dataset").get("exclude_reason"),
             "suspect_refs": suspect_references(systems, ds, ev)}

@@ -7,7 +7,7 @@ soundfile>=0.12
 # Systemy ASR — instalować tylko tam, gdzie system jest uruchamiany (README.md):
 # faster-whisper>=1.0          # Whisper large-v3
 # onnx-asr[cpu,hub]>=0.12      # Parakeet-TDT-0.6b-v3 na CPU (użyte w badaniu)
-# onnxruntime-gpu[cuda,cudnn]  # zamiast onnxruntime: Parakeet na GPU NVIDIA; dostarcza też
+# onnxruntime-gpu[cuda,cudnn]==1.26.*  # (ostatnia na CUDA 12) zamiast onnxruntime: Parakeet na GPU NVIDIA; dostarcza też
 #                              # CUDA 12 / cuDNN 9 dla Whispera (pomiar-gpu.ps1)
 # nemo_toolkit[asr]>=2.4       # Parakeet-TDT-0.6b-v3 przez NeMo (GPU NVIDIA)
 # google-cloud-speech>=2.26    # Google Speech-to-Text V2 (Chirp)

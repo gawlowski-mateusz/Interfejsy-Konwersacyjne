@@ -13,12 +13,14 @@ if (-not (Test-Path $py)) {
     & $py -m pip install --upgrade pip
     # onnxruntime-gpu[cuda,cudnn] instaluje też biblioteki CUDA 12 i cuDNN 9 (pakiety nvidia-*),
     # z których korzysta CTranslate2 (Whisper) — osobna instalacja CUDA Toolkit nie jest potrzebna.
-    & $py -m pip install -r requirements.txt faster-whisper "onnx-asr[hub]" "onnxruntime-gpu[cuda,cudnn]"
+    # Wersja 1.26: od 1.27 onnxruntime-gpu przechodzi na CUDA 13, a CTranslate2 4.x wymaga CUDA 12
+    # (bez przypięcia Whisper kończy się błędem „cublas64_12.dll is not found").
+    & $py -m pip install -r requirements.txt faster-whisper "onnx-asr[hub]" "onnxruntime-gpu[cuda,cudnn]==1.26.*"
     if ($LASTEXITCODE -ne 0) { exit 1 }
     # faster-whisper wymaga pakietu onnxruntime (CPU), który nadpisuje moduł z onnxruntime-gpu.
     # Zostawiamy tylko wersję GPU (filtr VAD Whispera działa z nią tak samo).
     & $py -m pip uninstall -y onnxruntime
-    & $py -m pip install --force-reinstall --no-deps onnxruntime-gpu
+    & $py -m pip install --force-reinstall --no-deps "onnxruntime-gpu==1.26.*"
     if ($LASTEXITCODE -ne 0) { exit 1 }
 }
 

@@ -65,23 +65,26 @@ Odpowiadają temu kryteria 2 (nazwy własne), 3 (daty, liczby) i 6 (intencje) z 
 \subsection{Badane systemy}
 
 Etap~1 wybrał cztery narzędzia: dwa modele lokalne (Whisper large-v3, Parakeet-TDT-0.6b-v3) i dwie usługi API (Google Speech-to-Text Chirp, Amazon Transcribe).
-Ćwiczenie wymaga porównania dwóch systemów; \textbf{porównano dwa modele lokalne}.
-Adaptery usług API są gotowe w pakiecie badawczym, ale nie zostały uruchomione z powodu braku poświadczeń --- ich ocena integracji (rozdz.~\ref{sec:integracja}) służy jako punkt odniesienia.
+Ćwiczenie wymaga porównania co najmniej dwóch systemów; \textbf{porównano wszystkie cztery} na tym samym zbiorze, tymi samymi miarami i regułami oceny (tab.~\ref{tab:systemy}).
 
 \begin{table}[H]
 \centering\small
-\caption{Konfiguracja badanych systemów}
+\caption{Konfiguracja badanych systemów}\label{tab:systemy}
 \begin{tabularx}{\textwidth}{l>{\raggedright}X l >{\raggedright\arraybackslash}X}
 \toprule
 System & Implementacja & Precyzja & Dekodowanie \\
 \midrule
-Whisper large-v3 & \kod{faster-whisper} 1.2.1 (CTranslate2) & int8 & beam 5, język \kod{pl}, filtr VAD Silero, bez warunkowania na poprzednim tekście \\
-Parakeet-TDT-0.6b-v3 & \kod{onnx-asr} 0.12.0 --- oficjalne wagi NVIDIA w formacie ONNX & float32 & zachłanne TDT, język wykrywany automatycznie \\
+Whisper large-v3 & \kod{faster-whisper} 1.2.1 (CTranslate2), lokalnie & int8 & beam 5, język \kod{pl}, filtr VAD Silero, bez warunkowania na poprzednim tekście \\
+Parakeet-TDT-0.6b-v3 & \kod{onnx-asr} 0.12.0 --- oficjalne wagi NVIDIA w formacie ONNX, lokalnie & float32 & zachłanne TDT, język wykrywany automatycznie \\
+Google Chirp 3 & Speech-to-Text V2, rozpoznawanie synchroniczne, region \kod{eu} (\kod{google-cloud-speech}) & --- & model \kod{chirp\_3}, język \kod{pl-PL}, automatyczna interpunkcja \\
+Amazon Transcribe & Transcribe Streaming, region \kod{eu-central-1} (\kod{amazon-transcribe}) & --- & język \kod{pl-PL}, strumień PCM 16\,kHz w porcjach 100\,ms \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Oba modele uruchomiono na tym samym procesorze (AMD Ryzen 7 7700) z limitem 4 wątków i sekundową przerwą między nagraniami (niewliczaną do pomiaru), ponieważ komputer badawczy ma kartę graficzną AMD, a referencyjne implementacje obu modeli wymagają GPU NVIDIA. Limit wątków wprowadzono po tym, jak przy wielominutowym pełnym obciążeniu 8 wątków komputer kilkukrotnie się wyłączał.
+Usługi API wywoływano z tego samego komputera co modele lokalne; ich czas obejmuje przesłanie nagrania przez internet. Do Amazon Transcribe audio wysyłano strumieniowo bez czekania na tempo mowy (\kod{realtime = false}), więc zmierzony czas jest czasem przetwarzania nagrania, a nie opóźnieniem po zakończeniu wypowiedzi.
+
+Oba modele lokalne uruchomiono na tym samym procesorze (AMD Ryzen 7 7700) z limitem 4 wątków i sekundową przerwą między nagraniami (niewliczaną do pomiaru), ponieważ komputer badawczy ma kartę graficzną AMD, a referencyjne implementacje obu modeli wymagają GPU NVIDIA. Limit wątków wprowadzono po tym, jak przy wielominutowym pełnym obciążeniu 8 wątków komputer kilkukrotnie się wyłączał.
 \ifgpu Jako drugi scenariusz sprzętowy oba modele uruchomiono na komputerze z kartą NVIDIA (p.~\ref{sec:gpu}); wyniki główne i ocena ważona dotyczą przebiegu na CPU.\fi
 Whisper działa w kwantyzacji \kod{int8} --- standardowej konfiguracji CPU dla \kod{faster-whisper}, która na próbce nagrań dawała transkrypcje identyczne z \kod{float32} przy około dwukrotnie krótszym czasie.
 
@@ -166,10 +169,11 @@ Zasady oznaczania: przy autokorekcie oznaczana jest tylko ostateczna wersja („
 Opis ćwiczenia wymaga, by każda transkrypcja referencyjna była sprawdzona przez człowieka. Ponieważ nie było możliwości odsłuchu całego zbioru, przed analizą wyników przyjęto obiektywną regułę wykrywania niezgodności: wypowiedź jest podejrzana, jeśli \emph{oba} systemy mają WER powyżej 50\,\%, a ich transkrypcje różnią się \emph{między sobą} o mniej niż 25\,\%. Dwa niezależne systemy zgodnie słyszą wtedy coś innego niż zapisano w referencji.
 
 Reguła wskazała \zbior{wykluczone} nagrania: \zbior{wykluczoneLista}.
-W trzech pierwszych do nagrań 2--4 skopiowano transkrypcję nagrania 1 (zdanie o farbie do łazienki), podczas gdy oba systemy rozpoznają tam zupełnie inną treść (wkrętarka akumulatorowa, wieszak na ręczniki, wiertarka udarowa Bosch).
-W czwartym referencja „Stwórz nową warstwę'' jest niepełna --- oba systemy identycznie rozpoznają „Stwórz nową warstwę bez zawartości''.
+W trzech pierwszych do nagrań 2--4 skopiowano transkrypcję nagrania 1 (zdanie o farbie do łazienki), podczas gdy Whisper i Parakeet rozpoznają tam zupełnie inną treść (wkrętarka akumulatorowa, wieszak na ręczniki, wiertarka udarowa Bosch).
+W czwartym referencja „Stwórz nową warstwę'' jest niepełna --- Whisper i Parakeet identycznie rozpoznają „Stwórz nową warstwę bez zawartości''.
 Referencji nie poprawiano na podstawie wyników systemów (byłoby to błędne koło), tylko wyłączono te nagrania z oceny (\kod{config.toml}, \kod{[dataset] exclude}).
 Po wyłączeniu reguła nie wskazuje żadnych innych nagrań (\zbior{podejrzane}).
+Regułę zastosowano do Whispera i Parakeeta, badanych jako pierwsze; usługi API uruchomiono już na zbiorze po wyłączeniu tych nagrań.
 
 \subsection{Podzbiór motoryzacyjny}\label{sec:podzbior}
 
@@ -178,18 +182,19 @@ Ten podzbiór (\zbior{domenaWyp} wypowiedzi, \kod{[domain]} w \kod{config.toml})
 
 \subsection{Dane osobowe}
 
-Robocze kopie nagrań (\kod{data/audio/}) są wykluczone z repozytorium, a imiona i nazwiska z nazw folderów nie są przenoszone do wyników --- mówcy występują jako numery albumu. W badaniu nie wysyłano nagrań do usług zewnętrznych.
+Robocze kopie nagrań (\kod{data/audio/}) są wykluczone z repozytorium, a imiona i nazwiska z nazw folderów nie są przenoszone do wyników --- mówcy występują jako numery albumu.
+Na potrzeby oceny usług API nagrania (bez nazwisk, pod numerami albumu) wysłano do Google Cloud (region \kod{eu}) i AWS (region \kod{eu-central-1}) z kont autora. Słownik podpowiedzi utworzony w AWS zawiera wyłącznie frazy katalogowe z \kod{data/podpowiedzi.txt}.
 
 % =====================================================================
 \section{Protokół badania}
 
-\subsection{Jednakowe warunki dla obu systemów}
+\subsection{Jednakowe warunki dla wszystkich systemów}
 
 \begin{enumerate}
-\item Oba systemy otrzymują te same pliki WAV 16\,kHz mono, bez przetwarzania wstępnego poza tym, które system wykonuje sam (filtr VAD jest częścią konfiguracji Whispera).
-\item Język Whispera ustawiono na polski; Parakeet nie ma parametru języka i wykrywa go sam (w wynikach nie wystąpiła transkrypcja w innym języku).
+\item Wszystkie systemy otrzymują te same pliki WAV 16\,kHz mono, bez przetwarzania wstępnego poza tym, które system wykonuje sam (filtr VAD jest częścią konfiguracji Whispera).
+\item Język Whispera, Google i Amazona ustawiono na polski; Parakeet nie ma parametru języka i wykrywa go sam (raz rozpoznał wypowiedź jako ukraińską --- nagranie 294862-1, zapis cyrylicą).
 \item Parametry systemów, data przebiegu i opis sprzętu są zapisane w plikach \path{results/<system>/base.meta.json}\ifgpu{} (przebieg na GPU: \path{gpu.meta.json}, z nazwą karty, sterownikiem i wersjami bibliotek)\fi.
-\item Hipotezy obu systemów przechodzą tę samą normalizację co referencje (p.~\ref{sec:normalizacja}).
+\item Hipotezy wszystkich systemów przechodzą tę samą normalizację co referencje (p.~\ref{sec:normalizacja}).
 \item Ocena ważona dotyczy wariantu bez podpowiedzi słownictwa; podpowiedzi badano osobno (p.~\ref{sec:podpowiedzi-metoda}).
 \end{enumerate}
 
@@ -201,7 +206,8 @@ Opis ćwiczenia wymaga pomiaru czasu „w rzeczywistym przepływie rozpoznawania
 \item \textbf{wczytanie modelu} nie wlicza się do $T_{proc}$ (w działającym interfejsie model jest wczytany raz) i jest raportowane osobno;
 \item \textbf{rozgrzewka} --- pierwsze wywołanie jest wykonywane i odrzucane;
 \item \textbf{próbka pomiarowa} --- po 15 nagrań z każdej kategorii (\zbior{probkaCzasu} nagrań), wybór deterministyczny;
-\item \textbf{sprzęt} --- oba systemy na tym samym CPU, z tym samym limitem wątków, uruchamiane kolejno\ifgpu{}; w scenariuszu GPU oba na tej samej karcie, również kolejno\fi.
+\item \textbf{sprzęt} --- oba modele lokalne na tym samym CPU, z tym samym limitem wątków, uruchamiane kolejno\ifgpu{}; w scenariuszu GPU oba na tej samej karcie, również kolejno\fi;
+\item \textbf{usługi API} --- wywoływane z tego samego komputera, kolejno, przez to samo łącze internetowe; $T_{proc}$ obejmuje wysłanie nagrania, przetwarzanie u dostawcy i odbiór wyniku, a „wczytanie modelu'' to utworzenie klienta.
 \end{itemize}
 Współczynnik czasu rzeczywistego liczymy z sum, analogicznie do WER:
 \begin{equation}
@@ -218,14 +224,20 @@ Ogranicza to wpływ różnic między mówcami i urządzeniami; treść nagrań w
 
 \subsection{Porównanie sparowane}
 
-Oba systemy transkrybują te same nagrania, więc różnice analizujemy parami, na poziomie wypowiedzi:
-$\dWER = \mathrm{WER}(\text{Whisper}) - \mathrm{WER}(\text{Parakeet})$ dla całego zbioru, każdej kategorii i podzbioru motoryzacyjnego; 95-procentowy przedział ufności z bootstrapu (10\,000 losowań wypowiedzi ze zwracaniem); test Wilcoxona dla WER poszczególnych wypowiedzi; liczba wypowiedzi, w których lepszy był jeden albo drugi system, oraz remisów.
+Wszystkie systemy transkrybują te same nagrania, więc różnice analizujemy parami, na poziomie wypowiedzi:
+$\dWER = \mathrm{WER}(A) - \mathrm{WER}(B)$ dla każdej z sześciu par systemów, dla całego zbioru, każdej kategorii i podzbioru motoryzacyjnego; 95-procentowy przedział ufności z bootstrapu (10\,000 losowań wypowiedzi ze zwracaniem); test Wilcoxona dla WER poszczególnych wypowiedzi; liczba wypowiedzi, w których lepszy był jeden albo drugi system, oraz remisów.
 
 \subsection{Podpowiedzi słownictwa}\label{sec:podpowiedzi-metoda}
 
 Etap~1 przewidywał zbadanie, ile systemy zyskują na podpowiedziach słownictwa dziedzinowego. Dla projektu ma to bezpośrednie znaczenie, bo asystent hurtowni zna z góry swój katalog.
 Przygotowano listę 48 fraz (\kod{data/podpowiedzi.txt}): gamę modeli Toyota i Lexus oraz typowe kategorie katalogu części (filtr kabinowy, sprzęgło, klocki hamulcowe, rozrząd, olej 5W30 itd.). Lista powstała z oferty marek, a nie z transkrypcji; celowo nie zawiera marek spoza oferty hurtowni (Kia, Hyundai, Škoda, Volkswagen), co pozwala ocenić również skutki uboczne.
-Listę przekazano Whisperowi jako \kod{initial\_prompt} (223 tokeny --- limit promptu) i uruchomiono go ponownie na \zbior{domenaWyp} nagraniach motoryzacyjnych. Parakeet nie ma takiego mechanizmu.
+Każdy system z mechanizmem podpowiedzi uruchomiono ponownie na \zbior{domenaWyp} nagraniach motoryzacyjnych, w sposób właściwy dla siebie:
+\begin{itemize}
+\item \textbf{Whisper} --- lista jako \kod{initial\_prompt} (223 tokeny, limit promptu);
+\item \textbf{Google} --- adaptacja mowy: wbudowany zestaw fraz (\kod{PhraseSet}) z wzmocnieniem \kod{boost = 10};
+\item \textbf{Amazon} --- słownik \kod{custom vocabulary} (\kod{python -m asr\_bench aws-vocab}). Słownik dla \kod{pl-PL} przyjmuje tylko małe litery bez cyfr, więc frazy zapisano małymi literami, a trzy frazy z cyframi (RAV4, oleje 0W20 i 5W30) pominięto --- Amazon dostał 45 z 48 fraz.
+\end{itemize}
+Parakeet nie ma takiego mechanizmu.
 
 % =====================================================================
 \section{Kryteria oceny i ich pomiar}
@@ -284,7 +296,7 @@ Poza oceną ważoną raportujemy dwie miary ważne dla asystenta hurtowni:
 
 \subsection{Normalizacja tekstu}\label{sec:normalizacja}
 
-Systemy różnie formatują ten sam tekst --- Whisper zapisuje „16.20'', Parakeet „16:20'', a referencja brzmi „o szesnastej dwadzieścia''. Normalizator sprowadza wszystkie formy do wspólnej postaci przed porównaniem (tab.~\ref{tab:normalizacja}).
+Systemy różnie formatują ten sam tekst --- Whisper zapisuje „16.20'', Parakeet i usługi API „16:20'', a referencja brzmi „o szesnastej dwadzieścia''. Normalizator sprowadza wszystkie formy do wspólnej postaci przed porównaniem (tab.~\ref{tab:normalizacja}).
 
 \begin{table}[H]
 \centering\small
@@ -298,7 +310,8 @@ Referencja & Wynik systemu & Po normalizacji \\
 „do stu pięćdziesięciu tysięcy złotych'' (272648-1) & „do 150 000 zł'', „165 tys. zł'' & \kod{150000 zł}, \kod{165000 zł} \\
 „olej silnikowy 5w40'' (264463-3) & „5W40'', „5W-40'' & \kod{5 w 40} \\
 „Škoda Octavia dwa przecinek zero TDI'' (272726-4) & „Skoda Octavia 2,0TDI'' & \kod{skoda octavia 2 przecinek 0 tdi} \\
-„rozmiar dwieście piętnaście na sześćdziesiąt pięć na szesnaście'' (272995-3) & „215 na 65x16'' & \kod{215 na 65 na 16} \\
+„rozmiar dwieście piętnaście na sześćdziesiąt pięć na szesnaście'' (272995-3) & „215 na 65x16'', „215/65/16'' & \kod{215 na 65 na 16} \\
+„faktury VAT siedemnaście łamane przez dwa tysiące dwadzieścia sześć'' (272650-4) & „17, łamane przez 2026'', „17/2026'' & \kod{17 na 2026} \\
 „dwa terabajty'', „trzynastu kilowatogodzin'' & „2 TB'', „13 kWh'' & \kod{2 tb}, \kod{13 kwh} \\
 „godzina dwudziesta trzecia piętnaście'' (266877-4) & „godz. 23:15'' & \kod{godz 2315} \\
 „em... te drzwi... yyy... bardzo ciężkie'' (294863-3) & „Te drzwi bardzo ciężkie'' & \kod{te drzwi bardzo ciężkie} \\
@@ -306,7 +319,7 @@ Referencja & Wynik systemu & Po normalizacji \\
 \end{tabularx}
 \end{table}
 
-Liczebniki we wszystkich przypadkach są zamieniane na cyfry, sąsiednie liczby nierozdzielone interpunkcją --- sklejane w jeden ciąg cyfr, a jednostki i skróty ujednolicane według zamkniętej listy (zł, gr, GB, TB, W, kW, kWh, km, mm, l, godz., nr, tys.). Litery i cyfry w kodach są rozdzielane („J160'' = „j 160''), a „x'' między liczbami czytane jako „na''.
+Liczebniki we wszystkich przypadkach są zamieniane na cyfry, sąsiednie liczby nierozdzielone interpunkcją --- sklejane w jeden ciąg cyfr, a jednostki i skróty ujednolicane według zamkniętej listy (zł, gr, GB, TB, W, kW, kWh, km, mm, l, godz., nr, tys.). Litery i cyfry w kodach są rozdzielane („J160'' = „j 160''), a „x'', ukośnik i „łamane przez'' między liczbami czytane jako „na'' (usługi API zapisują rozmiary i numery z ukośnikiem).
 Polskie znaki diakrytyczne są zachowywane („zle'' $\neq$ „źle''), obce zaś sprowadzane do liter podstawowych („Škoda'' = „Skoda'').
 Normalizacja nie może „naprawiać'' prawdziwych błędów: „XXPS'' zamiast „Lexus IS'' czy „2,0TI'' zamiast „2,0 TDI'' pozostają błędami. Obie strony tej granicy sprawdzają testy jednostkowe zbudowane wyłącznie z fragmentów transkrypcji zbioru i wyników systemów.
 
@@ -315,7 +328,7 @@ Normalizacja nie może „naprawiać'' prawdziwych błędów: „XXPS'' zamiast 
 
 \begin{table}[H]
 \centering\small
-\caption{Ocena ekspercka integracji (1--5). Usługi API nie były uruchamiane --- ich oceny pochodzą z dokumentacji.}
+\caption{Ocena ekspercka integracji (1--5), ustalona przed pomiarem usług API na podstawie dokumentacji.}
 \begin{tabular}{lcccc}
 \toprule
 Aspekt & Whisper & Parakeet & Google & Amazon \\
@@ -344,7 +357,13 @@ Usługi API nie wymagają sprzętu po stronie wdrożenia (5). Whisper large-v3 o
 Modele lokalne nie mają opłat licencyjnych (MIT, CC-BY-4.0), a kosztem jest sprzęt (4); usługi API są rozliczane za czas nagrania, a koszt rośnie liniowo z ruchem (3).
 
 \paragraph{Prywatność.}
-W modelach lokalnych nagrania nie opuszczają własnej infrastruktury (5); usługi API przetwarzają je u dostawcy (2). Dla hurtowni nie jest to dane wrażliwe w sensie medycznym, ale nagrania mogą zawierać dane klientów (nazwiska, adresy dostaw, numery zamówień).
+W modelach lokalnych nagrania nie opuszczają własnej infrastruktury (5); usługi API przetwarzają je u dostawcy (2). Dla hurtowni nie jest to dane wrażliwe w sensie medycznym, ale nagrania mogą zawierać dane klientów (nazwiska, adresy dostaw, numery zamówień). Według dokumentacji dostawców Google nie zapisuje nagrań bez włączenia opcji \emph{data logging}, a AWS może wykorzystywać treści do ulepszania usług AI, dopóki organizacja nie wyłączy tego zasadą \emph{AI services opt-out}.
+
+\paragraph{Obserwacje z uruchomienia usług API.}
+Oceny ustalono przed pomiarem i nie zmieniano ich, ale uruchomienie potwierdziło różnice w łatwości integracji.
+Google wymagał utworzenia projektu, włączenia API i poświadczeń \kod{gcloud}; adaptacja mowy działa w żądaniu, bez osobnych zasobów.
+Amazon wymagał użytkownika IAM i kluczy dostępu, a słownik podpowiedzi jest osobnym zasobem walidowanym asynchronicznie (kilka minut): pierwsza wersja została odrzucona z powodu wielkich liter, a frazy z cyframi trzeba pominąć albo zapisać słownie. Biblioteka \kod{amazon-transcribe} używana do strumieniowania nie jest już rozwijana przez AWS.
+Obie usługi przetworzyły wszystkie nagrania bez błędu wywołania.
 
 % =====================================================================
 \section{Przebieg badania}\label{sec:przebieg}
@@ -354,7 +373,12 @@ python -m asr_bench prepare --input ../nagrania-testowe  # WAV 16 kHz mono, SNR,
 python -m asr_bench validate                             # kontrola zbioru i oznaczeń
 python -m asr_bench transcribe --system parakeet         # wyniki Parakeeta
 python -m asr_bench transcribe --system whisper          # wyniki Whispera
-python -m asr_bench transcribe --system whisper --hints --ids <nagrania motoryzacyjne>
+python -m asr_bench transcribe --system google           # Google Chirp 3 (gcloud ADC)
+python -m asr_bench transcribe --system amazon           # Amazon Transcribe (klucze IAM)
+python -m asr_bench aws-vocab                            # słownik podpowiedzi w AWS
+python -m asr_bench transcribe --system whisper --hints --domain   # podpowiedzi, 25 nagrań
+python -m asr_bench transcribe --system google --hints --domain
+python -m asr_bench transcribe --system amazon --hints --domain
 python -m asr_bench evaluate --pdf                       # raport, tabele, ten PDF
 \end{Verbatim}
 \ifgpu
@@ -366,7 +390,7 @@ python -m asr_bench transcribe --system whisper --profile gpu
 \end{Verbatim}
 \fi
 
-Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min (Whisper) i \wynik{parakeet}{czasCalosc}\,min (Parakeet)\ifgpu{}, a na GPU \wynik{whisperGPU}{czasCalosc}\,min i \wynik{parakeetGPU}{czasCalosc}\,min\fi. Pełne tabele, w tym analiza błędów, są w \path{results/raport.md}, a wyniki każdej wypowiedzi --- w \path{results/wyniki_wypowiedzi.csv}.
+Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min (Whisper) i \wynik{parakeet}{czasCalosc}\,min (Parakeet)\ifgpu{}, a na GPU \wynik{whisperGPU}{czasCalosc}\,min i \wynik{parakeetGPU}{czasCalosc}\,min\fi; przez API --- \wynik{google}{czasCalosc}\,min (Google) i \wynik{amazon}{czasCalosc}\,min (Amazon). Pełne tabele, w tym analiza błędów, są w \path{results/raport.md}, a wyniki każdej wypowiedzi --- w \path{results/wyniki_wypowiedzi.csv}.
 
 % =====================================================================
 \section{Wyniki i wnioski}
@@ -375,19 +399,35 @@ Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min
 
 \begin{table}[H]
 \centering\small
-\caption{Ocena ważona według kryteriów z opisu ćwiczenia}\label{tab:ocena}
+\caption{Oceny cząstkowe (0--1) i ocena ważona według kryteriów z opisu ćwiczenia; pogrubiono najlepszą ocenę w kryterium}\label{tab:ocena}
 \tabela{ocena}
 \end{table}
 
-W ocenie ważonej (tab.~\ref{tab:ocena}) wygrywa Parakeet (\wynik{parakeet}{TOTAL}\pkt{} wobec \wynik{whisper}{TOTAL}\pkt).
-Whisper jest lepszy w sześciu kryteriach --- we wszystkich dotyczących dokładności rozpoznawania (przy odporności akustycznej różnica jest niewielka) --- a Parakeet w trzech: szybkości, stabilności i integracji.
-O wyniku przesądza szybkość zmierzona na CPU (p.~\ref{sec:czas})\ifgpu{}; na GPU kolejność się nie zmienia, a różnica maleje z \para{strataPkt}{wszystkie} do \para{strataPkt}{gpu}\pkt{} (p.~\ref{sec:gpu})\fi.
+\begin{table}[H]
+\centering\small
+\caption{Miary, z których wyznaczono oceny cząstkowe}\label{tab:miary}
+\tabela{miary}
+\end{table}
+
+W ocenie ważonej (tab.~\ref{tab:ocena}) wygrywa \textbf{\zbior{lider}} z przewagą \zbior{liderPrzewaga}\pkt{} nad kolejnym systemem: \zbior{ranking}.
+Google ma najwyższą ocenę w pięciu kryteriach (poprawność transkrypcji, nazwy własne, wypowiedzi spontaniczne, odporność akustyczna, intencje) i remisuje w stabilności oraz integracji; Whisper prowadzi w datach i liczbach, a Parakeet w szybkości.
+Wygrana Google nie zależy od szybkości --- bez tego kryterium (pozostałe wagi przeskalowane do 1) Google nadal prowadzi, a na drugie miejsce wchodzi Whisper: Google \wynik{google}{TOTALbezSzybkosci}\pkt, Whisper \wynik{whisper}{TOTALbezSzybkosci}\pkt, Amazon \wynik{amazon}{TOTALbezSzybkosci}\pkt, Parakeet \wynik{parakeet}{TOTALbezSzybkosci}\pkt.
+Kolejność pozostałych trzech systemów, rozdzielonych niespełna trzema punktami, wyznacza natomiast szybkość zmierzona na CPU: drugi pod względem dokładności Whisper jest w ocenie ważonej ostatni (p.~\ref{sec:czas})\ifgpu{}; na laptopowym GPU zbliża się do Amazona i Parakeeta (\wynik{whisperGPU}{TOTAL}\pkt), ale ich nie wyprzedza (p.~\ref{sec:gpu})\fi.
 
 \subsection{Który system dokładniej rozpoznaje wypowiedzi charakterystyczne dla interfejsu?}
 
-\textbf{Whisper large-v3 --- i przewaga jest istotna statystycznie.}
-Na tych samych \para{n}{wszystkie} nagraniach ma WER niższy o \para{dWERabs}{wszystkie} (95\,\% CI \para{CI}{wszystkie}, test Wilcoxona: \para{pWrel}{wszystkie}); był lepszy w \para{A}{wszystkie} wypowiedziach, gorszy w \para{B}{wszystkie}, a w \para{remis}{wszystkie} oba systemy uzyskały ten sam wynik.
-W poleceniach typowych dla interfejsów (POL) WER wynosi \wynik{whisper}{WERPOL} wobec \wynik{parakeet}{WERPOL}.
+\textbf{Google Chirp 3, a za nim Whisper large-v3; obie przewagi są istotne statystycznie.}
+Google ma WER \wynik{google}{WER}, Whisper \wynik{whisper}{WER}, Amazon \wynik{amazon}{WER}, a Parakeet \wynik{parakeet}{WER} (tab.~\ref{tab:pary}).
+Na tych samych \parasys{whisper}{google}{n}{wszystkie} nagraniach Google ma WER niższy od Whispera o \parasys{whisper}{google}{dWERabs}{wszystkie} (95\,\% CI dla Whisper $-$ Google: \parasys{whisper}{google}{CI}{wszystkie}, test Wilcoxona: \parasys{whisper}{google}{pWrel}{wszystkie}); był lepszy w \parasys{whisper}{google}{B}{wszystkie} wypowiedziach, gorszy w \parasys{whisper}{google}{A}{wszystkie}, a w \parasys{whisper}{google}{remis}{wszystkie} oba systemy uzyskały ten sam wynik.
+Whisper jest z kolei istotnie dokładniejszy od Amazona (Whisper $-$ Amazon: \parasys{whisper}{amazon}{dWER}{wszystkie}) i od Parakeeta (Whisper $-$ Parakeet: \para{dWER}{wszystkie}), a Amazon od Parakeeta (Parakeet $-$ Amazon: \parasys{parakeet}{amazon}{dWER}{wszystkie}). Model lokalny Whisper jest więc dokładniejszy od jednej z dwóch usług API.
+W poleceniach typowych dla interfejsów (POL) WER wynosi \wynik{google}{WERPOL} (Google), \wynik{whisper}{WERPOL} (Whisper), \wynik{amazon}{WERPOL} (Amazon) i \wynik{parakeet}{WERPOL} (Parakeet).
+
+\begin{table}[H]
+\centering\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Porównanie sparowane wszystkich par: $\Delta$WER = WER(A) $-$ WER(B), ujemna wartość --- A lepszy; A/B/= --- liczba wypowiedzi, w których lepszy był A, B, oraz remisów}\label{tab:pary}
+\tabela{pary}
+\end{table}
 
 \begin{table}[H]
 \centering\small
@@ -395,27 +435,28 @@ W poleceniach typowych dla interfejsów (POL) WER wynosi \wynik{whisper}{WERPOL}
 \tabela{encje}
 \end{table}
 
-Różnica jest największa tam, gdzie decyduje o działaniu interfejsu (tab.~\ref{tab:encje}):
+Różnice są największe tam, gdzie decydują o działaniu interfejsu (tab.~\ref{tab:encje}):
 \begin{itemize}
-\item \textbf{intencje} --- Whisper poprawnie oddał wszystkie słowa kluczowe intencji w \wynik{whisper}{INT} wypowiedzi, Parakeet w \wynik{parakeet}{INT}; w wariancie ścisłym (intencja i wszystkie encje) \wynik{whisper}{INTS} wobec \wynik{parakeet}{INTS} --- przy Parakeecie asystent musiałby dopytywać o parametry w ponad połowie wypowiedzi;
-\item \textbf{nazwy własne} --- \wynik{whisper}{NE} wobec \wynik{parakeet}{NE}; Parakeet zapisuje fonetycznie nazwy obce i marki („Kish Loren'' zamiast quiche lorraine, „Mysłowic'' zamiast Myslovitz);
-\item \textbf{kody alfanumeryczne} --- \wynik{whisper}{KOD} wobec \wynik{parakeet}{KOD}; Parakeet skleja oznaczenia z sąsiednimi liczbami („Asus B7632 GB'' zamiast „ASUS B760, 32 GB'') i gubi oznaczenia modeli („Golf 7'' $\rightarrow$ „siódemka'');
-\item \textbf{daty i liczby} --- oba systemy radzą sobie dobrze (\wynik{whisper}{DN} wobec \wynik{parakeet}{DN}).
+\item \textbf{intencje} --- wszystkie słowa kluczowe intencji poprawnie oddał Google w \wynik{google}{INT} wypowiedzi, Whisper w \wynik{whisper}{INT}, Amazon w \wynik{amazon}{INT}, Parakeet w \wynik{parakeet}{INT}; w wariancie ścisłym (intencja i wszystkie encje) odpowiednio \wynik{google}{INTS}, \wynik{whisper}{INTS}, \wynik{amazon}{INTS} i \wynik{parakeet}{INTS} --- przy Amazonie i Parakeecie asystent musiałby dopytywać o parametry w mniej więcej połowie wypowiedzi;
+\item \textbf{nazwy własne} --- Google \wynik{google}{NE}, Whisper \wynik{whisper}{NE}, Amazon \wynik{amazon}{NE}, Parakeet \wynik{parakeet}{NE}; Amazon i Parakeet zapisują fonetycznie nazwy obce i marki (Amazon: „grue rapid'' zamiast Grohe Rapid, „a s rok'' zamiast ASRock; Parakeet: „Kish Loren'' zamiast quiche lorraine);
+\item \textbf{kody alfanumeryczne} --- Google \wynik{google}{KOD}, Whisper \wynik{whisper}{KOD}, Amazon \wynik{amazon}{KOD}, Parakeet \wynik{parakeet}{KOD}; Parakeet skleja oznaczenia z sąsiednimi liczbami („Asus B7632 GB'' zamiast „ASUS B760, 32 GB''), a Amazon gubi litery w oznaczeniach („2 d i'' zamiast „2 litry TDI'');
+\item \textbf{daty i liczby} --- wszystkie systemy radzą sobie dobrze; najlepszy jest Whisper (\wynik{whisper}{DN}), przed Google (\wynik{google}{DN}).
 \end{itemize}
-W dopasowaniu przybliżonym różnica w nazwach własnych maleje, ale pozostaje duża (\wynik{whisper}{NEfuzzy} wobec \wynik{parakeet}{NEfuzzy}): błędy Whispera to częściej drobne odchylenia pisowni lub odmiany, a Parakeeta --- formy niemożliwe do dopasowania.
+W dopasowaniu przybliżonym różnice w nazwach własnych maleją (Google \wynik{google}{NEfuzzy}, Whisper \wynik{whisper}{NEfuzzy}, Amazon \wynik{amazon}{NEfuzzy}, Parakeet \wynik{parakeet}{NEfuzzy}): błędy Google i Whispera to częściej drobne odchylenia pisowni lub odmiany, a Parakeeta --- formy niemożliwe do dopasowania; Amazon plasuje się pośrodku.
 
 \subsection{W jakich kategoriach i warunkach różnice są największe?}
 
 \begin{table}[H]
 \centering\small
-\caption{WER w kategoriach i porównanie sparowane (\dWER{} = Whisper $-$ Parakeet)}\label{tab:kategorie}
+\caption{WER w kategoriach wypowiedzi i w podzbiorze motoryzacyjnym; pogrubiono najniższy WER}\label{tab:kategorie}
 \tabela{kategorie}
 \end{table}
 
 \begin{itemize}
-\item \textbf{Największa różnica dotyczy nazw, liczb i dat (ENT)}: \para{dWER}{ENT}; Whisper był lepszy w \para{A}{ENT} z \para{n}{ENT} wypowiedzi i gorszy w \para{B}{ENT} (tab.~\ref{tab:kategorie}).
-\item \textbf{W hałasie} WER obu systemów rośnie o podobną wartość (tab.~\ref{tab:odpornosc}): \wynik{whisper}{dROB} (Whisper) i \wynik{parakeet}{dROB} (Parakeet), więc Whisper pozostaje dokładniejszy także w nagraniach zakłóconych (\para{dWER}{HAL}). Jedyną awarią jest nagranie 266539-5: dla przesterowanego i zaszumionego sygnału filtr VAD uznał, że nie ma mowy, i Whisper zwrócił pustą transkrypcję. Bez niej WER Whispera w hałasie wynosi \wynik{whisper}{ROBnoisyNonEmpty} wobec \wynik{parakeet}{ROBnoisyNonEmpty}. Dla asystenta oznacza to konieczność dostrojenia filtra VAD przy głośnym tle (np. hala magazynu) --- pusta transkrypcja jest gorsza niż transkrypcja z błędami.
-\item \textbf{W wypowiedziach spontanicznych} różnica jest najmniejsza (\para{dWER}{SPO}, \para{pWrel}{SPO}): oba systemy „wygładzają'' wypowiedź, pomijając część partykuł i powtórzeń („nie'', „no''), a wykrzyknienia rozpoznają podobnie (\wynik{whisper}{WYKRZ} i \wynik{parakeet}{WYKRZ}).
+\item \textbf{Największe różnice występują w hałasie (HAL).} Google ma tam WER \wynik{google}{WERHAL}, Whisper \wynik{whisper}{WERHAL}, Amazon \wynik{amazon}{WERHAL}, Parakeet \wynik{parakeet}{WERHAL} (tab.~\ref{tab:kategorie}). W nagraniach zakłóconych WER trzech systemów rośnie o ok.~10--11\,pp względem nagrań w ciszy tych samych osób, a Google tylko o \wynik{google}{dROB} (tab.~\ref{tab:odpornosc}) --- to największa przewaga Google nad Whisperem (Whisper $-$ Google w HAL: \parasys{whisper}{google}{dWER}{HAL}).
+Jedyną awarią w hałasie jest nagranie 266539-5: dla przesterowanego i zaszumionego sygnału filtr VAD uznał, że nie ma mowy, i Whisper zwrócił pustą transkrypcję. Bez niej WER Whispera w hałasie wynosi \wynik{whisper}{ROBnoisyNonEmpty}. Dla asystenta oznacza to konieczność dostrojenia filtra VAD przy głośnym tle (np. hala magazynu) --- pusta transkrypcja jest gorsza niż transkrypcja z błędami.
+\item \textbf{W nazwach, liczbach i datach (ENT)} wyraźnie odstają Amazon i Parakeet (\wynik{amazon}{WERENT} i \wynik{parakeet}{WERENT} wobec \wynik{google}{WERENT} Google i \wynik{whisper}{WERENT} Whispera), co odpowiada ich słabszemu rozpoznawaniu nazw własnych i kodów.
+\item \textbf{W wypowiedziach spontanicznych} różnice są najmniejsze, a między Whisperem i Google --- nieistotne (\parasys{whisper}{google}{dWER}{SPO}, \parasys{whisper}{google}{pWrel}{SPO}). Systemy różnią się stylem zapisu: Whisper, Parakeet i Google „wygładzają'' wypowiedź, pomijając część partykuł i powtórzeń („nie'', „no''), a Amazon zapisuje ją dosłownie, z powtórzonymi sylabami („ku ku ku kupić'', „po po po pomóc'' w 272649-3) --- referencje ich nie zawierają, więc Amazon ma ponad dwa razy więcej wstawień (\wynik{amazon}{I}) niż Whisper (\wynik{whisper}{I}). Google raz pominął końcówkę długiej autokorekty (276264-3 urywa się po serii „nie nie nie''). Wykrzyknienia wszystkie systemy rozpoznają podobnie (od \wynik{google}{WYKRZ} do \wynik{whisper}{WYKRZ}).
 \end{itemize}
 
 \begin{table}[H]
@@ -428,23 +469,26 @@ W dopasowaniu przybliżonym różnica w nazwach własnych maleje, ale pozostaje 
 
 \begin{table}[H]
 \centering\small
-\caption{Szybkość działania na CPU AMD Ryzen 7 7700 (4 wątki)}\label{tab:szybkosc}
+\caption{Szybkość działania: modele lokalne na CPU \zbior{cpuProcesor} (4 wątki), usługi API wywoływane z tego samego komputera}\label{tab:szybkosc}
 \tabela{szybkosc}
 \end{table}
 
-\textbf{Tak, bardzo wyraźnie}: dokładniejszy Whisper jest na tym samym CPU kilkunastokrotnie wolniejszy (tab.~\ref{tab:szybkosc}).
+\textbf{Wśród modeli lokalnych --- tak, bardzo wyraźnie; usługi API tej zależności nie mają.}
+Dokładniejszy Whisper jest na tym samym CPU kilkunastokrotnie wolniejszy od Parakeeta (tab.~\ref{tab:szybkosc}).
 Autoregresyjny dekoder Whispera generuje tekst token po tokenie wiązką pięciu hipotez, a enkoder zawsze przetwarza pełne 30-sekundowe okno --- dlatego krótkie polecenia mają u niego najgorszy RTF (\wynik{whisper}{RTFshort} dla nagrań poniżej 8\,s), a dekoder TDT Parakeeta jest niemal niezależny od długości wypowiedzi (\wynik{parakeet}{RTFshort}).
 
-\textbf{Ranking zależy od tego pomiaru.}
-Bez kryterium szybkości (pozostałe wagi przeskalowane do 1) Whisper uzyskuje \wynik{whisper}{TOTALbezSzybkosci}\pkt{} wobec \wynik{parakeet}{TOTALbezSzybkosci}\pkt{} Parakeeta.
-Remis w ocenie ważonej wymagałby oceny szybkości Whispera ok.~\para{remisSzybkosc}{wszystkie} zamiast \wynik{whisper}{ocenaspeed}, np. mediany opóźnienia ok.~2,4\,s przy RTF 0,3\ifgpu{} --- dlatego oba systemy zmierzono dodatkowo na GPU (tab.~\ref{tab:gpu})\else{} --- wartości osiągalnych na GPU, ale w tym badaniu niezmierzonych\fi.
+Najdokładniejszy Google odpowiadał z medianą \wynik{google}{LAT} (90.~percentyl \wynik{google}{LATp}, RTF \wynik{google}{RTF}), a Amazon --- \wynik{amazon}{LAT} (\wynik{amazon}{LATp}, RTF \wynik{amazon}{RTF}); obie usługi mieszczą się więc w progu 3\,s, choć są wolniejsze od Parakeeta na CPU (\wynik{parakeet}{LAT}). Czas usług obejmuje przesłanie nagrania przez internet i zależy od łącza oraz odległości od regionu. Amazon otrzymywał nagranie jako strumień wysyłany bez czekania; w interfejsie, który strumieniuje dźwięk już w trakcie mówienia, opóźnienie po zakończeniu wypowiedzi byłoby mniejsze --- tego wariantu nie mierzono.
+
+\textbf{Ranking modeli lokalnych zależy od tego pomiaru.}
+Bez kryterium szybkości Whisper uzyskuje \wynik{whisper}{TOTALbezSzybkosci}\pkt{} wobec \wynik{parakeet}{TOTALbezSzybkosci}\pkt{} Parakeeta.
+Remis Whispera z Parakeetem w ocenie ważonej wymagałby oceny szybkości Whispera ok.~\para{remisSzybkosc}{wszystkie} zamiast \wynik{whisper}{ocenaspeed}, np. mediany opóźnienia ok.~2,4\,s przy RTF 0,3\ifgpu{} --- dlatego oba modele lokalne zmierzono dodatkowo na GPU (tab.~\ref{tab:gpu})\else{} --- wartości osiągalnych na GPU, ale w tym badaniu niezmierzonych\fi.
 
 \ifgpu
 \paragraph{Pomiar na GPU.}\label{sec:gpu}
-Oba systemy uruchomiono dodatkowo na drugim komputerze (laptop) z kartą \zbior{gpuKarta} (\zbior{gpuPamiec} VRAM, procesor \zbior{gpuProcesor}) na tych samych nagraniach, z tą samą próbką pomiaru czasu i tymi samymi regułami oceny (profil \kod{gpu} w \kod{config.toml}).
+Oba modele lokalne uruchomiono dodatkowo na drugim komputerze (laptop) z kartą \zbior{gpuKarta} (\zbior{gpuPamiec} VRAM, procesor \zbior{gpuProcesor}) na tych samych nagraniach, z tą samą próbką pomiaru czasu i tymi samymi regułami oceny (profil \kod{gpu} w \kod{config.toml}).
 Whisper działał w trybie \kod{int8\_float16} --- wagi int8 jak w przebiegu CPU, obliczenia w float16 --- co mieści model w 4\,GB pamięci karty; Parakeet w pełnej precyzji przez CUDA (\kod{onnxruntime-gpu}). Oba systemy korzystały z tych samych bibliotek CUDA~12 i cuDNN~9.
 Mediana opóźnienia Whispera spadła z \wynik{whisper}{LAT} do \wynik{whisperGPU}{LAT} (\wynik{whisperGPU}{przyspieszenie}$\times$), a Parakeeta z \wynik{parakeet}{LAT} do \wynik{parakeetGPU}{LAT} (\wynik{parakeetGPU}{przyspieszenie}$\times$).
-W scenariuszu GPU ocena ważona wynosi \wynik{whisperGPU}{TOTAL}\pkt{} dla Whispera i \wynik{parakeetGPU}{TOTAL}\pkt{} dla Parakeeta (tab.~\ref{tab:gpu}) --- wygrywa nadal \para{lider}{gpu}, ale przewagą \para{strataPkt}{gpu} zamiast \para{strataPkt}{wszystkie}\pkt.
+W scenariuszu GPU ocena ważona wynosi \wynik{whisperGPU}{TOTAL}\pkt{} dla Whispera i \wynik{parakeetGPU}{TOTAL}\pkt{} dla Parakeeta (tab.~\ref{tab:gpu}) --- wśród modeli lokalnych wygrywa nadal \para{lider}{gpu}, ale przewagą \para{strataPkt}{gpu} zamiast \para{strataPkt}{wszystkie}\pkt. Żaden z nich nie zbliża się do Google (\wynik{google}{TOTAL}\pkt), a Whisper na GPU pozostaje tuż za Amazonem (\wynik{amazon}{TOTAL}\pkt).
 Transkrypcje na GPU są identyczne z CPU (po normalizacji) w \wynik{whisperGPU}{takiSamTekst} nagraniach Whispera i \wynik{parakeetGPU}{takiSamTekst} Parakeeta. Różnice u Whispera wynikają z obliczeń w float16 zamiast float32, które zmieniają przebieg wyszukiwania wiązkowego. Dotyczą interpunkcji i pojedynczych słów, w obie strony (na GPU poprawnie „Prusa'' i „laktozy'', błędnie „Wykatowicach'' zamiast „Katowicach''), a WER zmienił się nieznacznie (\wynik{whisper}{WER} $\rightarrow$ \wynik{whisperGPU}{WER}).
 
 Na tej karcie Whisper nadal nie mieści się w progu płynnego dialogu: mediana \wynik{whisperGPU}{LAT} przekracza 3\,s, więc ocena opóźnienia wynosi 0, a ocena szybkości (\wynik{whisperGPU}{ocenaspeed}) pochodzi wyłącznie z RTF (\wynik{whisperGPU}{RTF}). Remis wymagałby przy tym samym RTF mediany ok.~\para{remisOpoznienie}{gpu}.
@@ -471,44 +515,53 @@ Na tej karcie Whisper nadal nie mieści się w progu płynnego dialogu: mediana 
 \tabela{domena}
 \end{table}
 
-W nagraniach motoryzacyjnych (tab.~\ref{tab:domena}) Whisper również jest istotnie dokładniejszy (\dWER{} = \para{dWER}{domena}, 95\,\% CI \para{CI}{domena}; lepszy w \para{A}{domena} z \para{n}{domena} wypowiedzi). Najważniejsze dla asystenta jest jednak to, \emph{jak} systemy mylą się w nazwach modeli i części (tab.~\ref{tab:bledy-moto}):
+W nagraniach motoryzacyjnych (tab.~\ref{tab:domena}) kolejność jest taka sama jak w całym zbiorze: Google ma WER \wynik{google}{DOMWER}, Whisper \wynik{whisper}{DOMWER}, Amazon \wynik{amazon}{DOMWER}, Parakeet \wynik{parakeet}{DOMWER}. Przewaga Google nad Whisperem jest istotna także na tych \parasys{whisper}{google}{n}{domena} nagraniach (Whisper $-$ Google: \parasys{whisper}{google}{dWER}{domena}, 95\,\% CI \parasys{whisper}{google}{CI}{domena}, \parasys{whisper}{google}{pWrel}{domena}), a Whispera nad Parakeetem --- \para{dWER}{domena}. Najważniejsze dla asystenta jest jednak to, \emph{jak} systemy mylą się w nazwach modeli i części (tab.~\ref{tab:bledy-moto}).
 
 \begin{table}[H]
-\centering\small
-\caption{Błędy w nazwach i oznaczeniach w nagraniach motoryzacyjnych (wybór z \kod{results/raport.md})}\label{tab:bledy-moto}
-\begin{tabularx}{\textwidth}{l l >{\raggedright}X >{\raggedright\arraybackslash}X}
+\centering\footnotesize
+\caption{Nazwy i oznaczenia w nagraniach motoryzacyjnych po normalizacji (wybór z \kod{results/raport.md}); \tak{} --- poprawnie}\label{tab:bledy-moto}
+\begin{tabularx}{\textwidth}{l >{\raggedright}X >{\raggedright}X >{\raggedright}X >{\raggedright}X >{\raggedright\arraybackslash}X}
 \toprule
-Nagranie & Referencja & Whisper & Parakeet \\
+Nagranie & Referencja & Whisper & Parakeet & Google & Amazon \\
 \midrule
-264463-5 & Lexus IS & lexus ps & xxps \\
-264463-5 & ASO Toyota & asset toyota & asi toyota \\
-272995-2 & Toyoty Corolli & toyota corolli & toyoty koroli \\
-272648-2 & Toyotę Corollę & toyota corolle & toyote corole \\
-272648-2 & Hyundaia Tucsona & hyundai tucsona & hyda \\
-264463-4 & Exedy & \tak{} exedy & excedi \\
-272974-2 & Skodzie Octavia & skodzie octavii & szkodzie oktawi \\
-272974-4 & Golf 7 & 7 & siódemka \\
-272648-4, 272974-5 & 4Motion & \tak{} 4motion & fon, for motion \\
-272726-4 & dwa przecinek zero TDI & 20 tdi & 2 przecinek 0 ti \\
-264463-3, -4 & 5w40, j160 & \tak{} & \tak{} \\
+264463-5 & Lexus IS & lexus ps & xxps & lexus gs & lexus ps \\
+264463-5 & ASO Toyota & asset toyota & asi toyota & ase toyota & ac toyota \\
+272995-2 & Toyoty Corolli & toyota corolli & toyoty koroli & \tak{} & toyoty colli \\
+272648-2 & Toyotę Corollę & toyota corolle & toyote corole & \tak{} & toyotę colę \\
+272648-2 & Hyundaia Tucsona & hyundai tucsona & hyda & \tak{} & hyundaia tusona \\
+272648-2 & Kię Sportage & kia sportage & kije sportecz & \tak{} & kia sportage \\
+264463-4 & Exedy & \tak{} & excedi & \tak{} & ed \\
+272974-2 & Skodzie Octavia & skodzie octavii & szkodzie oktawi & skodzie octavii & otawii \\
+272974-4 & Golf 7 & 7 & siódemka & golf siódemka & \tak{} \\
+272648-4, 272974-5 & 4Motion & \tak{} & fon, for motion & \tak{} & fmotion, infor motion \\
+272726-4 & dwa przecinek zero TDI & 20 tdi & 2 przecinek 0 ti & 20 tdi & 2 przecinek 0 i \\
+264463-3, -4 & 5w40, j160 & \tak{} & \tak{} & \tak{} & \tak{} \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
 \begin{itemize}
-\item \textbf{Whisper} myli się głównie w odmianie („toyota corolli'' zamiast „Toyoty Corolli'') i pojedynczych literach („lexus ps'') --- takie błędy usuwa dopasowanie rozmyte do katalogu: w dopasowaniu przybliżonym rozpoznaje \wynik{whisper}{DOMNEfuzzy} nazw w tym podzbiorze.
+\item \textbf{Google} rozpoznał poprawnie odmienione nazwy modeli („Toyotę Corollę'', „Hyundaia Tucsona'', „Kię Sportage''), z którymi pozostałe systemy miały kłopot; myli się w pojedynczych literach („lexus gs'', „ase toyota'') i zapisie słownym liczby w nazwie („golf siódemka''). W dopasowaniu przybliżonym rozpoznaje \wynik{google}{DOMNEfuzzy} nazw w tym podzbiorze.
+\item \textbf{Whisper} myli się głównie w odmianie („toyota corolli'' zamiast „Toyoty Corolli'') i pojedynczych literach („lexus ps'') --- takie błędy usuwa dopasowanie rozmyte do katalogu (\wynik{whisper}{DOMNEfuzzy} w dopasowaniu przybliżonym).
+\item \textbf{Amazon} skraca i zniekształca nazwy („colę'' zamiast „Corollę'', „otawii'', „ed'' zamiast „Exedy''); w dopasowaniu przybliżonym \wynik{amazon}{DOMNEfuzzy}.
 \item \textbf{Parakeet} zapisuje nazwy fonetycznie po polsku („koroli'', „excedi'', „oktawi'') albo gubi je zupełnie („xxps'' zamiast „Lexus IS'', „hyda'' zamiast „Hyundaia Tucsona'') --- nawet w dopasowaniu przybliżonym tylko \wynik{parakeet}{DOMNEfuzzy}. Dla asystenta, który z modelu samochodu wybiera części, „Lexus IS $\rightarrow$ XXPS'' oznacza zapytanie do bazy bez modelu.
-\item \textbf{Kody techniczne} („J160'', „5W40'') oba systemy rozpoznają poprawnie, gdy są wypowiedziane jako litery i cyfry; trudności sprawiają oznaczenia łączące słowa i cyfry („4Motion'', „2.0 TDI'', „Golf 7'').
-\item W wariancie ścisłym zapytanie z poprawną intencją i wszystkimi parametrami Whisper rozpoznaje w \wynik{whisper}{DOMINTSpct}, a Parakeet w \wynik{parakeet}{DOMINTSpct} nagrań motoryzacyjnych.
+\item \textbf{Kody techniczne} („J160'', „5W40'') wszystkie systemy rozpoznają poprawnie, gdy są wypowiedziane jako litery i cyfry; trudności sprawiają oznaczenia łączące słowa i cyfry („4Motion'', „2.0 TDI'', „Golf 7'').
+\item W wariancie ścisłym zapytanie z poprawną intencją i wszystkimi parametrami Google rozpoznaje w \wynik{google}{DOMINTSpct}, Whisper w \wynik{whisper}{DOMINTSpct}, Amazon w \wynik{amazon}{DOMINTSpct}, a Parakeet w \wynik{parakeet}{DOMINTSpct} nagrań motoryzacyjnych.
+\item „Lexus IS'' bez podpowiedzi nie rozpoznał poprawnie żaden system --- to nazwa krótka i nietypowa fonetycznie, więc w asystencie powinna trafić do listy podpowiedzi i reguł dopasowania.
 \end{itemize}
 
 \paragraph{Podpowiedzi słownictwa Toyota/Lexus.}
-Podpowiedzi poprawiły wynik Whispera we wszystkich miarach (tab.~\ref{tab:podpowiedzi}): WER spadł z \wynik{whisper}{HINTWERbase} do \wynik{whisper}{HINTWERhints}, a odsetek zapytań z kompletem parametrów wzrósł z \wynik{whisper}{HINTintent_strictbase} do \wynik{whisper}{HINTintent_stricthints}. Zmieniło się jednak niewiele fragmentów --- \wynik{whisper}{HINTnaprawione} naprawione i \wynik{whisper}{HINTzepsute} zepsuty (tab.~\ref{tab:podpowiedzi-zmiany}) --- więc przy \zbior{domenaWyp} nagraniach jest to sygnał, a nie rozstrzygający wynik.
-Podpowiedzi naprawiły „ASO Toyota'' i „Golf 7'', ale nie „Lexus IS'' (nadal „lexus ps''), a w jednym przypadku pogorszyły odmianę części („filtr kabinowego'' zamiast „filtra kabinowego'' --- prompt zawiera formę mianownikową). Marek spoza listy (Kia, Hyundai, Škoda) podpowiedzi nie zepsuły.
+Efekt podpowiedzi zależał od systemu (tab.~\ref{tab:podpowiedzi} i~\ref{tab:podpowiedzi-zmiany}):
+\begin{itemize}
+\item \textbf{Whisper} zyskał najwięcej: WER spadł z \wynik{whisper}{HINTWERbase} do \wynik{whisper}{HINTWERhints}, nazwy własne wzrosły z \wynik{whisper}{HINTnamed_entitiesbase} do \wynik{whisper}{HINTnamed_entitieshints}, a zapytania z kompletem parametrów z \wynik{whisper}{HINTintent_strictbase} do \wynik{whisper}{HINTintent_stricthints}. Podpowiedzi naprawiły „ASO Toyota'' i „Golf 7'', ale nie „Lexus IS'' (nadal „lexus ps''), a w jednym przypadku pogorszyły odmianę części („filtr kabinowego'' zamiast „filtra kabinowego'' --- prompt zawiera formę mianownikową).
+\item \textbf{Google} poprawił nazwy własne z \wynik{google}{HINTnamed_entitiesbase} do \wynik{google}{HINTnamed_entitieshints} --- naprawił właśnie „Lexus IS'' i „ASO Toyota'' --- bez żadnego pogorszenia; pozostałe miary były już wysokie i się nie zmieniły.
+\item \textbf{Amazon} prawie nie zareagował: jedna nazwa naprawiona („Toyoty Corolli''), jedna zepsuta („DSG'' $\rightarrow$ „nap''), nazwy własne bez zmian (\wynik{amazon}{HINTnamed_entitieshints}), WER nieznacznie wyższy (\wynik{amazon}{HINTWERbase} $\rightarrow$ \wynik{amazon}{HINTWERhints}). Słownik dostał tylko frazy małymi literami i bez cyfr, co może osłabiać jego działanie dla nazw takich jak „Lexus IS''.
+\end{itemize}
+Marek spoza listy (Kia, Hyundai, Škoda) podpowiedzi w żadnym systemie nie zepsuły. Zmieniło się jednak niewiele fragmentów, więc przy \zbior{domenaWyp} nagraniach jest to sygnał, a nie rozstrzygający wynik.
 
 \begin{table}[H]
 \centering\small
-\caption{Whisper z podpowiedziami słownictwa Toyota/Lexus (te same \zbior{domenaWyp} nagrania motoryzacyjne)}\label{tab:podpowiedzi}
+\caption{Systemy bez podpowiedzi słownictwa Toyota/Lexus i z nimi, na tych samych \zbior{domenaWyp} nagraniach motoryzacyjnych}\label{tab:podpowiedzi}
 \tabela{podpowiedzi}
 \end{table}
 
@@ -521,38 +574,42 @@ Podpowiedzi naprawiły „ASO Toyota'' i „Golf 7'', ale nie „Lexus IS'' (nad
 \subsection{Który system jest korzystniejszy do wdrożenia?}
 
 \paragraph{Ogólnie (ocena ważona).}
-Według wag z opisu ćwiczenia korzystniejszy jest Parakeet (\wynik{parakeet}{TOTAL}\pkt), ale wyłącznie dzięki szybkości na CPU; pod względem jakości rozpoznawania we wszystkich podzbiorach lepszy jest Whisper (\wynik{whisper}{TOTALbezSzybkosci}\pkt{} bez kryterium szybkości).
+Według wag z opisu ćwiczenia najkorzystniejszy jest \textbf{Google Chirp 3} (\wynik{google}{TOTAL}\pkt) --- ma najniższy WER we wszystkich kategoriach wypowiedzi, jest najodporniejszy na hałas i szybki, a jego przewaga nie zależy od wagi szybkości. Pozostałe trzy systemy dzieli niespełna 3\pkt; wśród nich Parakeet wygrywa szybkością na CPU, a Whisper jest dokładniejszy, ale wolny.
 
-\paragraph{Dla asystenta hurtowni części Toyota/Lexus --- Whisper large-v3.}
-W tym zastosowaniu o poprawnym działaniu decyduje rozpoznanie modelu samochodu, części i oznaczeń, a nie ogólny WER. Tu przewaga Whispera jest największa (nazwy w dopasowaniu przybliżonym \wynik{whisper}{DOMNEfuzzy} wobec \wynik{parakeet}{DOMNEfuzzy}, zapytania z kompletem parametrów \wynik{whisper}{DOMINTSpct} wobec \wynik{parakeet}{DOMINTSpct}), a błędy Parakeeta w nazwach modeli są nieodwracalne dla zapytania do bazy. Rekomendowana konfiguracja:
+\paragraph{Dla asystenta hurtowni części Toyota/Lexus --- Google Chirp 3, a lokalnie Whisper large-v3.}
+W tym zastosowaniu o poprawnym działaniu decyduje rozpoznanie modelu samochodu, części i oznaczeń, a nie ogólny WER. W nagraniach motoryzacyjnych Google ma najwięcej zapytań z kompletem parametrów (\wynik{google}{DOMINTSpct} wobec \wynik{whisper}{DOMINTSpct} Whispera), jako jedyny poprawnie odmienia nazwy modeli i najlepiej korzysta z podpowiedzi bez skutków ubocznych. Rekomendowana konfiguracja:
 \begin{enumerate}
-\item \textbf{Whisper large-v3 na GPU} --- opóźnienie na CPU (\wynik{whisper}{LAT}, 90.~percentyl \wynik{whisper}{LATp}) wyklucza dialog na żywo\ifgpu{}, a na laptopowej karcie \zbior{gpuKarta} mediana wyniosła \wynik{whisperGPU}{LAT} (90.~percentyl \wynik{whisperGPU}{LATp}) --- to nadal za dużo, więc serwer asystenta wymaga wydajniejszej karty, a przed wdrożeniem trzeba potwierdzić pomiarem, że mediana spada poniżej ok.~1,5\,s\else{}; przed wdrożeniem trzeba potwierdzić pomiarem, że na GPU spada poniżej ok.~1,5\,s\fi;
-\item \textbf{podpowiedzi słownictwa z katalogu hurtowni} (modele Toyota/Lexus, kategorie części), najlepiej w formach odmienionych, aby nie narzucać mianownika;
-\item \textbf{dopasowanie rozmyte do bazy} w warstwie NLU (model, rocznik, część, numer katalogowy) --- usuwa błędy odmiany i pojedynczych liter, które są typowe dla Whispera;
+\item \textbf{Google Chirp 3 przez API} (region \kod{eu}) --- mediana \wynik{google}{LAT} mieści się w progu płynnego dialogu bez własnego sprzętu;
+\item \textbf{adaptacja mowy z katalogu hurtowni} (modele Toyota/Lexus, kategorie części, także w formach odmienionych) --- przekazywana w każdym żądaniu, więc może zależeć od kontekstu rozmowy (np. po wybraniu marki tylko jej modele);
+\item \textbf{dopasowanie rozmyte do bazy} w warstwie NLU (model, rocznik, część, numer katalogowy) --- usuwa błędy pojedynczych liter („lexus gs'') i odmiany;
 \item \textbf{potwierdzanie rozpoznanych parametrów} („Szukam zamienników filtra kabinowego do Lexusa IS z 2003 roku --- zgadza się?'') przed zapytaniem do bazy;
-\item \textbf{dostrojenie filtra VAD} pod warunki hali magazynowej, aby głośne tło nie dawało pustych transkrypcji.
+\item \textbf{umowa powierzenia przetwarzania danych} z dostawcą i wyłączone \emph{data logging} --- nagrania mogą zawierać dane klientów hurtowni.
 \end{enumerate}
-Jeśli wdrożenie musi działać bez GPU, Parakeet jest jedynym badanym systemem o akceptowalnym opóźnieniu (\wynik{parakeet}{LAT}), ale wymaga znacznie silniejszej warstwy dopasowania i częstszego dopytywania o model samochodu. Usługi API (Chirp, Transcribe) zdejmują problem sprzętu i oferują własne mechanizmy podpowiedzi słownictwa; warto je zmierzyć na tym samym zbiorze przed ostateczną decyzją.
+\textbf{Jeśli nagrania nie mogą opuszczać firmy}, alternatywą jest \textbf{Whisper large-v3 na wydajnym GPU} z podpowiedziami \kod{initial\_prompt}, tym samym dopasowaniem rozmytym i dostrojonym filtrem VAD (pusta transkrypcja w hałasie hali). Opóźnienie na CPU (\wynik{whisper}{LAT}) wyklucza dialog\ifgpu{}, a na laptopowej karcie \zbior{gpuKarta} mediana wyniosła \wynik{whisperGPU}{LAT} --- to nadal za dużo, więc przed wdrożeniem trzeba potwierdzić pomiarem na docelowej karcie, że mediana spada poniżej ok.~1,5\,s\else{}; przed wdrożeniem trzeba potwierdzić pomiarem, że na GPU spada poniżej ok.~1,5\,s\fi.
+Parakeet (\wynik{parakeet}{LAT} na CPU) nadaje się tylko wtedy, gdy nie ma ani GPU, ani możliwości użycia chmury, i wymaga częstego dopytywania o model samochodu.
+\textbf{Amazon Transcribe nie jest rekomendowany}: przy podobnych wymaganiach (chmura, dane u dostawcy) jest mniej dokładny od lokalnego Whispera (Whisper $-$ Amazon: \parasys{whisper}{amazon}{dWER}{domena} w nagraniach motoryzacyjnych), a jego słownik podpowiedzi dla polskiego jest ograniczony (bez wielkich liter i cyfr) i w badaniu prawie nie działał.
 
 \subsection{Weryfikacja hipotez}
 
 \begin{table}[H]
 \centering\small
-\caption{Hipotezy postawione przed pomiarem}
+\caption{Hipotezy postawione przed pomiarem (H1, H2 i H4 dotyczą modeli lokalnych)}
 \begin{tabularx}{\textwidth}{>{\raggedright}X >{\raggedright\arraybackslash}X}
 \toprule
 Hipoteza & Wynik \\
 \midrule
-H1: większy model (Whisper) uzyska niższy WER; różnice w krótkich poleceniach będą mniejsze niż w wypowiedziach spontanicznych i zaszumionych &
+H1: większy model (Whisper) uzyska niższy WER niż Parakeet; różnice w krótkich poleceniach będą mniejsze niż w wypowiedziach spontanicznych i zaszumionych &
 \textbf{częściowo potwierdzona}: Whisper ma istotnie niższy WER w każdej kategorii, ale różnica w poleceniach (\para{dWER}{POL}) jest większa niż w wypowiedziach spontanicznych (\para{dWER}{SPO}) \\
 H2: największe różnice wystąpią w SPO i HAL; Whisper będzie halucynował w hałasie &
-\textbf{odrzucona}: największa różnica jest w ENT, najmniejsza w SPO; Whisper nie halucynował (filtr VAD), za to raz zwrócił pustą transkrypcję \\
-H3: podpowiedzi słownictwa poprawią rozpoznawanie nazw własnych & \textbf{potwierdzona wstępnie} dla Whispera w nagraniach motoryzacyjnych (\wynik{whisper}{HINTnamed_entitiesbase} $\rightarrow$ \wynik{whisper}{HINTnamed_entitieshints}), na małej próbie \\
+\textbf{odrzucona} dla modeli lokalnych: największa różnica jest w ENT, najmniejsza w SPO; Whisper nie halucynował (filtr VAD), za to raz zwrócił pustą transkrypcję. Między wszystkimi czterema systemami największe różnice są jednak w HAL \\
+H3: podpowiedzi słownictwa poprawią rozpoznawanie nazw własnych & \textbf{potwierdzona wstępnie} dla Whispera (\wynik{whisper}{HINTnamed_entitiesbase} $\rightarrow$ \wynik{whisper}{HINTnamed_entitieshints}) i Google (\wynik{google}{HINTnamed_entitiesbase} $\rightarrow$ \wynik{google}{HINTnamed_entitieshints}), \textbf{niepotwierdzona} dla Amazona (bez zmian); na małej próbie \\
 H4: Parakeet będzie najszybszy, Whisper najwolniejszy z modeli lokalnych &
-\textbf{potwierdzona}: RTF \wynik{parakeet}{RTF} wobec \wynik{whisper}{RTF} \\
+\textbf{potwierdzona}: RTF \wynik{parakeet}{RTF} wobec \wynik{whisper}{RTF}; Parakeet na CPU jest szybszy także od obu usług API \\
 \bottomrule
 \end{tabularx}
 \end{table}
+
+Dla usług API nie stawiano hipotez przed pomiarem; ich wyniki opisano powyżej bez rozstrzygania hipotez.
 
 \subsection{Ograniczenia badania}
 
@@ -562,12 +619,13 @@ H4: Parakeet będzie najszybszy, Whisper najwolniejszy z modeli lokalnych &
 \item \textbf{Referencje}: \zbior{wykluczone} nagrania wyłączono z powodu niezgodnej transkrypcji; pozostałych nie odsłuchiwano, a oznaczenia encji i intencji przygotowała jedna osoba.
 \item \textbf{Odporność}: nagrania w hałasie i w ciszy mają różną treść, a hałas pochodzi z niekontrolowanych środowisk; \dWER{} jest przybliżeniem.
 \ifgpu
-\item \textbf{Sprzęt}: wyniki główne zmierzono na CPU z limitem 4 wątków, a pomiar na GPU wykonano na innym komputerze, na jednej laptopowej karcie klasy podstawowej (\zbior{gpuKarta}); na wydajniejszym GPU różnica szybkości między systemami byłaby mniejsza, a ranking ważony mógłby się odwrócić, czego nie zmierzono.
+\item \textbf{Sprzęt}: wyniki główne zmierzono na CPU z limitem 4 wątków, a pomiar na GPU wykonano na innym komputerze, na jednej laptopowej karcie klasy podstawowej (\zbior{gpuKarta}); na wydajniejszym GPU różnica szybkości między modelami lokalnymi byłaby mniejsza, a ich kolejność w ocenie ważonej mogłaby się odwrócić, czego nie zmierzono.
 \else
 \item \textbf{Sprzęt}: czas zmierzono na CPU z limitem 4 wątków; na GPU oba systemy byłyby szybsze, a od tego zależy ranking ważony.
 \fi
 \item \textbf{Implementacja}: Parakeet uruchomiono z eksportu ONNX tych samych wag, a Whispera w kwantyzacji \kod{int8}.
-\item \textbf{Nie badano usług API}, więc porównanie lokalne--chmurowe opiera się wyłącznie na ocenie integracji.
+\item \textbf{Usługi API}: wynik dotyczy wersji modeli dostępnej w dniu pomiaru (dostawca może je zmienić bez ostrzeżenia), jednego łącza i jednej lokalizacji; Amazona nie mierzono w trybie wysyłania w tempie mowy, więc jego opóźnienie po zakończeniu wypowiedzi w interfejsie strumieniowym nie jest znane. Słownik Amazona zawierał 45 z 48 fraz (bez cyfr).
+\item \textbf{Normalizacja}: regułę zapisu ukośnika między liczbami („215/65/16'' = „215 na 65 na 16'') dodano po uruchomieniu usług API, które jako jedyne go używają; reguła obejmuje wszystkie systemy jednakowo i zmieniła wyniki modeli lokalnych o najwyżej 0,1\,pp WER.
 \end{itemize}
 
 \end{document}

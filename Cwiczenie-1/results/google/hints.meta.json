@@ -1,0 +1,28 @@
+{
+  "system": "google",
+  "variant": "hints",
+  "profile": null,
+  "config": {
+    "adapter": "google_chirp",
+    "project": "project-5222b998-9ec7-47e4-8ad",
+    "location": "eu",
+    "model": "chirp_3",
+    "language": "pl-PL",
+    "boost": 10,
+    "timeout_s": 60
+  },
+  "runtime": {},
+  "hints": 48,
+  "audio_dir": "C:\\Users\\mateu\\Desktop\\Studies\\Semestr-9\\Interfejsy Konwersacyjne\\Interfejsy-Konwersacyjne\\Cwiczenie-1\\data\\audio",
+  "sample_rate": 16000,
+  "model_load_time_s": 0.371183000000201,
+  "started": "2026-11-04T21:58:12.040404+00:00",
+  "finished": "2026-11-04T21:58:45.482370+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD Ryzen 7 7700 8-Core Processor",
+    "python": "3.12.2",
+    "host": "DESKTOP-RJRVT47",
+    "libraries": {}
+  }
+}

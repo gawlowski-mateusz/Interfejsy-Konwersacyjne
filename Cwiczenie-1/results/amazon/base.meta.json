@@ -1,0 +1,27 @@
+{
+  "system": "amazon",
+  "variant": "base",
+  "profile": null,
+  "config": {
+    "adapter": "amazon_transcribe",
+    "region": "eu-central-1",
+    "language": "pl-PL",
+    "vocabulary_name": "asr-bench-pl",
+    "chunk_ms": 100,
+    "realtime": false
+  },
+  "runtime": {},
+  "hints": 0,
+  "audio_dir": "C:\\Users\\mateu\\Desktop\\Studies\\Semestr-9\\Interfejsy Konwersacyjne\\Interfejsy-Konwersacyjne\\Cwiczenie-1\\data\\audio",
+  "sample_rate": 16000,
+  "model_load_time_s": 0.004274199999599659,
+  "started": "2026-11-04T21:52:10.306178+00:00",
+  "finished": "2026-11-04T21:57:59.055028+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "processor": "AMD Ryzen 7 7700 8-Core Processor",
+    "python": "3.12.2",
+    "host": "DESKTOP-RJRVT47",
+    "libraries": {}
+  }
+}

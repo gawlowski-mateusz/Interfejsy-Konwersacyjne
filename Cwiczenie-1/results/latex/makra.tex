@@ -3,10 +3,11 @@
 \providecommand{\wynik}[2]{\ifcsname wynik/#1/#2\endcsname\csname wynik/#1/#2\endcsname\else\wynikbrak{#1/#2}\fi}
 \providecommand{\para}[2]{\ifcsname para/#1/#2\endcsname\csname para/#1/#2\endcsname\else\wynikbrak{#1/#2}\fi}
 \providecommand{\zbior}[1]{\ifcsname zbior/#1\endcsname\csname zbior/#1\endcsname\else\wynikbrak{#1}\fi}
+\providecommand{\parasys}[4]{\ifcsname para/#1/#2/#3/#4\endcsname\csname para/#1/#2/#3/#4\endcsname\else\wynikbrak{#1/#2/#3/#4}\fi}
 \expandafter\def\csname zbior/wypowiedzi\endcsname{186}
 \expandafter\def\csname zbior/mowcy\endcsname{38}
 \expandafter\def\csname zbior/slowa\endcsname{4115}
-\expandafter\def\csname zbior/slowaN\endcsname{4025}
+\expandafter\def\csname zbior/slowaN\endcsname{4026}
 \expandafter\def\csname zbior/minuty\endcsname{38,2}
 \expandafter\def\csname zbior/sredniCzas\endcsname{12,3}
 \expandafter\def\csname zbior/zaklocone\endcsname{30}
@@ -37,14 +38,14 @@
 \expandafter\def\csname zbior/gpuProcesor\endcsname{Intel(R) Core(TM) i5-10300H CPU @ 2.50GHz}
 \expandafter\def\csname zbior/cpuProcesor\endcsname{AMD Ryzen 7 7700 8-Core Processor}
 \expandafter\def\csname wynik/whisper/nazwa\endcsname{Whisper large-v3}
-\expandafter\def\csname wynik/whisper/WER\endcsname{7,7\,\%}
+\expandafter\def\csname wynik/whisper/WER\endcsname{7,6\,\%}
 \expandafter\def\csname wynik/whisper/CER\endcsname{3,7\,\%}
 \expandafter\def\csname wynik/whisper/S\endcsname{181}
 \expandafter\def\csname wynik/whisper/D\endcsname{101}
-\expandafter\def\csname wynik/whisper/I\endcsname{27}
-\expandafter\def\csname wynik/whisper/N\endcsname{4025}
-\expandafter\def\csname wynik/whisper/WERCER\endcsname{2,1}
-\expandafter\def\csname wynik/whisper/WERPOL\endcsname{3,9\,\%}
+\expandafter\def\csname wynik/whisper/I\endcsname{25}
+\expandafter\def\csname wynik/whisper/N\endcsname{4026}
+\expandafter\def\csname wynik/whisper/WERCER\endcsname{2,0}
+\expandafter\def\csname wynik/whisper/WERPOL\endcsname{3,8\,\%}
 \expandafter\def\csname wynik/whisper/WERSPO\endcsname{8,4\,\%}
 \expandafter\def\csname wynik/whisper/WERENT\endcsname{6,1\,\%}
 \expandafter\def\csname wynik/whisper/WERHAL\endcsname{14,5\,\%}
@@ -90,8 +91,8 @@
 \expandafter\def\csname wynik/whisper/HINTnaprawione\endcsname{4}
 \expandafter\def\csname wynik/whisper/HINTzepsute\endcsname{1}
 \expandafter\def\csname wynik/whisper/ROBnoisy\endcsname{16,7\,\%}
-\expandafter\def\csname wynik/whisper/ROBclean\endcsname{5,7\,\%}
-\expandafter\def\csname wynik/whisper/dROB\endcsname{$+10{,}9$\,pp}
+\expandafter\def\csname wynik/whisper/ROBclean\endcsname{5,6\,\%}
+\expandafter\def\csname wynik/whisper/dROB\endcsname{$+11{,}0$\,pp}
 \expandafter\def\csname wynik/whisper/ROBnoisyNonEmpty\endcsname{15,1\,\%}
 \expandafter\def\csname wynik/whisper/LAT\endcsname{7,38\,s}
 \expandafter\def\csname wynik/whisper/LATp\endcsname{11,95\,s}
@@ -106,24 +107,32 @@
 \expandafter\def\csname wynik/whisper/INTEG\endcsname{3,6}
 \expandafter\def\csname wynik/whisper/TOTAL\endcsname{78,3}
 \expandafter\def\csname wynik/whisper/TOTALbezSzybkosci\endcsname{84,8}
-\expandafter\def\csname wynik/whisper/ocenawer\endcsname{0,923}
+\expandafter\def\csname wynik/whisper/ocenawer\endcsname{0,924}
 \expandafter\def\csname wynik/whisper/ocenanamed_entities\endcsname{0,767}
 \expandafter\def\csname wynik/whisper/ocenadates_numbers\endcsname{0,963}
 \expandafter\def\csname wynik/whisper/ocenaspontaneous\endcsname{0,916}
-\expandafter\def\csname wynik/whisper/ocenarobustness\endcsname{0,635}
+\expandafter\def\csname wynik/whisper/ocenarobustness\endcsname{0,633}
 \expandafter\def\csname wynik/whisper/ocenaintent\endcsname{0,855}
 \expandafter\def\csname wynik/whisper/ocenaspeed\endcsname{0,194}
 \expandafter\def\csname wynik/whisper/ocenastability\endcsname{0,995}
 \expandafter\def\csname wynik/whisper/ocenaintegration\endcsname{0,650}
+\expandafter\def\csname wynik/whisper/TOTALraw\endcsname{78.2838}
+\expandafter\def\csname wynik/whisper/TOTALbezSzybkosciraw\endcsname{84.8233}
+\expandafter\def\csname wynik/whisper/WERraw\endcsname{7.6254}
+\expandafter\def\csname wynik/whisper/LATraw\endcsname{7.3799}
+\expandafter\def\csname wynik/whisper/NEraw\endcsname{76.7123}
+\expandafter\def\csname wynik/whisper/INTSraw\endcsname{72.5806}
+\expandafter\def\csname wynik/whisper/DOMINTSraw\endcsname{60.0000}
+\expandafter\def\csname wynik/whisper/DOMWERraw\endcsname{5.6277}
 \expandafter\def\csname wynik/parakeet/nazwa\endcsname{Parakeet-TDT-0.6b-v3}
 \expandafter\def\csname wynik/parakeet/WER\endcsname{13,4\,\%}
 \expandafter\def\csname wynik/parakeet/CER\endcsname{5,5\,\%}
-\expandafter\def\csname wynik/parakeet/S\endcsname{382}
-\expandafter\def\csname wynik/parakeet/D\endcsname{131}
-\expandafter\def\csname wynik/parakeet/I\endcsname{27}
-\expandafter\def\csname wynik/parakeet/N\endcsname{4025}
+\expandafter\def\csname wynik/parakeet/S\endcsname{381}
+\expandafter\def\csname wynik/parakeet/D\endcsname{132}
+\expandafter\def\csname wynik/parakeet/I\endcsname{26}
+\expandafter\def\csname wynik/parakeet/N\endcsname{4026}
 \expandafter\def\csname wynik/parakeet/WERCER\endcsname{2,5}
-\expandafter\def\csname wynik/parakeet/WERPOL\endcsname{9,9\,\%}
+\expandafter\def\csname wynik/parakeet/WERPOL\endcsname{9,8\,\%}
 \expandafter\def\csname wynik/parakeet/WERSPO\endcsname{11,8\,\%}
 \expandafter\def\csname wynik/parakeet/WERENT\endcsname{13,8\,\%}
 \expandafter\def\csname wynik/parakeet/WERHAL\endcsname{20,3\,\%}
@@ -155,7 +164,7 @@
 \expandafter\def\csname wynik/parakeet/DOMNEfuzzy\endcsname{65,4\,\% (17/26)}
 \expandafter\def\csname wynik/parakeet/DOMKODpct\endcsname{63,6\,\%}
 \expandafter\def\csname wynik/parakeet/ROBnoisy\endcsname{22,9\,\%}
-\expandafter\def\csname wynik/parakeet/ROBclean\endcsname{11,5\,\%}
+\expandafter\def\csname wynik/parakeet/ROBclean\endcsname{11,4\,\%}
 \expandafter\def\csname wynik/parakeet/dROB\endcsname{$+11{,}4$\,pp}
 \expandafter\def\csname wynik/parakeet/ROBnoisyNonEmpty\endcsname{22,9\,\%}
 \expandafter\def\csname wynik/parakeet/LAT\endcsname{0,48\,s}
@@ -175,20 +184,202 @@
 \expandafter\def\csname wynik/parakeet/ocenanamed_entities\endcsname{0,507}
 \expandafter\def\csname wynik/parakeet/ocenadates_numbers\endcsname{0,895}
 \expandafter\def\csname wynik/parakeet/ocenaspontaneous\endcsname{0,882}
-\expandafter\def\csname wynik/parakeet/ocenarobustness\endcsname{0,621}
+\expandafter\def\csname wynik/parakeet/ocenarobustness\endcsname{0,619}
 \expandafter\def\csname wynik/parakeet/ocenaintent\endcsname{0,715}
 \expandafter\def\csname wynik/parakeet/ocenaspeed\endcsname{0,946}
 \expandafter\def\csname wynik/parakeet/ocenastability\endcsname{1,000}
 \expandafter\def\csname wynik/parakeet/ocenaintegration\endcsname{0,750}
+\expandafter\def\csname wynik/parakeet/TOTALraw\endcsname{80.8268}
+\expandafter\def\csname wynik/parakeet/TOTALbezSzybkosciraw\endcsname{79.3006}
+\expandafter\def\csname wynik/parakeet/WERraw\endcsname{13.3880}
+\expandafter\def\csname wynik/parakeet/LATraw\endcsname{0.4834}
+\expandafter\def\csname wynik/parakeet/NEraw\endcsname{50.6849}
+\expandafter\def\csname wynik/parakeet/INTSraw\endcsname{45.6989}
+\expandafter\def\csname wynik/parakeet/DOMINTSraw\endcsname{28.0000}
+\expandafter\def\csname wynik/parakeet/DOMWERraw\endcsname{10.2453}
+\expandafter\def\csname wynik/google/nazwa\endcsname{Google Chirp}
+\expandafter\def\csname wynik/google/WER\endcsname{4,8\,\%}
+\expandafter\def\csname wynik/google/CER\endcsname{2,8\,\%}
+\expandafter\def\csname wynik/google/S\endcsname{109}
+\expandafter\def\csname wynik/google/D\endcsname{59}
+\expandafter\def\csname wynik/google/I\endcsname{25}
+\expandafter\def\csname wynik/google/N\endcsname{4026}
+\expandafter\def\csname wynik/google/WERCER\endcsname{1,7}
+\expandafter\def\csname wynik/google/WERPOL\endcsname{1,8\,\%}
+\expandafter\def\csname wynik/google/WERSPO\endcsname{7,8\,\%}
+\expandafter\def\csname wynik/google/WERENT\endcsname{3,7\,\%}
+\expandafter\def\csname wynik/google/WERHAL\endcsname{7,7\,\%}
+\expandafter\def\csname wynik/google/WEROGL\endcsname{---}
+\expandafter\def\csname wynik/google/NE\endcsname{91,1\,\%}
+\expandafter\def\csname wynik/google/NEfrac\endcsname{91,1\,\% (133/146)}
+\expandafter\def\csname wynik/google/DN\endcsname{95,0\,\%}
+\expandafter\def\csname wynik/google/DNfrac\endcsname{95,0\,\% (208/219)}
+\expandafter\def\csname wynik/google/CZAS\endcsname{97,5\,\% (78/80)}
+\expandafter\def\csname wynik/google/LICZBA\endcsname{93,5\,\% (130/139)}
+\expandafter\def\csname wynik/google/INT\endcsname{91,9\,\%}
+\expandafter\def\csname wynik/google/INTfrac\endcsname{91,9\,\% (171/186)}
+\expandafter\def\csname wynik/google/INTS\endcsname{82,8\,\%}
+\expandafter\def\csname wynik/google/INTSfrac\endcsname{82,8\,\% (154/186)}
+\expandafter\def\csname wynik/google/WYKRZ\endcsname{80,0\,\% (12/15)}
+\expandafter\def\csname wynik/google/KOD\endcsname{86,1\,\%}
+\expandafter\def\csname wynik/google/KODfrac\endcsname{86,1\,\% (31/36)}
+\expandafter\def\csname wynik/google/NEfuzzy\endcsname{96,6\,\%}
+\expandafter\def\csname wynik/google/KODfuzzy\endcsname{94,4\,\%}
+\expandafter\def\csname wynik/google/DOMWER\endcsname{2,9\,\%}
+\expandafter\def\csname wynik/google/DOMNE\endcsname{80,8\,\% (21/26)}
+\expandafter\def\csname wynik/google/DOMDN\endcsname{100,0\,\% (39/39)}
+\expandafter\def\csname wynik/google/DOMKOD\endcsname{81,8\,\% (9/11)}
+\expandafter\def\csname wynik/google/DOMINT\endcsname{96,0\,\% (24/25)}
+\expandafter\def\csname wynik/google/DOMINTS\endcsname{84,0\,\% (21/25)}
+\expandafter\def\csname wynik/google/DOMINTpct\endcsname{96,0\,\%}
+\expandafter\def\csname wynik/google/DOMINTSpct\endcsname{84,0\,\%}
+\expandafter\def\csname wynik/google/DOMNEpct\endcsname{80,8\,\%}
+\expandafter\def\csname wynik/google/DOMNEfuzzy\endcsname{96,2\,\% (25/26)}
+\expandafter\def\csname wynik/google/DOMKODpct\endcsname{81,8\,\%}
+\expandafter\def\csname wynik/google/HINTnamed_entitiesbase\endcsname{80,8\,\%}
+\expandafter\def\csname wynik/google/HINTnamed_entitieshints\endcsname{88,5\,\%}
+\expandafter\def\csname wynik/google/HINTdates_numbersbase\endcsname{100,0\,\%}
+\expandafter\def\csname wynik/google/HINTdates_numbershints\endcsname{100,0\,\%}
+\expandafter\def\csname wynik/google/HINTcodesbase\endcsname{81,8\,\%}
+\expandafter\def\csname wynik/google/HINTcodeshints\endcsname{81,8\,\%}
+\expandafter\def\csname wynik/google/HINTintentbase\endcsname{96,0\,\%}
+\expandafter\def\csname wynik/google/HINTintenthints\endcsname{96,0\,\%}
+\expandafter\def\csname wynik/google/HINTintent_strictbase\endcsname{84,0\,\%}
+\expandafter\def\csname wynik/google/HINTintent_stricthints\endcsname{84,0\,\%}
+\expandafter\def\csname wynik/google/HINTWERbase\endcsname{2,9\,\%}
+\expandafter\def\csname wynik/google/HINTWERhints\endcsname{2,7\,\%}
+\expandafter\def\csname wynik/google/HINTnaprawione\endcsname{2}
+\expandafter\def\csname wynik/google/HINTzepsute\endcsname{0}
+\expandafter\def\csname wynik/google/ROBnoisy\endcsname{8,8\,\%}
+\expandafter\def\csname wynik/google/ROBclean\endcsname{3,2\,\%}
+\expandafter\def\csname wynik/google/dROB\endcsname{$+5{,}6$\,pp}
+\expandafter\def\csname wynik/google/ROBnoisyNonEmpty\endcsname{8,8\,\%}
+\expandafter\def\csname wynik/google/LAT\endcsname{1,11\,s}
+\expandafter\def\csname wynik/google/LATp\endcsname{1,71\,s}
+\expandafter\def\csname wynik/google/RTF\endcsname{0,086}
+\expandafter\def\csname wynik/google/RTFshort\endcsname{0,14}
+\expandafter\def\csname wynik/google/RTFlong\endcsname{0,07}
+\expandafter\def\csname wynik/google/czasCalosc\endcsname{3,8}
+\expandafter\def\csname wynik/google/LOAD\endcsname{0,4\,s}
+\expandafter\def\csname wynik/google/OK\endcsname{186/186}
+\expandafter\def\csname wynik/google/PUSTE\endcsname{0}
+\expandafter\def\csname wynik/google/HALUC\endcsname{0}
+\expandafter\def\csname wynik/google/INTEG\endcsname{4,0}
+\expandafter\def\csname wynik/google/TOTAL\endcsname{89,6}
+\expandafter\def\csname wynik/google/TOTALbezSzybkosci\endcsname{90,5}
+\expandafter\def\csname wynik/google/ocenawer\endcsname{0,952}
+\expandafter\def\csname wynik/google/ocenanamed_entities\endcsname{0,911}
+\expandafter\def\csname wynik/google/ocenadates_numbers\endcsname{0,950}
+\expandafter\def\csname wynik/google/ocenaspontaneous\endcsname{0,922}
+\expandafter\def\csname wynik/google/ocenarobustness\endcsname{0,812}
+\expandafter\def\csname wynik/google/ocenaintent\endcsname{0,919}
+\expandafter\def\csname wynik/google/ocenaspeed\endcsname{0,806}
+\expandafter\def\csname wynik/google/ocenastability\endcsname{1,000}
+\expandafter\def\csname wynik/google/ocenaintegration\endcsname{0,750}
+\expandafter\def\csname wynik/google/TOTALraw\endcsname{89.5522}
+\expandafter\def\csname wynik/google/TOTALbezSzybkosciraw\endcsname{90.5469}
+\expandafter\def\csname wynik/google/WERraw\endcsname{4.7938}
+\expandafter\def\csname wynik/google/LATraw\endcsname{1.1144}
+\expandafter\def\csname wynik/google/NEraw\endcsname{91.0959}
+\expandafter\def\csname wynik/google/INTSraw\endcsname{82.7957}
+\expandafter\def\csname wynik/google/DOMINTSraw\endcsname{84.0000}
+\expandafter\def\csname wynik/google/DOMWERraw\endcsname{2.8860}
+\expandafter\def\csname wynik/amazon/nazwa\endcsname{Amazon Transcribe}
+\expandafter\def\csname wynik/amazon/WER\endcsname{10,6\,\%}
+\expandafter\def\csname wynik/amazon/CER\endcsname{4,5\,\%}
+\expandafter\def\csname wynik/amazon/S\endcsname{273}
+\expandafter\def\csname wynik/amazon/D\endcsname{93}
+\expandafter\def\csname wynik/amazon/I\endcsname{59}
+\expandafter\def\csname wynik/amazon/N\endcsname{4026}
+\expandafter\def\csname wynik/amazon/WERCER\endcsname{2,4}
+\expandafter\def\csname wynik/amazon/WERPOL\endcsname{6,7\,\%}
+\expandafter\def\csname wynik/amazon/WERSPO\endcsname{9,7\,\%}
+\expandafter\def\csname wynik/amazon/WERENT\endcsname{10,6\,\%}
+\expandafter\def\csname wynik/amazon/WERHAL\endcsname{17,6\,\%}
+\expandafter\def\csname wynik/amazon/WEROGL\endcsname{---}
+\expandafter\def\csname wynik/amazon/NE\endcsname{62,3\,\%}
+\expandafter\def\csname wynik/amazon/NEfrac\endcsname{62,3\,\% (91/146)}
+\expandafter\def\csname wynik/amazon/DN\endcsname{92,7\,\%}
+\expandafter\def\csname wynik/amazon/DNfrac\endcsname{92,7\,\% (203/219)}
+\expandafter\def\csname wynik/amazon/CZAS\endcsname{95,0\,\% (76/80)}
+\expandafter\def\csname wynik/amazon/LICZBA\endcsname{91,4\,\% (127/139)}
+\expandafter\def\csname wynik/amazon/INT\endcsname{75,3\,\%}
+\expandafter\def\csname wynik/amazon/INTfrac\endcsname{75,3\,\% (140/186)}
+\expandafter\def\csname wynik/amazon/INTS\endcsname{55,4\,\%}
+\expandafter\def\csname wynik/amazon/INTSfrac\endcsname{55,4\,\% (103/186)}
+\expandafter\def\csname wynik/amazon/WYKRZ\endcsname{80,0\,\% (12/15)}
+\expandafter\def\csname wynik/amazon/KOD\endcsname{50,0\,\%}
+\expandafter\def\csname wynik/amazon/KODfrac\endcsname{50,0\,\% (18/36)}
+\expandafter\def\csname wynik/amazon/NEfuzzy\endcsname{86,3\,\%}
+\expandafter\def\csname wynik/amazon/KODfuzzy\endcsname{86,1\,\%}
+\expandafter\def\csname wynik/amazon/DOMWER\endcsname{9,4\,\%}
+\expandafter\def\csname wynik/amazon/DOMNE\endcsname{42,3\,\% (11/26)}
+\expandafter\def\csname wynik/amazon/DOMDN\endcsname{97,4\,\% (38/39)}
+\expandafter\def\csname wynik/amazon/DOMKOD\endcsname{63,6\,\% (7/11)}
+\expandafter\def\csname wynik/amazon/DOMINT\endcsname{68,0\,\% (17/25)}
+\expandafter\def\csname wynik/amazon/DOMINTS\endcsname{40,0\,\% (10/25)}
+\expandafter\def\csname wynik/amazon/DOMINTpct\endcsname{68,0\,\%}
+\expandafter\def\csname wynik/amazon/DOMINTSpct\endcsname{40,0\,\%}
+\expandafter\def\csname wynik/amazon/DOMNEpct\endcsname{42,3\,\%}
+\expandafter\def\csname wynik/amazon/DOMNEfuzzy\endcsname{84,6\,\% (22/26)}
+\expandafter\def\csname wynik/amazon/DOMKODpct\endcsname{63,6\,\%}
+\expandafter\def\csname wynik/amazon/HINTnamed_entitiesbase\endcsname{42,3\,\%}
+\expandafter\def\csname wynik/amazon/HINTnamed_entitieshints\endcsname{42,3\,\%}
+\expandafter\def\csname wynik/amazon/HINTdates_numbersbase\endcsname{97,4\,\%}
+\expandafter\def\csname wynik/amazon/HINTdates_numbershints\endcsname{97,4\,\%}
+\expandafter\def\csname wynik/amazon/HINTcodesbase\endcsname{63,6\,\%}
+\expandafter\def\csname wynik/amazon/HINTcodeshints\endcsname{63,6\,\%}
+\expandafter\def\csname wynik/amazon/HINTintentbase\endcsname{68,0\,\%}
+\expandafter\def\csname wynik/amazon/HINTintenthints\endcsname{68,0\,\%}
+\expandafter\def\csname wynik/amazon/HINTintent_strictbase\endcsname{40,0\,\%}
+\expandafter\def\csname wynik/amazon/HINTintent_stricthints\endcsname{44,0\,\%}
+\expandafter\def\csname wynik/amazon/HINTWERbase\endcsname{9,4\,\%}
+\expandafter\def\csname wynik/amazon/HINTWERhints\endcsname{9,8\,\%}
+\expandafter\def\csname wynik/amazon/HINTnaprawione\endcsname{1}
+\expandafter\def\csname wynik/amazon/HINTzepsute\endcsname{1}
+\expandafter\def\csname wynik/amazon/ROBnoisy\endcsname{18,9\,\%}
+\expandafter\def\csname wynik/amazon/ROBclean\endcsname{8,8\,\%}
+\expandafter\def\csname wynik/amazon/dROB\endcsname{$+10{,}2$\,pp}
+\expandafter\def\csname wynik/amazon/ROBnoisyNonEmpty\endcsname{18,9\,\%}
+\expandafter\def\csname wynik/amazon/LAT\endcsname{1,83\,s}
+\expandafter\def\csname wynik/amazon/LATp\endcsname{3,35\,s}
+\expandafter\def\csname wynik/amazon/RTF\endcsname{0,154}
+\expandafter\def\csname wynik/amazon/RTFshort\endcsname{0,17}
+\expandafter\def\csname wynik/amazon/RTFlong\endcsname{0,15}
+\expandafter\def\csname wynik/amazon/czasCalosc\endcsname{5,9}
+\expandafter\def\csname wynik/amazon/LOAD\endcsname{0,0\,s}
+\expandafter\def\csname wynik/amazon/OK\endcsname{186/186}
+\expandafter\def\csname wynik/amazon/PUSTE\endcsname{0}
+\expandafter\def\csname wynik/amazon/HALUC\endcsname{0}
+\expandafter\def\csname wynik/amazon/INTEG\endcsname{3,8}
+\expandafter\def\csname wynik/amazon/TOTAL\endcsname{80,1}
+\expandafter\def\csname wynik/amazon/TOTALbezSzybkosci\endcsname{81,9}
+\expandafter\def\csname wynik/amazon/ocenawer\endcsname{0,894}
+\expandafter\def\csname wynik/amazon/ocenanamed_entities\endcsname{0,623}
+\expandafter\def\csname wynik/amazon/ocenadates_numbers\endcsname{0,927}
+\expandafter\def\csname wynik/amazon/ocenaspontaneous\endcsname{0,903}
+\expandafter\def\csname wynik/amazon/ocenarobustness\endcsname{0,661}
+\expandafter\def\csname wynik/amazon/ocenaintent\endcsname{0,753}
+\expandafter\def\csname wynik/amazon/ocenaspeed\endcsname{0,639}
+\expandafter\def\csname wynik/amazon/ocenastability\endcsname{1,000}
+\expandafter\def\csname wynik/amazon/ocenaintegration\endcsname{0,700}
+\expandafter\def\csname wynik/amazon/TOTALraw\endcsname{80.0657}
+\expandafter\def\csname wynik/amazon/TOTALbezSzybkosciraw\endcsname{81.8642}
+\expandafter\def\csname wynik/amazon/WERraw\endcsname{10.5564}
+\expandafter\def\csname wynik/amazon/LATraw\endcsname{1.8337}
+\expandafter\def\csname wynik/amazon/NEraw\endcsname{62.3288}
+\expandafter\def\csname wynik/amazon/INTSraw\endcsname{55.3763}
+\expandafter\def\csname wynik/amazon/DOMINTSraw\endcsname{40.0000}
+\expandafter\def\csname wynik/amazon/DOMWERraw\endcsname{9.3795}
 \expandafter\def\csname wynik/whisperGPU/nazwa\endcsname{Whisper large-v3}
-\expandafter\def\csname wynik/whisperGPU/WER\endcsname{7,8\,\%}
+\expandafter\def\csname wynik/whisperGPU/WER\endcsname{7,7\,\%}
 \expandafter\def\csname wynik/whisperGPU/CER\endcsname{3,9\,\%}
 \expandafter\def\csname wynik/whisperGPU/S\endcsname{183}
 \expandafter\def\csname wynik/whisperGPU/D\endcsname{104}
-\expandafter\def\csname wynik/whisperGPU/I\endcsname{27}
-\expandafter\def\csname wynik/whisperGPU/N\endcsname{4025}
+\expandafter\def\csname wynik/whisperGPU/I\endcsname{25}
+\expandafter\def\csname wynik/whisperGPU/N\endcsname{4026}
 \expandafter\def\csname wynik/whisperGPU/WERCER\endcsname{2,0}
-\expandafter\def\csname wynik/whisperGPU/WERPOL\endcsname{4,2\,\%}
+\expandafter\def\csname wynik/whisperGPU/WERPOL\endcsname{4,0\,\%}
 \expandafter\def\csname wynik/whisperGPU/WERSPO\endcsname{8,3\,\%}
 \expandafter\def\csname wynik/whisperGPU/WERENT\endcsname{6,5\,\%}
 \expandafter\def\csname wynik/whisperGPU/WERHAL\endcsname{14,5\,\%}
@@ -221,7 +412,7 @@
 \expandafter\def\csname wynik/whisperGPU/DOMKODpct\endcsname{81,8\,\%}
 \expandafter\def\csname wynik/whisperGPU/ROBnoisy\endcsname{16,4\,\%}
 \expandafter\def\csname wynik/whisperGPU/ROBclean\endcsname{5,8\,\%}
-\expandafter\def\csname wynik/whisperGPU/dROB\endcsname{$+10{,}5$\,pp}
+\expandafter\def\csname wynik/whisperGPU/dROB\endcsname{$+10{,}6$\,pp}
 \expandafter\def\csname wynik/whisperGPU/ROBnoisyNonEmpty\endcsname{14,8\,\%}
 \expandafter\def\csname wynik/whisperGPU/LAT\endcsname{3,19\,s}
 \expandafter\def\csname wynik/whisperGPU/LATp\endcsname{5,01\,s}
@@ -235,25 +426,33 @@
 \expandafter\def\csname wynik/whisperGPU/HALUC\endcsname{0}
 \expandafter\def\csname wynik/whisperGPU/INTEG\endcsname{3,6}
 \expandafter\def\csname wynik/whisperGPU/TOTAL\endcsname{80,0}
-\expandafter\def\csname wynik/whisperGPU/TOTALbezSzybkosci\endcsname{84,8}
-\expandafter\def\csname wynik/whisperGPU/ocenawer\endcsname{0,922}
+\expandafter\def\csname wynik/whisperGPU/TOTALbezSzybkosci\endcsname{84,7}
+\expandafter\def\csname wynik/whisperGPU/ocenawer\endcsname{0,923}
 \expandafter\def\csname wynik/whisperGPU/ocenanamed_entities\endcsname{0,760}
 \expandafter\def\csname wynik/whisperGPU/ocenadates_numbers\endcsname{0,963}
 \expandafter\def\csname wynik/whisperGPU/ocenaspontaneous\endcsname{0,917}
-\expandafter\def\csname wynik/whisperGPU/ocenarobustness\endcsname{0,649}
+\expandafter\def\csname wynik/whisperGPU/ocenarobustness\endcsname{0,647}
 \expandafter\def\csname wynik/whisperGPU/ocenaintent\endcsname{0,844}
 \expandafter\def\csname wynik/whisperGPU/ocenaspeed\endcsname{0,371}
 \expandafter\def\csname wynik/whisperGPU/ocenastability\endcsname{0,995}
 \expandafter\def\csname wynik/whisperGPU/ocenaintegration\endcsname{0,650}
+\expandafter\def\csname wynik/whisperGPU/TOTALraw\endcsname{79.9769}
+\expandafter\def\csname wynik/whisperGPU/TOTALbezSzybkosciraw\endcsname{84.7408}
+\expandafter\def\csname wynik/whisperGPU/WERraw\endcsname{7.7496}
+\expandafter\def\csname wynik/whisperGPU/LATraw\endcsname{3.1853}
+\expandafter\def\csname wynik/whisperGPU/NEraw\endcsname{76.0274}
+\expandafter\def\csname wynik/whisperGPU/INTSraw\endcsname{71.5054}
+\expandafter\def\csname wynik/whisperGPU/DOMINTSraw\endcsname{60.0000}
+\expandafter\def\csname wynik/whisperGPU/DOMWERraw\endcsname{5.6277}
 \expandafter\def\csname wynik/parakeetGPU/nazwa\endcsname{Parakeet-TDT-0.6b-v3}
 \expandafter\def\csname wynik/parakeetGPU/WER\endcsname{13,4\,\%}
 \expandafter\def\csname wynik/parakeetGPU/CER\endcsname{5,5\,\%}
-\expandafter\def\csname wynik/parakeetGPU/S\endcsname{382}
-\expandafter\def\csname wynik/parakeetGPU/D\endcsname{131}
-\expandafter\def\csname wynik/parakeetGPU/I\endcsname{27}
-\expandafter\def\csname wynik/parakeetGPU/N\endcsname{4025}
+\expandafter\def\csname wynik/parakeetGPU/S\endcsname{381}
+\expandafter\def\csname wynik/parakeetGPU/D\endcsname{132}
+\expandafter\def\csname wynik/parakeetGPU/I\endcsname{26}
+\expandafter\def\csname wynik/parakeetGPU/N\endcsname{4026}
 \expandafter\def\csname wynik/parakeetGPU/WERCER\endcsname{2,5}
-\expandafter\def\csname wynik/parakeetGPU/WERPOL\endcsname{9,9\,\%}
+\expandafter\def\csname wynik/parakeetGPU/WERPOL\endcsname{9,8\,\%}
 \expandafter\def\csname wynik/parakeetGPU/WERSPO\endcsname{11,8\,\%}
 \expandafter\def\csname wynik/parakeetGPU/WERENT\endcsname{13,8\,\%}
 \expandafter\def\csname wynik/parakeetGPU/WERHAL\endcsname{20,3\,\%}
@@ -285,7 +484,7 @@
 \expandafter\def\csname wynik/parakeetGPU/DOMNEfuzzy\endcsname{65,4\,\% (17/26)}
 \expandafter\def\csname wynik/parakeetGPU/DOMKODpct\endcsname{63,6\,\%}
 \expandafter\def\csname wynik/parakeetGPU/ROBnoisy\endcsname{22,9\,\%}
-\expandafter\def\csname wynik/parakeetGPU/ROBclean\endcsname{11,5\,\%}
+\expandafter\def\csname wynik/parakeetGPU/ROBclean\endcsname{11,4\,\%}
 \expandafter\def\csname wynik/parakeetGPU/dROB\endcsname{$+11{,}4$\,pp}
 \expandafter\def\csname wynik/parakeetGPU/ROBnoisyNonEmpty\endcsname{22,9\,\%}
 \expandafter\def\csname wynik/parakeetGPU/LAT\endcsname{0,23\,s}
@@ -305,29 +504,328 @@
 \expandafter\def\csname wynik/parakeetGPU/ocenanamed_entities\endcsname{0,507}
 \expandafter\def\csname wynik/parakeetGPU/ocenadates_numbers\endcsname{0,895}
 \expandafter\def\csname wynik/parakeetGPU/ocenaspontaneous\endcsname{0,882}
-\expandafter\def\csname wynik/parakeetGPU/ocenarobustness\endcsname{0,621}
+\expandafter\def\csname wynik/parakeetGPU/ocenarobustness\endcsname{0,619}
 \expandafter\def\csname wynik/parakeetGPU/ocenaintent\endcsname{0,715}
 \expandafter\def\csname wynik/parakeetGPU/ocenaspeed\endcsname{0,991}
 \expandafter\def\csname wynik/parakeetGPU/ocenastability\endcsname{1,000}
 \expandafter\def\csname wynik/parakeetGPU/ocenaintegration\endcsname{0,750}
+\expandafter\def\csname wynik/parakeetGPU/TOTALraw\endcsname{81.2762}
+\expandafter\def\csname wynik/parakeetGPU/TOTALbezSzybkosciraw\endcsname{79.3006}
+\expandafter\def\csname wynik/parakeetGPU/WERraw\endcsname{13.3880}
+\expandafter\def\csname wynik/parakeetGPU/LATraw\endcsname{0.2304}
+\expandafter\def\csname wynik/parakeetGPU/NEraw\endcsname{50.6849}
+\expandafter\def\csname wynik/parakeetGPU/INTSraw\endcsname{45.6989}
+\expandafter\def\csname wynik/parakeetGPU/DOMINTSraw\endcsname{28.0000}
+\expandafter\def\csname wynik/parakeetGPU/DOMWERraw\endcsname{10.2453}
 \expandafter\def\csname wynik/whisperGPU/takiSamTekst\endcsname{170/186}
 \expandafter\def\csname wynik/whisperGPU/przyspieszenie\endcsname{2,3}
 \expandafter\def\csname wynik/parakeetGPU/takiSamTekst\endcsname{186/186}
 \expandafter\def\csname wynik/parakeetGPU/przyspieszenie\endcsname{2,1}
-\expandafter\def\csname para/dWER/wszystkie\endcsname{$-5{,}7$\,pp}
-\expandafter\def\csname para/CI/wszystkie\endcsname{[$-7{,}2$\,pp; $-4{,}3$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWER/wszystkie\endcsname{$-5{,}8$\,pp}
+\expandafter\def\csname para/whisper/parakeet/CI/wszystkie\endcsname{[$-7{,}3$\,pp; $-4{,}3$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWERabs/wszystkie\endcsname{5,8\,pp}
+\expandafter\def\csname para/whisper/parakeet/pWrel/wszystkie\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/parakeet/n/wszystkie\endcsname{186}
+\expandafter\def\csname para/whisper/parakeet/A/wszystkie\endcsname{111}
+\expandafter\def\csname para/whisper/parakeet/B/wszystkie\endcsname{15}
+\expandafter\def\csname para/whisper/parakeet/remis/wszystkie\endcsname{60}
+\expandafter\def\csname para/whisper/parakeet/dWER/POL\endcsname{$-6{,}0$\,pp}
+\expandafter\def\csname para/whisper/parakeet/CI/POL\endcsname{[$-8{,}8$\,pp; $-3{,}8$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWERabs/POL\endcsname{6,0\,pp}
+\expandafter\def\csname para/whisper/parakeet/pWrel/POL\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/parakeet/n/POL\endcsname{74}
+\expandafter\def\csname para/whisper/parakeet/A/POL\endcsname{39}
+\expandafter\def\csname para/whisper/parakeet/B/POL\endcsname{3}
+\expandafter\def\csname para/whisper/parakeet/remis/POL\endcsname{32}
+\expandafter\def\csname para/whisper/parakeet/dWER/SPO\endcsname{$-3{,}4$\,pp}
+\expandafter\def\csname para/whisper/parakeet/CI/SPO\endcsname{[$-5{,}6$\,pp; $-1{,}2$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWERabs/SPO\endcsname{3,4\,pp}
+\expandafter\def\csname para/whisper/parakeet/pWrel/SPO\endcsname{$p=0{,}042$}
+\expandafter\def\csname para/whisper/parakeet/n/SPO\endcsname{37}
+\expandafter\def\csname para/whisper/parakeet/A/SPO\endcsname{17}
+\expandafter\def\csname para/whisper/parakeet/B/SPO\endcsname{6}
+\expandafter\def\csname para/whisper/parakeet/remis/SPO\endcsname{14}
+\expandafter\def\csname para/whisper/parakeet/dWER/ENT\endcsname{$-7{,}6$\,pp}
+\expandafter\def\csname para/whisper/parakeet/CI/ENT\endcsname{[$-10{,}0$\,pp; $-5{,}2$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWERabs/ENT\endcsname{7,6\,pp}
+\expandafter\def\csname para/whisper/parakeet/pWrel/ENT\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/parakeet/n/ENT\endcsname{37}
+\expandafter\def\csname para/whisper/parakeet/A/ENT\endcsname{29}
+\expandafter\def\csname para/whisper/parakeet/B/ENT\endcsname{2}
+\expandafter\def\csname para/whisper/parakeet/remis/ENT\endcsname{6}
+\expandafter\def\csname para/whisper/parakeet/dWER/HAL\endcsname{$-5{,}8$\,pp}
+\expandafter\def\csname para/whisper/parakeet/CI/HAL\endcsname{[$-10{,}0$\,pp; $-1{,}4$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWERabs/HAL\endcsname{5,8\,pp}
+\expandafter\def\csname para/whisper/parakeet/pWrel/HAL\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/parakeet/n/HAL\endcsname{38}
+\expandafter\def\csname para/whisper/parakeet/A/HAL\endcsname{26}
+\expandafter\def\csname para/whisper/parakeet/B/HAL\endcsname{4}
+\expandafter\def\csname para/whisper/parakeet/remis/HAL\endcsname{8}
+\expandafter\def\csname para/whisper/parakeet/dWER/domena\endcsname{$-4{,}6$\,pp}
+\expandafter\def\csname para/whisper/parakeet/CI/domena\endcsname{[$-6{,}7$\,pp; $-2{,}5$\,pp]}
+\expandafter\def\csname para/whisper/parakeet/dWERabs/domena\endcsname{4,6\,pp}
+\expandafter\def\csname para/whisper/parakeet/pWrel/domena\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/parakeet/n/domena\endcsname{25}
+\expandafter\def\csname para/whisper/parakeet/A/domena\endcsname{19}
+\expandafter\def\csname para/whisper/parakeet/B/domena\endcsname{1}
+\expandafter\def\csname para/whisper/parakeet/remis/domena\endcsname{5}
+\expandafter\def\csname para/whisper/google/dWER/wszystkie\endcsname{$+2{,}8$\,pp}
+\expandafter\def\csname para/whisper/google/CI/wszystkie\endcsname{[$+1{,}4$\,pp; $+4{,}3$\,pp]}
+\expandafter\def\csname para/whisper/google/dWERabs/wszystkie\endcsname{2,8\,pp}
+\expandafter\def\csname para/whisper/google/pWrel/wszystkie\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/google/n/wszystkie\endcsname{186}
+\expandafter\def\csname para/whisper/google/A/wszystkie\endcsname{19}
+\expandafter\def\csname para/whisper/google/B/wszystkie\endcsname{66}
+\expandafter\def\csname para/whisper/google/remis/wszystkie\endcsname{101}
+\expandafter\def\csname para/whisper/google/dWER/POL\endcsname{$+2{,}0$\,pp}
+\expandafter\def\csname para/whisper/google/CI/POL\endcsname{[$+0{,}8$\,pp; $+3{,}4$\,pp]}
+\expandafter\def\csname para/whisper/google/dWERabs/POL\endcsname{2,0\,pp}
+\expandafter\def\csname para/whisper/google/pWrel/POL\endcsname{$p=0{,}003$}
+\expandafter\def\csname para/whisper/google/n/POL\endcsname{74}
+\expandafter\def\csname para/whisper/google/A/POL\endcsname{4}
+\expandafter\def\csname para/whisper/google/B/POL\endcsname{19}
+\expandafter\def\csname para/whisper/google/remis/POL\endcsname{51}
+\expandafter\def\csname para/whisper/google/dWER/SPO\endcsname{$+0{,}7$\,pp}
+\expandafter\def\csname para/whisper/google/CI/SPO\endcsname{[$-3{,}2$\,pp; $+3{,}9$\,pp]}
+\expandafter\def\csname para/whisper/google/dWERabs/SPO\endcsname{0,7\,pp}
+\expandafter\def\csname para/whisper/google/pWrel/SPO\endcsname{$p=0{,}306$}
+\expandafter\def\csname para/whisper/google/n/SPO\endcsname{37}
+\expandafter\def\csname para/whisper/google/A/SPO\endcsname{8}
+\expandafter\def\csname para/whisper/google/B/SPO\endcsname{17}
+\expandafter\def\csname para/whisper/google/remis/SPO\endcsname{12}
+\expandafter\def\csname para/whisper/google/dWER/ENT\endcsname{$+2{,}4$\,pp}
+\expandafter\def\csname para/whisper/google/CI/ENT\endcsname{[$+0{,}9$\,pp; $+4{,}1$\,pp]}
+\expandafter\def\csname para/whisper/google/dWERabs/ENT\endcsname{2,4\,pp}
+\expandafter\def\csname para/whisper/google/pWrel/ENT\endcsname{$p=0{,}067$}
+\expandafter\def\csname para/whisper/google/n/ENT\endcsname{37}
+\expandafter\def\csname para/whisper/google/A/ENT\endcsname{4}
+\expandafter\def\csname para/whisper/google/B/ENT\endcsname{14}
+\expandafter\def\csname para/whisper/google/remis/ENT\endcsname{19}
+\expandafter\def\csname para/whisper/google/dWER/HAL\endcsname{$+6{,}8$\,pp}
+\expandafter\def\csname para/whisper/google/CI/HAL\endcsname{[$+2{,}4$\,pp; $+11{,}7$\,pp]}
+\expandafter\def\csname para/whisper/google/dWERabs/HAL\endcsname{6,8\,pp}
+\expandafter\def\csname para/whisper/google/pWrel/HAL\endcsname{$p=0{,}030$}
+\expandafter\def\csname para/whisper/google/n/HAL\endcsname{38}
+\expandafter\def\csname para/whisper/google/A/HAL\endcsname{3}
+\expandafter\def\csname para/whisper/google/B/HAL\endcsname{16}
+\expandafter\def\csname para/whisper/google/remis/HAL\endcsname{19}
+\expandafter\def\csname para/whisper/google/dWER/domena\endcsname{$+2{,}7$\,pp}
+\expandafter\def\csname para/whisper/google/CI/domena\endcsname{[$+0{,}9$\,pp; $+4{,}9$\,pp]}
+\expandafter\def\csname para/whisper/google/dWERabs/domena\endcsname{2,7\,pp}
+\expandafter\def\csname para/whisper/google/pWrel/domena\endcsname{$p=0{,}014$}
+\expandafter\def\csname para/whisper/google/n/domena\endcsname{25}
+\expandafter\def\csname para/whisper/google/A/domena\endcsname{3}
+\expandafter\def\csname para/whisper/google/B/domena\endcsname{13}
+\expandafter\def\csname para/whisper/google/remis/domena\endcsname{9}
+\expandafter\def\csname para/whisper/amazon/dWER/wszystkie\endcsname{$-2{,}9$\,pp}
+\expandafter\def\csname para/whisper/amazon/CI/wszystkie\endcsname{[$-4{,}3$\,pp; $-1{,}7$\,pp]}
+\expandafter\def\csname para/whisper/amazon/dWERabs/wszystkie\endcsname{2,9\,pp}
+\expandafter\def\csname para/whisper/amazon/pWrel/wszystkie\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/amazon/n/wszystkie\endcsname{186}
+\expandafter\def\csname para/whisper/amazon/A/wszystkie\endcsname{84}
+\expandafter\def\csname para/whisper/amazon/B/wszystkie\endcsname{34}
+\expandafter\def\csname para/whisper/amazon/remis/wszystkie\endcsname{68}
+\expandafter\def\csname para/whisper/amazon/dWER/POL\endcsname{$-2{,}9$\,pp}
+\expandafter\def\csname para/whisper/amazon/CI/POL\endcsname{[$-4{,}2$\,pp; $-1{,}4$\,pp]}
+\expandafter\def\csname para/whisper/amazon/dWERabs/POL\endcsname{2,9\,pp}
+\expandafter\def\csname para/whisper/amazon/pWrel/POL\endcsname{$p=0{,}002$}
+\expandafter\def\csname para/whisper/amazon/n/POL\endcsname{74}
+\expandafter\def\csname para/whisper/amazon/A/POL\endcsname{32}
+\expandafter\def\csname para/whisper/amazon/B/POL\endcsname{9}
+\expandafter\def\csname para/whisper/amazon/remis/POL\endcsname{33}
+\expandafter\def\csname para/whisper/amazon/dWER/SPO\endcsname{$-1{,}2$\,pp}
+\expandafter\def\csname para/whisper/amazon/CI/SPO\endcsname{[$-5{,}3$\,pp; $+2{,}1$\,pp]}
+\expandafter\def\csname para/whisper/amazon/dWERabs/SPO\endcsname{1,2\,pp}
+\expandafter\def\csname para/whisper/amazon/pWrel/SPO\endcsname{$p=0{,}889$}
+\expandafter\def\csname para/whisper/amazon/n/SPO\endcsname{37}
+\expandafter\def\csname para/whisper/amazon/A/SPO\endcsname{10}
+\expandafter\def\csname para/whisper/amazon/B/SPO\endcsname{11}
+\expandafter\def\csname para/whisper/amazon/remis/SPO\endcsname{16}
+\expandafter\def\csname para/whisper/amazon/dWER/ENT\endcsname{$-4{,}4$\,pp}
+\expandafter\def\csname para/whisper/amazon/CI/ENT\endcsname{[$-6{,}9$\,pp; $-2{,}2$\,pp]}
+\expandafter\def\csname para/whisper/amazon/dWERabs/ENT\endcsname{4,4\,pp}
+\expandafter\def\csname para/whisper/amazon/pWrel/ENT\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/whisper/amazon/n/ENT\endcsname{37}
+\expandafter\def\csname para/whisper/amazon/A/ENT\endcsname{21}
+\expandafter\def\csname para/whisper/amazon/B/ENT\endcsname{5}
+\expandafter\def\csname para/whisper/amazon/remis/ENT\endcsname{11}
+\expandafter\def\csname para/whisper/amazon/dWER/HAL\endcsname{$-3{,}1$\,pp}
+\expandafter\def\csname para/whisper/amazon/CI/HAL\endcsname{[$-6{,}1$\,pp; $+0{,}2$\,pp]}
+\expandafter\def\csname para/whisper/amazon/dWERabs/HAL\endcsname{3,1\,pp}
+\expandafter\def\csname para/whisper/amazon/pWrel/HAL\endcsname{$p=0{,}035$}
+\expandafter\def\csname para/whisper/amazon/n/HAL\endcsname{38}
+\expandafter\def\csname para/whisper/amazon/A/HAL\endcsname{21}
+\expandafter\def\csname para/whisper/amazon/B/HAL\endcsname{9}
+\expandafter\def\csname para/whisper/amazon/remis/HAL\endcsname{8}
+\expandafter\def\csname para/whisper/amazon/dWER/domena\endcsname{$-3{,}8$\,pp}
+\expandafter\def\csname para/whisper/amazon/CI/domena\endcsname{[$-6{,}2$\,pp; $-1{,}2$\,pp]}
+\expandafter\def\csname para/whisper/amazon/dWERabs/domena\endcsname{3,8\,pp}
+\expandafter\def\csname para/whisper/amazon/pWrel/domena\endcsname{$p=0{,}022$}
+\expandafter\def\csname para/whisper/amazon/n/domena\endcsname{25}
+\expandafter\def\csname para/whisper/amazon/A/domena\endcsname{13}
+\expandafter\def\csname para/whisper/amazon/B/domena\endcsname{5}
+\expandafter\def\csname para/whisper/amazon/remis/domena\endcsname{7}
+\expandafter\def\csname para/parakeet/google/dWER/wszystkie\endcsname{$+8{,}6$\,pp}
+\expandafter\def\csname para/parakeet/google/CI/wszystkie\endcsname{[$+6{,}8$\,pp; $+10{,}3$\,pp]}
+\expandafter\def\csname para/parakeet/google/dWERabs/wszystkie\endcsname{8,6\,pp}
+\expandafter\def\csname para/parakeet/google/pWrel/wszystkie\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/parakeet/google/n/wszystkie\endcsname{186}
+\expandafter\def\csname para/parakeet/google/A/wszystkie\endcsname{15}
+\expandafter\def\csname para/parakeet/google/B/wszystkie\endcsname{125}
+\expandafter\def\csname para/parakeet/google/remis/wszystkie\endcsname{46}
+\expandafter\def\csname para/parakeet/google/dWER/POL\endcsname{$+8{,}0$\,pp}
+\expandafter\def\csname para/parakeet/google/CI/POL\endcsname{[$+5{,}7$\,pp; $+10{,}9$\,pp]}
+\expandafter\def\csname para/parakeet/google/dWERabs/POL\endcsname{8,0\,pp}
+\expandafter\def\csname para/parakeet/google/pWrel/POL\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/parakeet/google/n/POL\endcsname{74}
+\expandafter\def\csname para/parakeet/google/A/POL\endcsname{2}
+\expandafter\def\csname para/parakeet/google/B/POL\endcsname{44}
+\expandafter\def\csname para/parakeet/google/remis/POL\endcsname{28}
+\expandafter\def\csname para/parakeet/google/dWER/SPO\endcsname{$+4{,}1$\,pp}
+\expandafter\def\csname para/parakeet/google/CI/SPO\endcsname{[$-0{,}7$\,pp; $+7{,}9$\,pp]}
+\expandafter\def\csname para/parakeet/google/dWERabs/SPO\endcsname{4,1\,pp}
+\expandafter\def\csname para/parakeet/google/pWrel/SPO\endcsname{$p=0{,}010$}
+\expandafter\def\csname para/parakeet/google/n/SPO\endcsname{37}
+\expandafter\def\csname para/parakeet/google/A/SPO\endcsname{6}
+\expandafter\def\csname para/parakeet/google/B/SPO\endcsname{21}
+\expandafter\def\csname para/parakeet/google/remis/SPO\endcsname{10}
+\expandafter\def\csname para/parakeet/google/dWER/ENT\endcsname{$+10{,}1$\,pp}
+\expandafter\def\csname para/parakeet/google/CI/ENT\endcsname{[$+7{,}2$\,pp; $+12{,}9$\,pp]}
+\expandafter\def\csname para/parakeet/google/dWERabs/ENT\endcsname{10,1\,pp}
+\expandafter\def\csname para/parakeet/google/pWrel/ENT\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/parakeet/google/n/ENT\endcsname{37}
+\expandafter\def\csname para/parakeet/google/A/ENT\endcsname{4}
+\expandafter\def\csname para/parakeet/google/B/ENT\endcsname{29}
+\expandafter\def\csname para/parakeet/google/remis/ENT\endcsname{4}
+\expandafter\def\csname para/parakeet/google/dWER/HAL\endcsname{$+12{,}6$\,pp}
+\expandafter\def\csname para/parakeet/google/CI/HAL\endcsname{[$+9{,}3$\,pp; $+16{,}4$\,pp]}
+\expandafter\def\csname para/parakeet/google/dWERabs/HAL\endcsname{12,6\,pp}
+\expandafter\def\csname para/parakeet/google/pWrel/HAL\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/parakeet/google/n/HAL\endcsname{38}
+\expandafter\def\csname para/parakeet/google/A/HAL\endcsname{3}
+\expandafter\def\csname para/parakeet/google/B/HAL\endcsname{31}
+\expandafter\def\csname para/parakeet/google/remis/HAL\endcsname{4}
+\expandafter\def\csname para/parakeet/google/dWER/domena\endcsname{$+7{,}4$\,pp}
+\expandafter\def\csname para/parakeet/google/CI/domena\endcsname{[$+4{,}6$\,pp; $+10{,}5$\,pp]}
+\expandafter\def\csname para/parakeet/google/dWERabs/domena\endcsname{7,4\,pp}
+\expandafter\def\csname para/parakeet/google/pWrel/domena\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/parakeet/google/n/domena\endcsname{25}
+\expandafter\def\csname para/parakeet/google/A/domena\endcsname{2}
+\expandafter\def\csname para/parakeet/google/B/domena\endcsname{20}
+\expandafter\def\csname para/parakeet/google/remis/domena\endcsname{3}
+\expandafter\def\csname para/parakeet/amazon/dWER/wszystkie\endcsname{$+2{,}8$\,pp}
+\expandafter\def\csname para/parakeet/amazon/CI/wszystkie\endcsname{[$+1{,}4$\,pp; $+4{,}3$\,pp]}
+\expandafter\def\csname para/parakeet/amazon/dWERabs/wszystkie\endcsname{2,8\,pp}
+\expandafter\def\csname para/parakeet/amazon/pWrel/wszystkie\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/parakeet/amazon/n/wszystkie\endcsname{186}
+\expandafter\def\csname para/parakeet/amazon/A/wszystkie\endcsname{43}
+\expandafter\def\csname para/parakeet/amazon/B/wszystkie\endcsname{81}
+\expandafter\def\csname para/parakeet/amazon/remis/wszystkie\endcsname{62}
+\expandafter\def\csname para/parakeet/amazon/dWER/POL\endcsname{$+3{,}1$\,pp}
+\expandafter\def\csname para/parakeet/amazon/CI/POL\endcsname{[$+0{,}9$\,pp; $+5{,}8$\,pp]}
+\expandafter\def\csname para/parakeet/amazon/dWERabs/POL\endcsname{3,1\,pp}
+\expandafter\def\csname para/parakeet/amazon/pWrel/POL\endcsname{$p=0{,}005$}
+\expandafter\def\csname para/parakeet/amazon/n/POL\endcsname{74}
+\expandafter\def\csname para/parakeet/amazon/A/POL\endcsname{14}
+\expandafter\def\csname para/parakeet/amazon/B/POL\endcsname{25}
+\expandafter\def\csname para/parakeet/amazon/remis/POL\endcsname{35}
+\expandafter\def\csname para/parakeet/amazon/dWER/SPO\endcsname{$+2{,}1$\,pp}
+\expandafter\def\csname para/parakeet/amazon/CI/SPO\endcsname{[$-1{,}1$\,pp; $+5{,}0$\,pp]}
+\expandafter\def\csname para/parakeet/amazon/dWERabs/SPO\endcsname{2,1\,pp}
+\expandafter\def\csname para/parakeet/amazon/pWrel/SPO\endcsname{$p=0{,}106$}
+\expandafter\def\csname para/parakeet/amazon/n/SPO\endcsname{37}
+\expandafter\def\csname para/parakeet/amazon/A/SPO\endcsname{7}
+\expandafter\def\csname para/parakeet/amazon/B/SPO\endcsname{18}
+\expandafter\def\csname para/parakeet/amazon/remis/SPO\endcsname{12}
+\expandafter\def\csname para/parakeet/amazon/dWER/ENT\endcsname{$+3{,}2$\,pp}
+\expandafter\def\csname para/parakeet/amazon/CI/ENT\endcsname{[$+0{,}5$\,pp; $+5{,}7$\,pp]}
+\expandafter\def\csname para/parakeet/amazon/dWERabs/ENT\endcsname{3,2\,pp}
+\expandafter\def\csname para/parakeet/amazon/pWrel/ENT\endcsname{$p=0{,}067$}
+\expandafter\def\csname para/parakeet/amazon/n/ENT\endcsname{37}
+\expandafter\def\csname para/parakeet/amazon/A/ENT\endcsname{11}
+\expandafter\def\csname para/parakeet/amazon/B/ENT\endcsname{21}
+\expandafter\def\csname para/parakeet/amazon/remis/ENT\endcsname{5}
+\expandafter\def\csname para/parakeet/amazon/dWER/HAL\endcsname{$+2{,}7$\,pp}
+\expandafter\def\csname para/parakeet/amazon/CI/HAL\endcsname{[$-0{,}6$\,pp; $+6{,}4$\,pp]}
+\expandafter\def\csname para/parakeet/amazon/dWERabs/HAL\endcsname{2,7\,pp}
+\expandafter\def\csname para/parakeet/amazon/pWrel/HAL\endcsname{$p=0{,}068$}
+\expandafter\def\csname para/parakeet/amazon/n/HAL\endcsname{38}
+\expandafter\def\csname para/parakeet/amazon/A/HAL\endcsname{11}
+\expandafter\def\csname para/parakeet/amazon/B/HAL\endcsname{17}
+\expandafter\def\csname para/parakeet/amazon/remis/HAL\endcsname{10}
+\expandafter\def\csname para/parakeet/amazon/dWER/domena\endcsname{$+0{,}9$\,pp}
+\expandafter\def\csname para/parakeet/amazon/CI/domena\endcsname{[$-1{,}4$\,pp; $+3{,}8$\,pp]}
+\expandafter\def\csname para/parakeet/amazon/dWERabs/domena\endcsname{0,9\,pp}
+\expandafter\def\csname para/parakeet/amazon/pWrel/domena\endcsname{$p=0{,}206$}
+\expandafter\def\csname para/parakeet/amazon/n/domena\endcsname{25}
+\expandafter\def\csname para/parakeet/amazon/A/domena\endcsname{8}
+\expandafter\def\csname para/parakeet/amazon/B/domena\endcsname{10}
+\expandafter\def\csname para/parakeet/amazon/remis/domena\endcsname{7}
+\expandafter\def\csname para/google/amazon/dWER/wszystkie\endcsname{$-5{,}8$\,pp}
+\expandafter\def\csname para/google/amazon/CI/wszystkie\endcsname{[$-7{,}4$\,pp; $-4{,}0$\,pp]}
+\expandafter\def\csname para/google/amazon/dWERabs/wszystkie\endcsname{5,8\,pp}
+\expandafter\def\csname para/google/amazon/pWrel/wszystkie\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/google/amazon/n/wszystkie\endcsname{186}
+\expandafter\def\csname para/google/amazon/A/wszystkie\endcsname{110}
+\expandafter\def\csname para/google/amazon/B/wszystkie\endcsname{13}
+\expandafter\def\csname para/google/amazon/remis/wszystkie\endcsname{63}
+\expandafter\def\csname para/google/amazon/dWER/POL\endcsname{$-4{,}9$\,pp}
+\expandafter\def\csname para/google/amazon/CI/POL\endcsname{[$-6{,}5$\,pp; $-3{,}4$\,pp]}
+\expandafter\def\csname para/google/amazon/dWERabs/POL\endcsname{4,9\,pp}
+\expandafter\def\csname para/google/amazon/pWrel/POL\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/google/amazon/n/POL\endcsname{74}
+\expandafter\def\csname para/google/amazon/A/POL\endcsname{38}
+\expandafter\def\csname para/google/amazon/B/POL\endcsname{3}
+\expandafter\def\csname para/google/amazon/remis/POL\endcsname{33}
+\expandafter\def\csname para/google/amazon/dWER/SPO\endcsname{$-1{,}9$\,pp}
+\expandafter\def\csname para/google/amazon/CI/SPO\endcsname{[$-7{,}1$\,pp; $+3{,}7$\,pp]}
+\expandafter\def\csname para/google/amazon/dWERabs/SPO\endcsname{1,9\,pp}
+\expandafter\def\csname para/google/amazon/pWrel/SPO\endcsname{$p=0{,}079$}
+\expandafter\def\csname para/google/amazon/n/SPO\endcsname{37}
+\expandafter\def\csname para/google/amazon/A/SPO\endcsname{16}
+\expandafter\def\csname para/google/amazon/B/SPO\endcsname{5}
+\expandafter\def\csname para/google/amazon/remis/SPO\endcsname{16}
+\expandafter\def\csname para/google/amazon/dWER/ENT\endcsname{$-6{,}9$\,pp}
+\expandafter\def\csname para/google/amazon/CI/ENT\endcsname{[$-9{,}9$\,pp; $-4{,}2$\,pp]}
+\expandafter\def\csname para/google/amazon/dWERabs/ENT\endcsname{6,9\,pp}
+\expandafter\def\csname para/google/amazon/pWrel/ENT\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/google/amazon/n/ENT\endcsname{37}
+\expandafter\def\csname para/google/amazon/A/ENT\endcsname{27}
+\expandafter\def\csname para/google/amazon/B/ENT\endcsname{1}
+\expandafter\def\csname para/google/amazon/remis/ENT\endcsname{9}
+\expandafter\def\csname para/google/amazon/dWER/HAL\endcsname{$-9{,}9$\,pp}
+\expandafter\def\csname para/google/amazon/CI/HAL\endcsname{[$-13{,}2$\,pp; $-6{,}5$\,pp]}
+\expandafter\def\csname para/google/amazon/dWERabs/HAL\endcsname{9,9\,pp}
+\expandafter\def\csname para/google/amazon/pWrel/HAL\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/google/amazon/n/HAL\endcsname{38}
+\expandafter\def\csname para/google/amazon/A/HAL\endcsname{29}
+\expandafter\def\csname para/google/amazon/B/HAL\endcsname{4}
+\expandafter\def\csname para/google/amazon/remis/HAL\endcsname{5}
+\expandafter\def\csname para/google/amazon/dWER/domena\endcsname{$-6{,}5$\,pp}
+\expandafter\def\csname para/google/amazon/CI/domena\endcsname{[$-8{,}7$\,pp; $-4{,}2$\,pp]}
+\expandafter\def\csname para/google/amazon/dWERabs/domena\endcsname{6,5\,pp}
+\expandafter\def\csname para/google/amazon/pWrel/domena\endcsname{$p<0{,}001$}
+\expandafter\def\csname para/google/amazon/n/domena\endcsname{25}
+\expandafter\def\csname para/google/amazon/A/domena\endcsname{19}
+\expandafter\def\csname para/google/amazon/B/domena\endcsname{0}
+\expandafter\def\csname para/google/amazon/remis/domena\endcsname{6}
+\expandafter\def\csname zbior/lider\endcsname{Google Chirp}
+\expandafter\def\csname zbior/ranking\endcsname{Google (89,6) $>$ Parakeet (80,8) $>$ Amazon (80,1) $>$ Whisper (78,3)}
+\expandafter\def\csname zbior/liderPrzewaga\endcsname{8,7}
+\expandafter\def\csname para/dWER/wszystkie\endcsname{$-5{,}8$\,pp}
+\expandafter\def\csname para/CI/wszystkie\endcsname{[$-7{,}3$\,pp; $-4{,}3$\,pp]}
 \expandafter\def\csname para/pW/wszystkie\endcsname{$<0{,}001$}
-\expandafter\def\csname para/dWERabs/wszystkie\endcsname{5,7\,pp}
+\expandafter\def\csname para/dWERabs/wszystkie\endcsname{5,8\,pp}
 \expandafter\def\csname para/pWrel/wszystkie\endcsname{$p<0{,}001$}
 \expandafter\def\csname para/pB/wszystkie\endcsname{$<0{,}001$}
 \expandafter\def\csname para/n/wszystkie\endcsname{186}
 \expandafter\def\csname para/A/wszystkie\endcsname{111}
 \expandafter\def\csname para/B/wszystkie\endcsname{15}
 \expandafter\def\csname para/remis/wszystkie\endcsname{60}
-\expandafter\def\csname para/dWER/POL\endcsname{$-5{,}9$\,pp}
-\expandafter\def\csname para/CI/POL\endcsname{[$-8{,}7$\,pp; $-3{,}7$\,pp]}
+\expandafter\def\csname para/dWER/POL\endcsname{$-6{,}0$\,pp}
+\expandafter\def\csname para/CI/POL\endcsname{[$-8{,}8$\,pp; $-3{,}8$\,pp]}
 \expandafter\def\csname para/pW/POL\endcsname{$<0{,}001$}
-\expandafter\def\csname para/dWERabs/POL\endcsname{5,9\,pp}
+\expandafter\def\csname para/dWERabs/POL\endcsname{6,0\,pp}
 \expandafter\def\csname para/pWrel/POL\endcsname{$p<0{,}001$}
 \expandafter\def\csname para/pB/POL\endcsname{$<0{,}001$}
 \expandafter\def\csname para/n/POL\endcsname{74}

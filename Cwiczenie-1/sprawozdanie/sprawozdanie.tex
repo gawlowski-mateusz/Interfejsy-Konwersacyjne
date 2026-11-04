@@ -1,0 +1,569 @@
+% Sprawozdanie z Ćwiczenia 1 — kompilacja: `latexmk` w tym katalogu, `python -m asr_bench pdf`
+% albo zapis pliku w VS Code (LaTeX Workshop, ../../.vscode/settings.json).
+% Liczby z pomiarów pochodzą z ../results/latex/ (generuje je `python -m asr_bench evaluate`):
+%   \wynik{system}{klucz}, \para{klucz}{podzbiór}, \zbior{klucz} oraz tabele tab_*.tex.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{pifont}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{fancyvrb}
+\usepackage{icomma}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\tak}{\ding{51}}
+\newcommand{\nie}{\ding{55}}
+\newcommand{\pkt}{\,pkt}
+\newcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\dWER}{\ensuremath{\Delta\mathrm{WER}}}
+
+% wyniki pomiarów (generowane automatycznie)
+\input{../results/latex/makra.tex}
+\newcommand{\tabela}[1]{\input{../results/latex/tab_#1.tex}}
+
+\title{Interfejsy konwersacyjne\\[4pt]
+  \Large Ćwiczenie 1. Badanie porównawcze systemów rozpoznawania mowy (ASR)\\[2pt]
+  \large na potrzeby asystenta hurtowni części samochodowych Toyota/Lexus}
+\author{Mateusz Gawłowski}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Porównano dwa systemy rozpoznawania mowy uruchamiane lokalnie --- \wynik{whisper}{nazwa} i \wynik{parakeet}{nazwa} --- na wspólnej bazie nagrań roku (\zbior{wypowiedzi} wypowiedzi, \zbior{mowcy} mówców, \zbior{minuty}\,min) według dziewięciu kryteriów z wagami podanymi w opisie ćwiczenia, z dodatkową analizą informacji kluczowych dla projektowanego asystenta hurtowni części Toyota/Lexus: nazw modeli, oznaczeń części i intencji zamówienia.
+Whisper rozpoznaje mowę istotnie dokładniej (WER \wynik{whisper}{WER} wobec \wynik{parakeet}{WER}; nazwy własne \wynik{whisper}{NE} wobec \wynik{parakeet}{NE}; wypowiedzi z poprawną intencją i wszystkimi parametrami \wynik{whisper}{INTS} wobec \wynik{parakeet}{INTS}), a podpowiedzi słownictwa Toyota/Lexus dodatkowo poprawiają jego wynik w nagraniach motoryzacyjnych.
+Na procesorze jest jednak wielokrotnie wolniejszy (mediana opóźnienia \wynik{whisper}{LAT} wobec \wynik{parakeet}{LAT}), przez co w ocenie ważonej wygrywa Parakeet (\wynik{parakeet}{TOTAL} wobec \wynik{whisper}{TOTAL}\pkt).
+Dla asystenta hurtowni rekomendowany jest Whisper z podpowiedziami słownictwa i dopasowaniem rozmytym do katalogu, uruchomiony na GPU.
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Cel i zakres}
+
+\subsection{Projektowany interfejs}
+
+Projekt dotyczy głosowego \textbf{asystenta hurtowni części samochodowych marek Toyota i Lexus}.
+Na podstawie modelu samochodu i nazwy części asystent ma zaproponować listę pasujących części zamiennych z magazynu (bazy danych), np. dla polecenia „poproś o listę zamienników filtra kabinowego w modelu Lexus IS z 2003 roku'' (nagranie 264463-5).
+Aby zapytanie do bazy było poprawne, system ASR musi rozpoznać:
+\begin{itemize}
+\item \textbf{markę i model} samochodu (Toyota Corolla, Lexus IS) --- nazwy własne, często obce i odmieniane („Toyoty Corolli''),
+\item \textbf{rocznik, ilość, cenę, numer zamówienia} --- liczby i daty,
+\item \textbf{oznaczenia techniczne} --- kody alfanumeryczne: numery części, oznaczenia skrzyń i silników, klasy olejów, rozmiary opon („J160'', „5W40'', „2.0 TDI'', „215/65/16''),
+\item \textbf{rodzaj części i czynność} (zamów, znajdź zamiennik, sprawdź dostępność) --- intencję.
+\end{itemize}
+Odpowiadają temu kryteria 2 (nazwy własne), 3 (daty, liczby) i 6 (intencje) z tabeli ćwiczenia. Wagi kryteriów pozostawiono bez zmian, zgodnie z zasadą porównywalności badań między zespołami. Informacje kluczowe dla projektu przeanalizowano dodatkowo (p.~\ref{sec:dziedzina}): na podzbiorze nagrań motoryzacyjnych, z osobną miarą dla kodów alfanumerycznych i z eksperymentem podpowiedzi słownictwa.
+
+\subsection{Badane systemy}
+
+Etap~1 wybrał cztery narzędzia: dwa modele lokalne (Whisper large-v3, Parakeet-TDT-0.6b-v3) i dwie usługi API (Google Speech-to-Text Chirp, Amazon Transcribe).
+Ćwiczenie wymaga porównania dwóch systemów; \textbf{porównano dwa modele lokalne}.
+Adaptery usług API są gotowe w pakiecie badawczym, ale nie zostały uruchomione z powodu braku poświadczeń --- ich ocena integracji (rozdz.~\ref{sec:integracja}) służy jako punkt odniesienia.
+
+\begin{table}[H]
+\centering\small
+\caption{Konfiguracja badanych systemów}
+\begin{tabularx}{\textwidth}{l>{\raggedright}X l >{\raggedright\arraybackslash}X}
+\toprule
+System & Implementacja & Precyzja & Dekodowanie \\
+\midrule
+Whisper large-v3 & \kod{faster-whisper} 1.2.1 (CTranslate2) & int8 & beam 5, język \kod{pl}, filtr VAD Silero, bez warunkowania na poprzednim tekście \\
+Parakeet-TDT-0.6b-v3 & \kod{onnx-asr} 0.12.0 --- oficjalne wagi NVIDIA w formacie ONNX & float32 & zachłanne TDT, język wykrywany automatycznie \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Oba modele uruchomiono na tym samym procesorze (AMD Ryzen 7 7700) z limitem 4 wątków i sekundową przerwą między nagraniami (niewliczaną do pomiaru), ponieważ komputer badawczy ma kartę graficzną AMD, a referencyjne implementacje obu modeli wymagają GPU NVIDIA. Limit wątków wprowadzono po tym, jak przy wielominutowym pełnym obciążeniu 8 wątków komputer kilkukrotnie się wyłączał.
+Whisper działa w kwantyzacji \kod{int8} --- standardowej konfiguracji CPU dla \kod{faster-whisper}, która na próbce nagrań dawała transkrypcje identyczne z \kod{float32} przy około dwukrotnie krótszym czasie.
+
+% =====================================================================
+\section{Zbiór testowy}
+
+\subsection{Nagrania}
+
+Badanie wykorzystuje wyłącznie wspólną bazę nagrań roku z katalogu \kod{nagrania-testowe/} --- bez nagrań i transkrypcji tworzonych na potrzeby badania (tab.~\ref{tab:zbior}).
+Baza zawiera 190 par nagranie--transkrypcja od \zbior{mowcy} osób (165 plików WAV, 10 MP3, 15 M4A); \zbior{wykluczone} nagrania wyłączono z oceny z powodu niezgodnej transkrypcji (p.~\ref{sec:kontrola}), a pięć dodatkowych nagrań jednej osoby (\kod{272688b-1…5}) pominięto, bo nie mają transkrypcji.
+Wymaganie co najmniej 25 mówców jest spełnione; liczba wypowiedzi jest bliska wymaganym 200.
+
+\begin{table}[H]
+\centering\small
+\caption{Zbiór testowy (po wyłączeniu \zbior{wykluczone} nagrań)}\label{tab:zbior}
+\tabela{zbior}
+\end{table}
+
+Każdy uczestnik nagrywał polecenia dla interfejsu swojego zespołu --- łącznie \zbior{dziedziny} dziedzin, m.in. sklep z elektroniką, market budowlany, księgarnia, zamawianie jedzenia, recepcja hotelu, informacja kolejowa, przepisy kulinarne, wizyty u psychologa, edytor graficzny, zgłaszanie barier architektonicznych oraz serwis, zakup i części samochodowe.
+Wyniki opisują więc ogólną przydatność systemów do poleceń głosowych po polsku, a podzbiór motoryzacyjny (p.~\ref{sec:podzbior}) --- przydatność dla projektowanego asystenta.
+
+\subsection{Kategorie i warunki akustyczne}
+
+Pliki mają nazwy \kod{<nr albumu>-<nr nagrania>}; kategorię wyznacza numer nagrania zgodnie z kolejnością z opisu ćwiczenia (tab.~\ref{tab:kategorie-opis}).
+
+\begin{table}[H]
+\centering\small
+\caption{Kategorie wypowiedzi}\label{tab:kategorie-opis}
+\begin{tabularx}{\textwidth}{c l >{\raggedright}X r >{\raggedright\arraybackslash}X}
+\toprule
+Nr & Kod & Kategoria & Wyp. & Kryteria, które zasila \\
+\midrule
+1--2 & POL & polecenia i pytania typowe dla interfejsu & \zbior{katPOL} & WER, intencje \\
+3 & SPO & wypowiedź spontaniczna (wahanie, powtórzenie, autokorekta, wykrzyknienia) & \zbior{katSPO} & WER w podzbiorze, analiza błędów \\
+4 & ENT & nazwy własne, liczby, daty, terminy specjalistyczne & \zbior{katENT} & nazwy własne, daty/czas/liczby \\
+5 & HAL & wypowiedź w hałasie & \zbior{katHAL} & odporność akustyczna \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Polecenie \kod{prepare} konwertuje wszystkie nagrania do WAV PCM 16\,kHz mono 16\,bit i zapisuje poziomy sygnału oraz szacowany SNR (\path{results/poziomy_nagran.csv}). Nagrań nie odszumiano ani nie normalizowano.
+\textbf{Warunki akustyczne} wyznaczono pomiarem: SNR każdego pliku oszacowano jako różnicę energii 20-milisekundowych ramek najgłośniejszych (95.~percentyl --- mowa) i najcichszych (10.~percentyl --- tło), a nagranie nr~5 uznano za zakłócone, jeśli jego SNR był o ponad 5\,dB niższy od mediany pozostałych nagrań tej samej osoby.
+Mediana SNR wyniosła 24\,dB dla nagrań nr~5 i 46\,dB dla pozostałych; osiem nagrań nr~5 nie różniło się od nagrań w ciszy i zaklasyfikowano je jako czyste.
+W efekcie zbiór zawiera \zbior{zaklocone} nagrań zakłóconych (od \zbior{mowcyZaklocone} osób) i \zbior{czyste} czystych (\kod{data/metadata.csv}).
+Nagranie 266539-5 jest przesterowane, a jedenaście nagrań czterech osób ma bardzo niski poziom (RMS poniżej $-40$\,dBFS) --- pozostawiono je bez korekty.
+
+\subsection{Transkrypcje referencyjne i oznaczenia}
+
+Transkrypcjami referencyjnymi są pliki \kod{.txt} oddane przez uczestników.
+Poprawiono w nich wyłącznie oczywiste błędy ortograficzne, które karałyby każdy system za poprawną pisownię („pizze'' $\rightarrow$ „pizzę'', „caprisiosa'' $\rightarrow$ „capricciosa'', „oomiń'' $\rightarrow$ „omiń'', „conajmniej'' $\rightarrow$ „co najmniej'', „Jednakżę'' $\rightarrow$ „Jednakże'', „slyszałem'' $\rightarrow$ „słyszałem''), a zapis wahania \kod{[yyy]} zamieniono na \kod{yyy}, bo nawias kwadratowy jest zarezerwowany dla oznaczeń.
+Oryginały pozostają w \kod{nagrania-testowe/}, kopie z oznaczeniami --- w \kod{data/transkrypcje/}.
+
+Informacje kluczowe oznaczono w transkrypcjach przed uruchomieniem systemów (tab.~\ref{tab:oznaczenia}). Przykład (264463-4, nagranie autora):
+
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+[intencja: Zamów sprzęgło] marki [ne: Exedy] pasujące do skrzyni biegów o oznaczeniu
+[kod: j160] w cenie maksymalnie do [liczba: 1560] zł oraz terminie dostawy
+[czas: przed 15 listopada 2026 roku] na adres [ne: Wrocław], ulica [ne: Długa] [liczba: 123]
+\end{Verbatim}
+
+\begin{table}[H]
+\centering\small
+\caption{Oznaczenia informacji kluczowych}\label{tab:oznaczenia}
+\begin{tabularx}{\textwidth}{l >{\raggedright}X l r}
+\toprule
+Etykieta & Znaczenie & Kryterium & Liczba \\
+\midrule
+\kod{[ne: …]} & nazwa własna: osoba, firma, miejsce, marka, model, tytuł & nazwy własne & \zbior{tagne} \\
+\kod{[czas: …]} & data, dzień, godzina, określenie czasu & daty, czas, liczby & \zbior{tagczas} \\
+\kod{[liczba: …]} & liczba, kwota, numer zamówienia & daty, czas, liczby & \zbior{tagliczba} \\
+\kod{[kod: …]} & oznaczenie alfanumeryczne: numer części, model, norma, rozmiar & miara dziedzinowa & \zbior{tagkod} \\
+\kod{[intencja: …]} & słowa decydujące o intencji: czynność i jej obiekt & intencje & \zbior{tagintencja} \\
+\kod{[wykrz: …]} & wykrzyknienie zapisane słownie („ojej'', „aha'', „wow'') & wypowiedzi spontaniczne & \zbior{tagwykrz} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Zasady oznaczania: przy autokorekcie oznaczana jest tylko ostateczna wersja („olej silnikowy 5w30, to znaczy [kod: 5w40]''); nazwy potraw i produktów niebędące nazwami własnymi („filtr kabinowy'', „tiramisu'') są obiektem intencji, a marki i modele („Lexus IS'', „ASUS B760'') --- nazwami własnymi; jeden fragment może mieć kilka etykiet (\kod{[ne,kod: Golf 7]}). Intencję oznaczono we wszystkich wypowiedziach.
+
+\subsection{Kontrola transkrypcji referencyjnych}\label{sec:kontrola}
+
+Opis ćwiczenia wymaga, by każda transkrypcja referencyjna była sprawdzona przez człowieka. Ponieważ nie było możliwości odsłuchu całego zbioru, przed analizą wyników przyjęto obiektywną regułę wykrywania niezgodności: wypowiedź jest podejrzana, jeśli \emph{oba} systemy mają WER powyżej 50\,\%, a ich transkrypcje różnią się \emph{między sobą} o mniej niż 25\,\%. Dwa niezależne systemy zgodnie słyszą wtedy coś innego niż zapisano w referencji.
+
+Reguła wskazała \zbior{wykluczone} nagrania: \zbior{wykluczoneLista}.
+W trzech pierwszych do nagrań 2--4 skopiowano transkrypcję nagrania 1 (zdanie o farbie do łazienki), podczas gdy oba systemy rozpoznają tam zupełnie inną treść (wkrętarka akumulatorowa, wieszak na ręczniki, wiertarka udarowa Bosch).
+W czwartym referencja „Stwórz nową warstwę'' jest niepełna --- oba systemy identycznie rozpoznają „Stwórz nową warstwę bez zawartości''.
+Referencji nie poprawiano na podstawie wyników systemów (byłoby to błędne koło), tylko wyłączono te nagrania z oceny (\kod{config.toml}, \kod{[dataset] exclude}).
+Po wyłączeniu reguła nie wskazuje żadnych innych nagrań (\zbior{podejrzane}).
+
+\subsection{Podzbiór motoryzacyjny}\label{sec:podzbior}
+
+Nagrania pięciu osób dotyczą samochodów: części i serwisu (264463 --- nagrania autora: sprzęgło do skrzyni J160, zamienniki filtra kabinowego do Lexusa IS, olej 5W40; 272974 i 272995 --- serwis, części do Toyoty Corolli, opony 215/65/16) oraz wyboru auta (272648, 272726 --- m.in. Toyota Corolla Hybrid, Škoda Octavia 2.0 TDI, Kia Sportage, Hyundai Tucson).
+Ten podzbiór (\zbior{domenaWyp} wypowiedzi, \kod{[domain]} w \kod{config.toml}) jest najbliższy zadaniu asystenta hurtowni i jest analizowany osobno (p.~\ref{sec:dziedzina}).
+
+\subsection{Dane osobowe}
+
+Robocze kopie nagrań (\kod{data/audio/}) są wykluczone z repozytorium, a imiona i nazwiska z nazw folderów nie są przenoszone do wyników --- mówcy występują jako numery albumu. W badaniu nie wysyłano nagrań do usług zewnętrznych.
+
+% =====================================================================
+\section{Protokół badania}
+
+\subsection{Jednakowe warunki dla obu systemów}
+
+\begin{enumerate}
+\item Oba systemy otrzymują te same pliki WAV 16\,kHz mono, bez przetwarzania wstępnego poza tym, które system wykonuje sam (filtr VAD jest częścią konfiguracji Whispera).
+\item Język Whispera ustawiono na polski; Parakeet nie ma parametru języka i wykrywa go sam (w wynikach nie wystąpiła transkrypcja w innym języku).
+\item Parametry systemów, data przebiegu i opis sprzętu są zapisane w plikach \path{results/<system>/base.meta.json}.
+\item Hipotezy obu systemów przechodzą tę samą normalizację co referencje (p.~\ref{sec:normalizacja}).
+\item Ocena ważona dotyczy wariantu bez podpowiedzi słownictwa; podpowiedzi badano osobno (p.~\ref{sec:podpowiedzi-metoda}).
+\end{enumerate}
+
+\subsection{Pomiar czasu}
+
+Opis ćwiczenia wymaga pomiaru czasu „w rzeczywistym przepływie rozpoznawania: od wypowiedzi użytkownika po jej transkrypcję''. Przyjęto:
+\begin{itemize}
+\item \textbf{czas przetwarzania} $T_{proc}$ --- od wczytania pliku z dysku do otrzymania tekstu;
+\item \textbf{wczytanie modelu} nie wlicza się do $T_{proc}$ (w działającym interfejsie model jest wczytany raz) i jest raportowane osobno;
+\item \textbf{rozgrzewka} --- pierwsze wywołanie jest wykonywane i odrzucane;
+\item \textbf{próbka pomiarowa} --- po 15 nagrań z każdej kategorii (\zbior{probkaCzasu} nagrań), wybór deterministyczny;
+\item \textbf{sprzęt} --- oba systemy na tym samym CPU, z tym samym limitem wątków, uruchamiane kolejno.
+\end{itemize}
+Współczynnik czasu rzeczywistego liczymy z sum, analogicznie do WER:
+\begin{equation}
+\mathrm{RTF} = \frac{\sum T_{proc}}{\sum T_{audio}}
+\end{equation}
+
+\subsection{Odporność na hałas}\label{sec:odpornosc-metoda}
+
+Kryterium wymaga różnicy WER między nagraniami z minimalnym hałasem tła a nagraniami w zróżnicowanych warunkach akustycznych. Mierzymy ją na prawdziwych nagraniach zbioru, porównując nagrania w hałasie z nagraniami w ciszy \textbf{tych samych osób}:
+\begin{equation}
+\dWER = \mathrm{WER}(\text{nagrania zakłócone}) - \mathrm{WER}(\text{nagrania czyste tych samych mówców})
+\end{equation}
+Ogranicza to wpływ różnic między mówcami i urządzeniami; treść nagrań w hałasie i w ciszy jest jednak różna, więc \dWER{} obejmuje także różnicę trudności treści.
+
+\subsection{Porównanie sparowane}
+
+Oba systemy transkrybują te same nagrania, więc różnice analizujemy parami, na poziomie wypowiedzi:
+$\dWER = \mathrm{WER}(\text{Whisper}) - \mathrm{WER}(\text{Parakeet})$ dla całego zbioru, każdej kategorii i podzbioru motoryzacyjnego; 95-procentowy przedział ufności z bootstrapu (10\,000 losowań wypowiedzi ze zwracaniem); test Wilcoxona dla WER poszczególnych wypowiedzi; liczba wypowiedzi, w których lepszy był jeden albo drugi system, oraz remisów.
+
+\subsection{Podpowiedzi słownictwa}\label{sec:podpowiedzi-metoda}
+
+Etap~1 przewidywał zbadanie, ile systemy zyskują na podpowiedziach słownictwa dziedzinowego. Dla projektu ma to bezpośrednie znaczenie, bo asystent hurtowni zna z góry swój katalog.
+Przygotowano listę 48 fraz (\kod{data/podpowiedzi.txt}): gamę modeli Toyota i Lexus oraz typowe kategorie katalogu części (filtr kabinowy, sprzęgło, klocki hamulcowe, rozrząd, olej 5W30 itd.). Lista powstała z oferty marek, a nie z transkrypcji; celowo nie zawiera marek spoza oferty hurtowni (Kia, Hyundai, Škoda, Volkswagen), co pozwala ocenić również skutki uboczne.
+Listę przekazano Whisperowi jako \kod{initial\_prompt} (223 tokeny --- limit promptu) i uruchomiono go ponownie na \zbior{domenaWyp} nagraniach motoryzacyjnych. Parakeet nie ma takiego mechanizmu.
+
+% =====================================================================
+\section{Kryteria oceny i ich pomiar}
+
+Każde kryterium sprowadzamy do oceny cząstkowej $s_k \in [0, 1]$ (1 = najlepiej), a ocena końcowa to
+\begin{equation}
+\text{Ocena} = 100 \cdot \sum_{k=1}^{9} w_k \, s_k, \qquad \sum_k w_k = 1,
+\end{equation}
+gdzie $w_k$ to wagi z tabeli w opisie ćwiczenia (tab.~\ref{tab:kryteria}). Progi przeliczeń są zapisane w \kod{config.toml} i zostały ustalone przed uruchomieniem systemów.
+
+\begin{table}[H]
+\centering\small
+\caption{Kryteria, miary i oceny cząstkowe}\label{tab:kryteria}
+\begin{tabularx}{\textwidth}{c >{\raggedright}X c >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+\# & Kryterium & Waga & Miara & Ocena cząstkowa $s_k$ \\
+\midrule
+1 & Poprawność transkrypcji & 0,25 & WER całego zbioru (pomocniczo CER) & $1 - \mathrm{WER}$ \\
+2 & Nazwy własne & 0,05 & odsetek poprawnych fragmentów \kod{[ne]} & odsetek \\
+3 & Daty, określenia czasu, liczby & 0,10 & odsetek poprawnych \kod{[czas]} i \kod{[liczba]} & odsetek \\
+4 & Krótkie wypowiedzi spontaniczne & 0,10 & WER w podzbiorze SPO, analiza błędów & $1 - \mathrm{WER}_{SPO}$ \\
+5 & Odporność akustyczna & 0,10 & \dWER{} (p.~\ref{sec:odpornosc-metoda}) & $1 - \max(0, \dWER)/0{,}30$ \\
+6 & Wypowiedzi istotne dla intencji & 0,15 & odsetek wypowiedzi z poprawnymi wszystkimi \kod{[intencja]} & odsetek \\
+7 & Szybkość działania & 0,10 & mediana opóźnienia, RTF & $\tfrac12 s_{op} + \tfrac12 s_{RTF}$ \\
+8 & Stabilność i kompletność & 0,05 & odsetek nagrań z poprawnym wynikiem & odsetek \\
+9 & Możliwość integracji & 0,10 & ocena ekspercka 1--5 w pięciu aspektach & $(\bar{x} - 1)/4$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Poprawność transkrypcji.}
+$\mathrm{WER} = (S + D + I)/N$, gdzie $S$, $D$, $I$ to liczby podstawień, usunięć i wstawień, a $N$ --- liczba słów referencji (etap~1, p.~3.1). Pomocniczo raportujemy CER (ta sama miara na poziomie znaków); duży stosunek WER do CER oznacza błędy głównie w pojedynczych literach (końcówki, pisownia nazw).
+
+\paragraph{Informacje kluczowe.}
+Dokładność to odsetek poprawnie rozpoznanych fragmentów danego typu. Fragment jest poprawny, jeśli w dopasowaniu Levenshteina (tym samym co dla WER) wszystkie jego słowa są zgodne; wstawienie słowa wewnątrz fragmentu również jest błędem; błędna forma fleksyjna jest błędem (etap~1, p.~3.3).
+
+\paragraph{Wypowiedzi spontaniczne.}
+WER w podzbiorze SPO oraz analiza błędów. Wahania bez treści („yyy'', „em'') są usuwane i nie stanowią błędu; wykrzyknienia, powtórzenia, autokorekty i urwane słowa są liczone.
+
+\paragraph{Intencje.}
+Ocena „czy da się określić intencję'' wykonywana przez człowieka byłaby subiektywna, a przez moduł NLU uzależniłaby wynik od jakości tego modułu. Wypowiedź liczy się więc jako poprawna, jeśli \emph{wszystkie} jej fragmenty \kod{[intencja]} są rozpoznane poprawnie. Wariant ścisły (intencja i wszystkie encje) odpowiada pytaniu, czy asystent wykona zapytanie do bazy bez dopytywania; do oceny ważonej nie wchodzi, bo encje oceniają kryteria 2 i 3.
+
+\paragraph{Szybkość.}
+$s_{op} = (3{,}0\,\text{s} - \text{mediana opóźnienia})/(3{,}0\,\text{s} - 0{,}3\,\text{s})$ i $s_{RTF} = 1 - \mathrm{RTF}$, obie obcięte do $[0,1]$: przerwa w dialogu do ok.~0,3\,s jest niezauważalna, a powyżej ok.~3\,s użytkownik zaczyna powtarzać polecenie.
+
+\paragraph{Stabilność.}
+Odsetek nagrań z poprawnym wynikiem; pozostałe grupy to błąd wywołania, brak wyniku, pusta transkrypcja i podejrzenie halucynacji (hipoteza dłuższa niż $2N + 3$ słowa).
+
+\subsection{Miary dodatkowe dla projektu}\label{sec:miary-dodatkowe}
+
+Poza oceną ważoną raportujemy dwie miary ważne dla asystenta hurtowni:
+\begin{itemize}
+\item \textbf{kody alfanumeryczne} --- odsetek poprawnie rozpoznanych fragmentów \kod{[kod]} (numery części, oznaczenia modeli, norm i rozmiarów; \zbior{kody} fragmentów w zbiorze);
+\item \textbf{dopasowanie przybliżone} nazw własnych i kodów --- fragment liczy się jako dopasowany, jeśli odsetek błędnych znaków (CER) fragmentu nie przekracza 25\,\%. Ścisła reguła traktuje „toyota corolli'' wobec „Toyoty Corolli'' jako błąd, choć wyszukiwanie rozmyte w katalogu znajdzie właściwy model; „xxps'' zamiast „Lexus IS'' --- już nie. Miara przybliża więc, czy rozpoznana nazwa da się dopasować do bazy części.
+\end{itemize}
+
+\subsection{Normalizacja tekstu}\label{sec:normalizacja}
+
+Systemy różnie formatują ten sam tekst --- Whisper zapisuje „16.20'', Parakeet „16:20'', a referencja brzmi „o szesnastej dwadzieścia''. Normalizator sprowadza wszystkie formy do wspólnej postaci przed porównaniem (tab.~\ref{tab:normalizacja}).
+
+\begin{table}[H]
+\centering\small
+\caption{Normalizacja --- przykłady z badania}\label{tab:normalizacja}
+\begin{tabularx}{\textwidth}{>{\raggedright}X >{\raggedright}X l}
+\toprule
+Referencja & Wynik systemu & Po normalizacji \\
+\midrule
+„o szesnastej dwadzieścia'' (266539-2) & „o 16.20'', „o 16:20'' & \kod{o 1620} \\
+„dwóch tysięcy trzystu pięćdziesięciu złotych i czterdziestu groszy'' (272650-4) & „2350,40 zł'' & \kod{2350 zł i 40 gr} \\
+„do stu pięćdziesięciu tysięcy złotych'' (272648-1) & „do 150 000 zł'', „165 tys. zł'' & \kod{150000 zł}, \kod{165000 zł} \\
+„olej silnikowy 5w40'' (264463-3) & „5W40'', „5W-40'' & \kod{5 w 40} \\
+„Škoda Octavia dwa przecinek zero TDI'' (272726-4) & „Skoda Octavia 2,0TDI'' & \kod{skoda octavia 2 przecinek 0 tdi} \\
+„rozmiar dwieście piętnaście na sześćdziesiąt pięć na szesnaście'' (272995-3) & „215 na 65x16'' & \kod{215 na 65 na 16} \\
+„dwa terabajty'', „trzynastu kilowatogodzin'' & „2 TB'', „13 kWh'' & \kod{2 tb}, \kod{13 kwh} \\
+„godzina dwudziesta trzecia piętnaście'' (266877-4) & „godz. 23:15'' & \kod{godz 2315} \\
+„em... te drzwi... yyy... bardzo ciężkie'' (294863-3) & „Te drzwi bardzo ciężkie'' & \kod{te drzwi bardzo ciężkie} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Liczebniki we wszystkich przypadkach są zamieniane na cyfry, sąsiednie liczby nierozdzielone interpunkcją --- sklejane w jeden ciąg cyfr, a jednostki i skróty ujednolicane według zamkniętej listy (zł, gr, GB, TB, W, kW, kWh, km, mm, l, godz., nr, tys.). Litery i cyfry w kodach są rozdzielane („J160'' = „j 160''), a „x'' między liczbami czytane jako „na''.
+Polskie znaki diakrytyczne są zachowywane („zle'' $\neq$ „źle''), obce zaś sprowadzane do liter podstawowych („Škoda'' = „Skoda'').
+Normalizacja nie może „naprawiać'' prawdziwych błędów: „XXPS'' zamiast „Lexus IS'' czy „2,0TI'' zamiast „2,0 TDI'' pozostają błędami. Obie strony tej granicy sprawdzają testy jednostkowe zbudowane wyłącznie z fragmentów transkrypcji zbioru i wyników systemów.
+
+% =====================================================================
+\section{Ocena możliwości integracji}\label{sec:integracja}
+
+\begin{table}[H]
+\centering\small
+\caption{Ocena ekspercka integracji (1--5). Usługi API nie były uruchamiane --- ich oceny pochodzą z dokumentacji.}
+\begin{tabular}{lcccc}
+\toprule
+Aspekt & Whisper & Parakeet & Google & Amazon \\
+\midrule
+dostępność API / SDK & 3 & 3 & 5 & 4 \\
+format wyników & 4 & 4 & 5 & 5 \\
+wymagania sprzętowe & 2 & 4 & 5 & 5 \\
+koszty & 4 & 4 & 3 & 3 \\
+przetwarzanie danych / prywatność & 5 & 5 & 2 & 2 \\
+\midrule
+średnia $\rightarrow$ ocena cząstkowa & 3,6 $\rightarrow$ 0,65 & 4,0 $\rightarrow$ 0,75 & 4,0 $\rightarrow$ 0,75 & 3,8 $\rightarrow$ 0,70 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Dostępność API / SDK.}
+Google ma dojrzałe biblioteki klienckie, interfejs REST i gRPC oraz tryb strumieniowy (5); Amazon oferuje SDK i strumieniowanie, ale tryb wsadowy wymaga pośrednictwa S3 (4). Modele lokalne udostępniają tylko biblioteki Pythona --- usługę sieciową, kolejkowanie i skalowanie trzeba zbudować samodzielnie (3).
+
+\paragraph{Format wyników.}
+Usługi API zwracają JSON ze znacznikami czasu słów, pewnością rozpoznania i wynikami częściowymi (5); modele lokalne --- tekst z interpunkcją i znacznikami czasu, bez kalibrowanej pewności słów (4).
+
+\paragraph{Wymagania sprzętowe.}
+Usługi API nie wymagają sprzętu po stronie wdrożenia (5). Whisper large-v3 osiągnął na CPU medianę opóźnienia \wynik{whisper}{LAT}, więc do dialogu wymaga GPU (2). Parakeet na tym samym CPU osiągnął \wynik{parakeet}{LAT} przy RTF \wynik{parakeet}{RTF} --- działa w czasie rzeczywistym bez GPU (4; ocenę podniesiono po pomiarze z 3, bo dokumentacja NeMo sugerowała konieczność GPU NVIDIA).
+
+\paragraph{Koszty.}
+Modele lokalne nie mają opłat licencyjnych (MIT, CC-BY-4.0), a kosztem jest sprzęt (4); usługi API są rozliczane za czas nagrania, a koszt rośnie liniowo z ruchem (3).
+
+\paragraph{Prywatność.}
+W modelach lokalnych nagrania nie opuszczają własnej infrastruktury (5); usługi API przetwarzają je u dostawcy (2). Dla hurtowni nie jest to dane wrażliwe w sensie medycznym, ale nagrania mogą zawierać dane klientów (nazwiska, adresy dostaw, numery zamówień).
+
+% =====================================================================
+\section{Przebieg badania}\label{sec:przebieg}
+
+\begin{Verbatim}[fontsize=\footnotesize,frame=single]
+python -m asr_bench prepare --input ../nagrania-testowe  # WAV 16 kHz mono, SNR, warunki
+python -m asr_bench validate                             # kontrola zbioru i oznaczeń
+python -m asr_bench transcribe --system parakeet         # wyniki Parakeeta
+python -m asr_bench transcribe --system whisper          # wyniki Whispera
+python -m asr_bench transcribe --system whisper --hints --ids <nagrania motoryzacyjne>
+python -m asr_bench evaluate --pdf                       # raport, tabele, ten PDF
+\end{Verbatim}
+
+Transkrypcja całego zbioru zajęła na CPU ok.~\wynik{whisper}{czasCalosc}\,min (Whisper) i \wynik{parakeet}{czasCalosc}\,min (Parakeet). Pełne tabele, w tym analiza błędów, są w \path{results/raport.md}, a wyniki każdej wypowiedzi --- w \path{results/wyniki_wypowiedzi.csv}.
+
+% =====================================================================
+\section{Wyniki i wnioski}
+
+\subsection{Wyniki zbiorcze}
+
+\begin{table}[H]
+\centering\small
+\caption{Ocena ważona według kryteriów z opisu ćwiczenia}\label{tab:ocena}
+\tabela{ocena}
+\end{table}
+
+W ocenie ważonej (tab.~\ref{tab:ocena}) wygrywa Parakeet (\wynik{parakeet}{TOTAL}\pkt{} wobec \wynik{whisper}{TOTAL}\pkt).
+Whisper jest lepszy w sześciu kryteriach --- we wszystkich dotyczących dokładności rozpoznawania (przy odporności akustycznej różnica jest niewielka) --- a Parakeet w trzech: szybkości, stabilności i integracji.
+O wyniku przesądza szybkość zmierzona na CPU (p.~\ref{sec:czas}).
+
+\subsection{Który system dokładniej rozpoznaje wypowiedzi charakterystyczne dla interfejsu?}
+
+\textbf{Whisper large-v3 --- i przewaga jest istotna statystycznie.}
+Na tych samych \para{n}{wszystkie} nagraniach ma WER niższy o \para{dWERabs}{wszystkie} (95\,\% CI \para{CI}{wszystkie}, test Wilcoxona: \para{pWrel}{wszystkie}); był lepszy w \para{A}{wszystkie} wypowiedziach, gorszy w \para{B}{wszystkie}, a w \para{remis}{wszystkie} oba systemy uzyskały ten sam wynik.
+W poleceniach typowych dla interfejsów (POL) WER wynosi \wynik{whisper}{WERPOL} wobec \wynik{parakeet}{WERPOL}.
+
+\begin{table}[H]
+\centering\small
+\caption{Informacje kluczowe i intencje (cały zbiór). $^{*}$Miara pomocnicza: CER fragmentu $\leq 25$\,\%.}\label{tab:encje}
+\tabela{encje}
+\end{table}
+
+Różnica jest największa tam, gdzie decyduje o działaniu interfejsu (tab.~\ref{tab:encje}):
+\begin{itemize}
+\item \textbf{intencje} --- Whisper poprawnie oddał wszystkie słowa kluczowe intencji w \wynik{whisper}{INT} wypowiedzi, Parakeet w \wynik{parakeet}{INT}; w wariancie ścisłym (intencja i wszystkie encje) \wynik{whisper}{INTS} wobec \wynik{parakeet}{INTS} --- przy Parakeecie asystent musiałby dopytywać o parametry w ponad połowie wypowiedzi;
+\item \textbf{nazwy własne} --- \wynik{whisper}{NE} wobec \wynik{parakeet}{NE}; Parakeet zapisuje fonetycznie nazwy obce i marki („Kish Loren'' zamiast quiche lorraine, „Mysłowic'' zamiast Myslovitz);
+\item \textbf{kody alfanumeryczne} --- \wynik{whisper}{KOD} wobec \wynik{parakeet}{KOD}; Parakeet skleja oznaczenia z sąsiednimi liczbami („Asus B7632 GB'' zamiast „ASUS B760, 32 GB'') i gubi oznaczenia modeli („Golf 7'' $\rightarrow$ „siódemka'');
+\item \textbf{daty i liczby} --- oba systemy radzą sobie dobrze (\wynik{whisper}{DN} wobec \wynik{parakeet}{DN}).
+\end{itemize}
+W dopasowaniu przybliżonym różnica w nazwach własnych maleje, ale pozostaje duża (\wynik{whisper}{NEfuzzy} wobec \wynik{parakeet}{NEfuzzy}): błędy Whispera to częściej drobne odchylenia pisowni lub odmiany, a Parakeeta --- formy niemożliwe do dopasowania.
+
+\subsection{W jakich kategoriach i warunkach różnice są największe?}
+
+\begin{table}[H]
+\centering\small
+\caption{WER w kategoriach i porównanie sparowane (\dWER{} = Whisper $-$ Parakeet)}\label{tab:kategorie}
+\tabela{kategorie}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Największa różnica dotyczy nazw, liczb i dat (ENT)}: \para{dWER}{ENT}; Whisper był lepszy w \para{A}{ENT} z \para{n}{ENT} wypowiedzi i gorszy w \para{B}{ENT} (tab.~\ref{tab:kategorie}).
+\item \textbf{W hałasie} WER obu systemów rośnie o podobną wartość (tab.~\ref{tab:odpornosc}): \wynik{whisper}{dROB} (Whisper) i \wynik{parakeet}{dROB} (Parakeet), więc Whisper pozostaje dokładniejszy także w nagraniach zakłóconych (\para{dWER}{HAL}). Jedyną awarią jest nagranie 266539-5: dla przesterowanego i zaszumionego sygnału filtr VAD uznał, że nie ma mowy, i Whisper zwrócił pustą transkrypcję. Bez niej WER Whispera w hałasie wynosi \wynik{whisper}{ROBnoisyNonEmpty} wobec \wynik{parakeet}{ROBnoisyNonEmpty}. Dla asystenta oznacza to konieczność dostrojenia filtra VAD przy głośnym tle (np. hala magazynu) --- pusta transkrypcja jest gorsza niż transkrypcja z błędami.
+\item \textbf{W wypowiedziach spontanicznych} różnica jest najmniejsza (\para{dWER}{SPO}, \para{pWrel}{SPO}): oba systemy „wygładzają'' wypowiedź, pomijając część partykuł i powtórzeń („nie'', „no''), a wykrzyknienia rozpoznają podobnie (\wynik{whisper}{WYKRZ} i \wynik{parakeet}{WYKRZ}).
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Odporność na warunki akustyczne (\zbior{zaklocone} nagrań zakłóconych od \zbior{mowcyZaklocone} mówców)}\label{tab:odpornosc}
+\tabela{odpornosc}
+\end{table}
+
+\subsection{Czy różnice w jakości przekładają się na czas przetwarzania?}\label{sec:czas}
+
+\begin{table}[H]
+\centering\small
+\caption{Szybkość działania na CPU AMD Ryzen 7 7700 (4 wątki)}\label{tab:szybkosc}
+\tabela{szybkosc}
+\end{table}
+
+\textbf{Tak, bardzo wyraźnie}: dokładniejszy Whisper jest na tym samym CPU kilkunastokrotnie wolniejszy (tab.~\ref{tab:szybkosc}).
+Autoregresyjny dekoder Whispera generuje tekst token po tokenie wiązką pięciu hipotez, a enkoder zawsze przetwarza pełne 30-sekundowe okno --- dlatego krótkie polecenia mają u niego najgorszy RTF (\wynik{whisper}{RTFshort} dla nagrań poniżej 8\,s), a dekoder TDT Parakeeta jest niemal niezależny od długości wypowiedzi (\wynik{parakeet}{RTFshort}).
+
+\textbf{Ranking zależy od tego pomiaru.}
+Bez kryterium szybkości (pozostałe wagi przeskalowane do 1) Whisper uzyskuje \wynik{whisper}{TOTALbezSzybkosci}\pkt{} wobec \wynik{parakeet}{TOTALbezSzybkosci}\pkt{} Parakeeta.
+Remis w ocenie ważonej wymagałby oceny szybkości Whispera ok.~\para{remisSzybkosc}{wszystkie} zamiast \wynik{whisper}{ocenaspeed}, np. mediany opóźnienia ok.~2,4\,s przy RTF 0,3\ifgpu{} --- dlatego oba systemy zmierzono dodatkowo na GPU (tab.~\ref{tab:gpu})\else{} --- wartości osiągalnych na GPU, ale w tym badaniu niezmierzonych\fi.
+
+\ifgpu
+\paragraph{Pomiar na GPU.}
+Oba systemy uruchomiono dodatkowo na drugim komputerze z kartą \zbior{gpuKarta} (\zbior{gpuPamiec} VRAM, procesor \zbior{gpuProcesor}) na tych samych nagraniach, z tą samą próbką pomiaru czasu i tymi samymi regułami oceny (profil \kod{gpu} w \kod{config.toml}).
+Whisper działał w trybie \kod{int8\_float16} --- wagi int8 jak w przebiegu CPU, obliczenia w float16 --- co mieści model w 4\,GB pamięci karty; Parakeet w pełnej precyzji przez CUDA.
+Mediana opóźnienia Whispera spadła z \wynik{whisper}{LAT} do \wynik{whisperGPU}{LAT} (\wynik{whisperGPU}{przyspieszenie}$\times$), a Parakeeta z \wynik{parakeet}{LAT} do \wynik{parakeetGPU}{LAT} (\wynik{parakeetGPU}{przyspieszenie}$\times$).
+W scenariuszu GPU ocena ważona wynosi \wynik{whisperGPU}{TOTAL}\pkt{} dla Whispera i \wynik{parakeetGPU}{TOTAL}\pkt{} dla Parakeeta (tab.~\ref{tab:gpu}).
+Transkrypcje na GPU są identyczne z CPU (po normalizacji) w \wynik{whisperGPU}{takiSamTekst} nagraniach Whispera i \wynik{parakeetGPU}{takiSamTekst} Parakeeta; różnice wynikają z innej kolejności i precyzji obliczeń zmiennoprzecinkowych.
+
+\begin{table}[H]
+\centering\small
+\caption{Ten sam zbiór na CPU (\zbior{gpuProcesor}, wyniki główne) i na GPU (\zbior{gpuKarta})}\label{tab:gpu}
+\tabela{gpu}
+\end{table}
+\fi
+
+\begin{table}[H]
+\centering\small
+\caption{Stabilność i kompletność wyników}
+\tabela{stabilnosc}
+\end{table}
+
+\subsection{Wyniki dla asystenta hurtowni części Toyota/Lexus}\label{sec:dziedzina}
+
+\begin{table}[H]
+\centering\small
+\caption{Podzbiór motoryzacyjny (\zbior{domenaWyp} wypowiedzi, \zbior{domenaMowcy} mówców). $^{*}$CER fragmentu $\leq 25$\,\%.}\label{tab:domena}
+\tabela{domena}
+\end{table}
+
+W nagraniach motoryzacyjnych (tab.~\ref{tab:domena}) Whisper również jest istotnie dokładniejszy (\dWER{} = \para{dWER}{domena}, 95\,\% CI \para{CI}{domena}; lepszy w \para{A}{domena} z \para{n}{domena} wypowiedzi). Najważniejsze dla asystenta jest jednak to, \emph{jak} systemy mylą się w nazwach modeli i części (tab.~\ref{tab:bledy-moto}):
+
+\begin{table}[H]
+\centering\small
+\caption{Błędy w nazwach i oznaczeniach w nagraniach motoryzacyjnych (wybór z \kod{results/raport.md})}\label{tab:bledy-moto}
+\begin{tabularx}{\textwidth}{l l >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+Nagranie & Referencja & Whisper & Parakeet \\
+\midrule
+264463-5 & Lexus IS & lexus ps & xxps \\
+264463-5 & ASO Toyota & asset toyota & asi toyota \\
+272995-2 & Toyoty Corolli & toyota corolli & toyoty koroli \\
+272648-2 & Toyotę Corollę & toyota corolle & toyote corole \\
+272648-2 & Hyundaia Tucsona & hyundai tucsona & hyda \\
+264463-4 & Exedy & \tak{} exedy & excedi \\
+272974-2 & Skodzie Octavia & skodzie octavii & szkodzie oktawi \\
+272974-4 & Golf 7 & 7 & siódemka \\
+272648-4, 272974-5 & 4Motion & \tak{} 4motion & fon, for motion \\
+272726-4 & dwa przecinek zero TDI & 20 tdi & 2 przecinek 0 ti \\
+264463-3, -4 & 5w40, j160 & \tak{} & \tak{} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Whisper} myli się głównie w odmianie („toyota corolli'' zamiast „Toyoty Corolli'') i pojedynczych literach („lexus ps'') --- takie błędy usuwa dopasowanie rozmyte do katalogu: w dopasowaniu przybliżonym rozpoznaje \wynik{whisper}{DOMNEfuzzy} nazw w tym podzbiorze.
+\item \textbf{Parakeet} zapisuje nazwy fonetycznie po polsku („koroli'', „excedi'', „oktawi'') albo gubi je zupełnie („xxps'' zamiast „Lexus IS'', „hyda'' zamiast „Hyundaia Tucsona'') --- nawet w dopasowaniu przybliżonym tylko \wynik{parakeet}{DOMNEfuzzy}. Dla asystenta, który z modelu samochodu wybiera części, „Lexus IS $\rightarrow$ XXPS'' oznacza zapytanie do bazy bez modelu.
+\item \textbf{Kody techniczne} („J160'', „5W40'') oba systemy rozpoznają poprawnie, gdy są wypowiedziane jako litery i cyfry; trudności sprawiają oznaczenia łączące słowa i cyfry („4Motion'', „2.0 TDI'', „Golf 7'').
+\item W wariancie ścisłym zapytanie z poprawną intencją i wszystkimi parametrami Whisper rozpoznaje w \wynik{whisper}{DOMINTSpct}, a Parakeet w \wynik{parakeet}{DOMINTSpct} nagrań motoryzacyjnych.
+\end{itemize}
+
+\paragraph{Podpowiedzi słownictwa Toyota/Lexus.}
+Podpowiedzi poprawiły wynik Whispera we wszystkich miarach (tab.~\ref{tab:podpowiedzi}): WER spadł z \wynik{whisper}{HINTWERbase} do \wynik{whisper}{HINTWERhints}, a odsetek zapytań z kompletem parametrów wzrósł z \wynik{whisper}{HINTintent_strictbase} do \wynik{whisper}{HINTintent_stricthints}. Zmieniło się jednak niewiele fragmentów --- \wynik{whisper}{HINTnaprawione} naprawione i \wynik{whisper}{HINTzepsute} zepsuty (tab.~\ref{tab:podpowiedzi-zmiany}) --- więc przy \zbior{domenaWyp} nagraniach jest to sygnał, a nie rozstrzygający wynik.
+Podpowiedzi naprawiły „ASO Toyota'' i „Golf 7'', ale nie „Lexus IS'' (nadal „lexus ps''), a w jednym przypadku pogorszyły odmianę części („filtr kabinowego'' zamiast „filtra kabinowego'' --- prompt zawiera formę mianownikową). Marek spoza listy (Kia, Hyundai, Škoda) podpowiedzi nie zepsuły.
+
+\begin{table}[H]
+\centering\small
+\caption{Whisper z podpowiedziami słownictwa Toyota/Lexus (te same \zbior{domenaWyp} nagrania motoryzacyjne)}\label{tab:podpowiedzi}
+\tabela{podpowiedzi}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Fragmenty, których poprawność zmieniły podpowiedzi}\label{tab:podpowiedzi-zmiany}
+\tabela{podpowiedzi_zmiany}
+\end{table}
+
+\subsection{Który system jest korzystniejszy do wdrożenia?}
+
+\paragraph{Ogólnie (ocena ważona).}
+Według wag z opisu ćwiczenia korzystniejszy jest Parakeet (\wynik{parakeet}{TOTAL}\pkt), ale wyłącznie dzięki szybkości na CPU; pod względem jakości rozpoznawania we wszystkich podzbiorach lepszy jest Whisper (\wynik{whisper}{TOTALbezSzybkosci}\pkt{} bez kryterium szybkości).
+
+\paragraph{Dla asystenta hurtowni części Toyota/Lexus --- Whisper large-v3.}
+W tym zastosowaniu o poprawnym działaniu decyduje rozpoznanie modelu samochodu, części i oznaczeń, a nie ogólny WER. Tu przewaga Whispera jest największa (nazwy w dopasowaniu przybliżonym \wynik{whisper}{DOMNEfuzzy} wobec \wynik{parakeet}{DOMNEfuzzy}, zapytania z kompletem parametrów \wynik{whisper}{DOMINTSpct} wobec \wynik{parakeet}{DOMINTSpct}), a błędy Parakeeta w nazwach modeli są nieodwracalne dla zapytania do bazy. Rekomendowana konfiguracja:
+\begin{enumerate}
+\item \textbf{Whisper large-v3 na GPU} --- opóźnienie na CPU (\wynik{whisper}{LAT}, 90.~percentyl \wynik{whisper}{LATp}) wyklucza dialog na żywo\ifgpu{}, a na karcie \zbior{gpuKarta} mediana wyniosła \wynik{whisperGPU}{LAT} (90.~percentyl \wynik{whisperGPU}{LATp})\else{}; przed wdrożeniem trzeba potwierdzić pomiarem, że na GPU spada poniżej ok.~1,5\,s\fi;
+\item \textbf{podpowiedzi słownictwa z katalogu hurtowni} (modele Toyota/Lexus, kategorie części), najlepiej w formach odmienionych, aby nie narzucać mianownika;
+\item \textbf{dopasowanie rozmyte do bazy} w warstwie NLU (model, rocznik, część, numer katalogowy) --- usuwa błędy odmiany i pojedynczych liter, które są typowe dla Whispera;
+\item \textbf{potwierdzanie rozpoznanych parametrów} („Szukam zamienników filtra kabinowego do Lexusa IS z 2003 roku --- zgadza się?'') przed zapytaniem do bazy;
+\item \textbf{dostrojenie filtra VAD} pod warunki hali magazynowej, aby głośne tło nie dawało pustych transkrypcji.
+\end{enumerate}
+Jeśli wdrożenie musi działać bez GPU, Parakeet jest jedynym badanym systemem o akceptowalnym opóźnieniu (\wynik{parakeet}{LAT}), ale wymaga znacznie silniejszej warstwy dopasowania i częstszego dopytywania o model samochodu. Usługi API (Chirp, Transcribe) zdejmują problem sprzętu i oferują własne mechanizmy podpowiedzi słownictwa; warto je zmierzyć na tym samym zbiorze przed ostateczną decyzją.
+
+\subsection{Weryfikacja hipotez}
+
+\begin{table}[H]
+\centering\small
+\caption{Hipotezy postawione przed pomiarem}
+\begin{tabularx}{\textwidth}{>{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+Hipoteza & Wynik \\
+\midrule
+H1: większy model (Whisper) uzyska niższy WER; różnice w krótkich poleceniach będą mniejsze niż w wypowiedziach spontanicznych i zaszumionych &
+\textbf{częściowo potwierdzona}: Whisper ma istotnie niższy WER w każdej kategorii, ale różnica w poleceniach (\para{dWER}{POL}) jest większa niż w wypowiedziach spontanicznych (\para{dWER}{SPO}) \\
+H2: największe różnice wystąpią w SPO i HAL; Whisper będzie halucynował w hałasie &
+\textbf{odrzucona}: największa różnica jest w ENT, najmniejsza w SPO; Whisper nie halucynował (filtr VAD), za to raz zwrócił pustą transkrypcję \\
+H3: podpowiedzi słownictwa poprawią rozpoznawanie nazw własnych & \textbf{potwierdzona wstępnie} dla Whispera w nagraniach motoryzacyjnych (\wynik{whisper}{HINTnamed_entitiesbase} $\rightarrow$ \wynik{whisper}{HINTnamed_entitieshints}), na małej próbie \\
+H4: Parakeet będzie najszybszy, Whisper najwolniejszy z modeli lokalnych &
+\textbf{potwierdzona}: RTF \wynik{parakeet}{RTF} wobec \wynik{whisper}{RTF} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Ograniczenia badania}
+
+\begin{itemize}
+\item \textbf{Liczebność}: \zbior{wypowiedzi} wypowiedzi i \zbior{slowa} słów to mniej niż zalecane 5--10 tys.\ słów; podzbiór motoryzacyjny (\zbior{domenaWyp} wypowiedzi) i eksperyment z podpowiedziami dają wnioski kierunkowe, nie rozstrzygające.
+\item \textbf{Dziedzina}: tylko jedna osoba (autor) nagrywała polecenia dla hurtowni części Toyota/Lexus; pozostałe nagrania motoryzacyjne dotyczą serwisu i zakupu aut. Do walidacji asystenta potrzebny będzie zbiór poleceń z katalogu hurtowni, z numerami katalogowymi części.
+\item \textbf{Referencje}: \zbior{wykluczone} nagrania wyłączono z powodu niezgodnej transkrypcji; pozostałych nie odsłuchiwano, a oznaczenia encji i intencji przygotowała jedna osoba.
+\item \textbf{Odporność}: nagrania w hałasie i w ciszy mają różną treść, a hałas pochodzi z niekontrolowanych środowisk; \dWER{} jest przybliżeniem.
+\ifgpu
+\item \textbf{Sprzęt}: wyniki główne zmierzono na CPU z limitem 4 wątków, a pomiar na GPU (\zbior{gpuKarta}) wykonano na innym komputerze; ranking ważony zależy od scenariusza sprzętowego.
+\else
+\item \textbf{Sprzęt}: czas zmierzono na CPU z limitem 4 wątków; na GPU oba systemy byłyby szybsze, a od tego zależy ranking ważony.
+\fi
+\item \textbf{Implementacja}: Parakeet uruchomiono z eksportu ONNX tych samych wag, a Whispera w kwantyzacji \kod{int8}.
+\item \textbf{Nie badano usług API}, więc porównanie lokalne--chmurowe opiera się wyłącznie na ocenie integracji.
+\end{itemize}
+
+\end{document}

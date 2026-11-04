@@ -1,0 +1,19 @@
+{
+  // Sprawozdanie z Ćwiczenia 1: zapis pliku .tex kompiluje PDF (LaTeX Workshop),
+  // z tymi samymi ustawieniami co `python -m asr_bench pdf` (Cwiczenie-1/sprawozdanie/latexmkrc).
+  "latex-workshop.latex.tools": [
+    {
+      "name": "latexmk-sprawozdanie",
+      "command": "latexmk",
+      "args": ["-cd", "-r", "%DIR%/latexmkrc", "%DOC%"],
+      "env": {}
+    }
+  ],
+  "latex-workshop.latex.recipes": [
+    { "name": "Sprawozdanie (latexmk + LuaLaTeX)", "tools": ["latexmk-sprawozdanie"] }
+  ],
+  "latex-workshop.latex.recipe.default": "first",
+  "latex-workshop.latex.autoBuild.run": "onSave",
+  "latex-workshop.latex.outDir": "%DIR%",
+  "latex-workshop.view.pdf.viewer": "tab"
+}

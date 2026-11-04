@@ -1,0 +1,8 @@
+# Kompilacja sprawozdania: `latexmk` w tym katalogu (albo `python -m asr_bench pdf`).
+# LuaLaTeX (Unicode, polskie znaki bez dodatkowej konfiguracji), pliki pomocnicze w build/,
+# gotowy PDF obok pliku .tex.
+$pdf_mode = 4;
+$lualatex = 'lualatex -interaction=nonstopmode -halt-on-error -file-line-error %O %S';
+$aux_dir = 'build';
+$out_dir = '.';
+@default_files = ('sprawozdanie.tex');

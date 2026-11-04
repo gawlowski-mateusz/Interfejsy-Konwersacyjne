@@ -107,7 +107,7 @@ pause_s = 0.0
 
 [systems.google]
 adapter = "google_chirp"          # Speech-to-Text V2
-project = ""                      # ID projektu Google Cloud
+project = "project-5222b998-9ec7-47e4-8ad"                      # ID projektu Google Cloud
 location = "eu"                   # region / multiregion z dostępnym modelem
 model = "chirp_3"
 language = "pl-PL"
@@ -118,7 +118,7 @@ timeout_s = 60
 adapter = "amazon_transcribe"     # Transcribe Streaming
 region = "eu-central-1"
 language = "pl-PL"
-vocabulary_name = ""              # po `python -m asr_bench aws-vocab`
+vocabulary_name = "asr-bench-pl"  # z `python -m asr_bench aws-vocab` (45 fraz; 3 z cyframi pominięte)
 chunk_ms = 100
 realtime = false                  # true: wysyłanie w tempie mowy (pomiar opóźnienia po wypowiedzi)
 

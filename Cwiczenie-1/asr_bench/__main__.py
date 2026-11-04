@@ -122,8 +122,13 @@ def cmd_transcribe(cfg, args) -> int:
     # wariant domyślny: base / hints, a z profilem: gpu / gpu-hints
     variant = args.variant or "-".join(filter(None, [args.profile, "hints" if args.hints else None])) \
         or "base"
+    ids = args.ids
+    if args.domain:  # nagrania mówców z [domain] (podzbiór motoryzacyjny)
+        speakers = set(cfg.section("domain").get("speakers", []))
+        ids = [i for i in (ids or []) if i.split("-")[0] in speakers] if ids else \
+            [f"{s}-{k}" for s in sorted(speakers) for k in range(1, 6)]
     for name in names:
-        run_transcription(cfg, name, variant, use_hints=args.hints, ids=args.ids, limit=args.limit,
+        run_transcription(cfg, name, variant, use_hints=args.hints, ids=ids, limit=args.limit,
                           force=args.force, warmup=not args.no_warmup, profile=args.profile)
     return 0
 
@@ -235,13 +240,31 @@ def cmd_aws_vocab(cfg, args) -> int:
     sys_cfg = cfg.system(args.system)
     phrases = read_hints(cfg.path("dataset", "hints_file"))
     # Custom vocabulary: frazy wielowyrazowe łączy się myślnikami, bez interpunkcji.
-    entries = sorted({"-".join(p.replace(".", "").replace(",", "").split()) for p in phrases})
+    # Zestaw znaków dla pl-PL to małe litery (bez cyfr i wielkich liter): frazy zapisujemy
+    # małymi literami, a frazy z cyframi pomijamy (liczby trzeba by zapisać słownie).
+    with_digits = [p for p in phrases if any(c.isdigit() for c in p)]
+    if with_digits:
+        print(f"Pomijam frazy z cyframi (niedozwolone w custom vocabulary): {', '.join(with_digits)}")
+    entries = sorted({"-".join(p.replace(".", "").replace(",", "").lower().split())
+                      for p in phrases if p not in with_digits})
     client = boto3.client("transcribe", region_name=sys_cfg.get("region", "eu-central-1"))
     name = args.name or sys_cfg.get("vocabulary_name") or "asr-bench-pl"
-    client.create_vocabulary(VocabularyName=name, LanguageCode=sys_cfg.get("language", "pl-PL"),
-                             Phrases=entries)
-    print(f"Utworzono słownik {name} ({len(entries)} fraz). Status sprawdź w konsoli AWS; "
-          f"wpisz vocabulary_name = \"{name}\" w [systems.{args.system}].")
+    params = {"VocabularyName": name, "LanguageCode": sys_cfg.get("language", "pl-PL"),
+              "Phrases": entries}
+    try:
+        client.get_vocabulary(VocabularyName=name)
+        client.update_vocabulary(**params)  # np. ponownie po odrzuceniu przez walidację
+        action = "Zaktualizowano"
+    except client.exceptions.NotFoundException:
+        client.create_vocabulary(**params)
+        action = "Utworzono"
+    except client.exceptions.BadRequestException as e:
+        if "couldn't be found" not in str(e) and "not found" not in str(e).lower():
+            raise
+        client.create_vocabulary(**params)
+        action = "Utworzono"
+    print(f"{action} słownik {name} ({len(entries)} fraz). Status (PENDING -> READY) sprawdź "
+          f"w konsoli AWS; wpisz vocabulary_name = \"{name}\" w [systems.{args.system}].")
     return 0
 
 
@@ -262,6 +285,8 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--variant", help="nazwa wariantu wyników (domyślnie base / hints)")
     p.add_argument("--hints", action="store_true", help="użyj podpowiedzi słownictwa")
     p.add_argument("--ids", nargs="+", help="tylko wskazane nagrania")
+    p.add_argument("--domain", action="store_true",
+                   help="tylko podzbiór dziedzinowy z [domain] (np. wariant z podpowiedziami)")
     p.add_argument("--limit", type=int)
     p.add_argument("--force", action="store_true", help="usuń poprzednie wyniki wariantu")
     p.add_argument("--no-warmup", action="store_true")

@@ -94,7 +94,7 @@ def library_versions() -> dict:
 
     out = {}
     for pkg in ("faster-whisper", "ctranslate2", "onnx-asr", "onnxruntime", "onnxruntime-gpu",
-                "onnxruntime-directml", "nemo_toolkit"):
+                "onnxruntime-directml", "nemo_toolkit", "google-cloud-speech", "amazon-transcribe"):
         try:
             out[pkg] = metadata.version(pkg)
         except metadata.PackageNotFoundError:

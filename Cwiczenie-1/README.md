@@ -50,6 +50,14 @@ python -m asr_bench validate                              # błędy nazw/oznacze
 # 2. Transkrypcja (systemy kolejno, nie równolegle — pomiar czasu)
 python -m asr_bench transcribe --system parakeet
 python -m asr_bench transcribe --system whisper
+python -m asr_bench transcribe --system google            # gcloud auth application-default login
+python -m asr_bench transcribe --system amazon            # klucze IAM w ~/.aws
+
+# 2a. Podpowiedzi słownictwa na podzbiorze motoryzacyjnym ([domain] w config.toml)
+python -m asr_bench aws-vocab                             # słownik w AWS; poczekać na status READY
+python -m asr_bench transcribe --system whisper --hints --domain
+python -m asr_bench transcribe --system google --hints --domain
+python -m asr_bench transcribe --system amazon --hints --domain
 
 # 3. Ewaluacja, raport i PDF sprawozdania
 python -m asr_bench evaluate --pdf

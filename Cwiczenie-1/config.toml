@@ -1,0 +1,155 @@
+# Konfiguracja badania porównawczego systemów ASR (Ćwiczenie 1).
+# Ścieżki względne liczone są od katalogu tego pliku.
+
+[dataset]
+# Dane pochodzą wyłącznie ze wspólnej bazy ../nagrania-testowe.
+transcripts_dir = "data/transkrypcje"   # 272644-1.txt, ... (transkrypcje z oznaczeniami encji)
+audio_dir       = "data/audio"          # 272644-1.wav, ... (po `prepare`: 16 kHz mono 16 bit)
+metadata        = "data/metadata.csv"   # warunki akustyczne, dziedzina interfejsu
+hints_file      = "data/podpowiedzi.txt"  # słownictwo Toyota/Lexus dla wariantu --hints (Whisper)
+# Nagrania wyłączone z oceny: transkrypcja referencyjna nie odpowiada nagraniu. Wykryte regułą
+# kontroli referencji ([evaluation] suspect_*): oba systemy zgodne ze sobą, oba dalekie od referencji.
+exclude = ["276263-2", "276263-3", "276263-4", "276264-2"]
+exclude_reason = "transkrypcja referencyjna niezgodna z nagraniem"
+
+[results]
+dir = "results"
+
+[evaluation]
+scoring_variant = "base"          # wariant wyników, z którego liczona jest ocena ważona
+speed_subset_per_category = 15    # próbka do pomiaru czasu: 15 nagrań z każdej kategorii (0 = wszystkie)
+seed = 2026
+bootstrap_samples = 10000
+hallucination_ratio = 2.0         # hipoteza dłuższa niż ratio × N + margin -> podejrzenie halucynacji
+hallucination_margin = 3
+# kontrola referencji: oba systemy mają WER > suspect_min_wer, a różnią się między sobą
+# o mniej niż suspect_max_disagreement -> transkrypcja referencyjna może nie pasować do nagrania
+suspect_min_wer = 0.5
+suspect_max_disagreement = 0.25
+# miara pomocnicza (poza oceną ważoną): encja dopasowana w przybliżeniu, gdy CER fragmentu <= próg
+fuzzy_max_cer = 0.25
+# Wariant wyników z pomiaru na GPU (results/<system>/<gpu_variant>.jsonl); raport zestawia
+# go z przebiegiem CPU jako drugi scenariusz sprzętowy. Brak plików = sekcja pominięta.
+gpu_variant = "gpu"
+
+# Podzbiór dziedzinowy projektu: asystent hurtowni części samochodowych Toyota/Lexus.
+# Wybrano wszystkie nagrania osób, których interfejs dotyczy samochodów (części, serwis,
+# zakup, nawigacja). Dla tego podzbioru raport podaje osobno WER, encje, kody i intencje.
+[domain]
+name = "motoryzacja"
+description = "nagrania o samochodach: części, serwis, zakup auta"
+speakers = ["264463", "272648", "272726", "272974", "272995"]
+
+# Wagi kryteriów — wprost z tabeli w opisie ćwiczenia (suma = 1).
+[weights]
+wer            = 0.25
+named_entities = 0.05
+dates_numbers  = 0.10
+spontaneous    = 0.10
+robustness     = 0.10
+intent         = 0.15
+speed          = 0.10
+stability      = 0.05
+integration    = 0.10
+
+# Przeliczenie miar na oceny cząstkowe 0-1 (sprawozdanie, rozdz. 4).
+[scoring]
+latency_field = "processing_time"  # albo "post_speech_latency" (strumień w tempie mowy)
+latency_best_s = 0.3               # opóźnienie <= 0,3 s -> ocena 1
+latency_worst_s = 3.0              # opóźnienie >= 3 s   -> ocena 0
+rtf_worst = 1.0                    # RTF >= 1 (wolniej niż czas rzeczywisty) -> ocena 0
+robustness_worst_delta = 0.30      # wzrost WER o >= 30 pp w hałasie -> ocena 0
+robustness_source = "matched"      # matched: czyste nagrania tych samych mówców; all: wszystkie czyste
+
+[normalization]
+numbers_to_digits = true
+join_adjacent_numbers = true
+# Dodatkowe ujednolicenia (forma kanoniczna = [warianty]); uzupełniają listę domyślną.
+[normalization.canonical]
+# "ok" = ["okej", "okey"]
+
+# ---------------------------------------------------------------------------
+# Systemy. Nazwa sekcji = nazwa systemu w wynikach i raporcie.
+
+[systems.whisper]
+adapter = "whisper"               # faster-whisper (CTranslate2)
+model = "large-v3"
+device = "cpu"                    # badanie: CPU Ryzen 7 7700 (brak GPU NVIDIA); z GPU: "cuda"
+compute_type = "int8"             # standardowa konfiguracja CPU; GPU: "float16"
+cpu_threads = 4                   # ograniczone obciążenie: komputer badawczy wyłączał się przy 8 wątkach
+pause_s = 1.0                     # przerwa między nagraniami (s), nie wlicza się do pomiaru czasu
+language = "pl"
+beam_size = 5
+vad_filter = true                 # filtr Silero VAD ogranicza halucynacje na ciszy
+condition_on_previous_text = false
+
+# Profil GPU (`transcribe --profile gpu`): nadpisuje powyższe ustawienia, wynik trafia
+# do results/whisper/gpu.jsonl. int8_float16: wagi int8 jak w przebiegu CPU (te same
+# wartości wag), obliczenia w float16; mieści się w 4 GB VRAM (float16 ok. 3,1 GB samych wag).
+[systems.whisper.profiles.gpu]
+device = "cuda"
+compute_type = "int8_float16"
+pause_s = 0.0
+
+[systems.parakeet]
+adapter = "parakeet"
+backend = "onnx"                  # "nemo" (GPU NVIDIA) albo "onnx" (CPU, pakiet onnx-asr)
+model = "nvidia/parakeet-tdt-0.6b-v3"
+onnx_model = "nemo-parakeet-tdt-0.6b-v3"   # te same wagi w ONNX, pełna precyzja
+cpu_threads = 4                   # ten sam limit co Whisper — symetryczny pomiar czasu
+pause_s = 1.0
+
+# Profil GPU NVIDIA (pakiet onnxruntime-gpu zamiast onnxruntime); te same wagi fp32.
+# Karta AMD/Intel na Windows: onnxruntime-directml i "DmlExecutionProvider".
+[systems.parakeet.profiles.gpu]
+providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+pause_s = 0.0
+
+[systems.google]
+adapter = "google_chirp"          # Speech-to-Text V2
+project = ""                      # ID projektu Google Cloud
+location = "eu"                   # region / multiregion z dostępnym modelem
+model = "chirp_3"
+language = "pl-PL"
+boost = 10                        # wzmocnienie fraz z podpowiedzi
+timeout_s = 60
+
+[systems.amazon]
+adapter = "amazon_transcribe"     # Transcribe Streaming
+region = "eu-central-1"
+language = "pl-PL"
+vocabulary_name = ""              # po `python -m asr_bench aws-vocab`
+chunk_ms = 100
+realtime = false                  # true: wysyłanie w tempie mowy (pomiar opóźnienia po wypowiedzi)
+
+# ---------------------------------------------------------------------------
+# Kryterium „możliwość integracji” — ocena ekspercka 1-5 (5 = najlepiej)
+# w pięciu aspektach; uzasadnienie w sprawozdaniu, rozdz. 5.
+
+[integration.whisper]
+api = 3
+format = 4
+hardware = 2
+cost = 4
+privacy = 5
+
+[integration.parakeet]
+api = 3
+format = 4
+hardware = 4                      # po pomiarze: na CPU (ONNX) RTF 0,04 — GPU nie jest konieczne
+cost = 4
+privacy = 5
+
+[integration.google]
+api = 5
+format = 5
+hardware = 5
+cost = 3
+privacy = 2
+
+[integration.amazon]
+api = 4
+format = 5
+hardware = 5
+cost = 3
+privacy = 2

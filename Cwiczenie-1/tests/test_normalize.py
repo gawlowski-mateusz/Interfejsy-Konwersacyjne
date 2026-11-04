@@ -83,6 +83,10 @@ def test_ordinary_words_untouched(word):
     ("z napędem 4x4", "z napędem 4 na 4"),                         # 272726-4 Parakeet
     ("rozmiar dwieście piętnaście na sześćdziesiąt pięć na szesnaście",
      "rozmiar 215 na 65x16"),                                      # 272995-3 Parakeet
+    ("rozmiar dwieście piętnaście na sześćdziesiąt pięć na szesnaście",
+     "Rozmiar 215/65/16"),                                         # 272995-3 Google
+    ("faktury VAT siedemnaście łamane przez dwa tysiące dwadzieścia sześć",
+     "faktury VAT 17/2026"),                                       # 272650-4 Google
     ("o pojemności trzynastu kilowatogodzin", "o pojemności 13 kWh"),  # 272995-5
     ("do stu pięćdziesięciu tysięcy złotych", "do 150 000 zł"),    # 272648-1
     ("krzywe Béziera", "krzywe Beziera"),                          # 272669-5

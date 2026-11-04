@@ -74,6 +74,9 @@ def prel(p: float | None) -> str:
     return "$p<0{,}001$" if p < 0.001 else f"$p={p:.3f}$".replace(".", "{,}")
 
 
+WRAP_FIRST = r">{\raggedright\arraybackslash}X"  # pierwsza kolumna tabularx z zawijaniem
+
+
 def ci(r: dict) -> str:
     lo, hi = r["ci95"]
     return f"[{pp(lo)}; {pp(hi)}]"
@@ -117,6 +120,9 @@ def _macros(result: dict) -> str:
         r"\else\wynikbrak{#1/#2}\fi}",
         r"\providecommand{\zbior}[1]{\ifcsname zbior/#1\endcsname\csname zbior/#1\endcsname"
         r"\else\wynikbrak{#1}\fi}",
+        # dowolna para systemów: \parasys{whisper}{google}{dWER}{wszystkie}
+        r"\providecommand{\parasys}[4]{\ifcsname para/#1/#2/#3/#4\endcsname"
+        r"\csname para/#1/#2/#3/#4\endcsname\else\wynikbrak{#1/#2/#3/#4}\fi}",
     ]
 
     def define(prefix: str, key: str, value: str) -> None:
@@ -203,6 +209,16 @@ def _macros(result: dict) -> str:
             "TOTAL": num(None if s.total is None else 100 * s.total),
             "TOTALbezSzybkosci": num(_none_mul(_total_without(s, weights, "speed"), 100)),
             **{f"ocena{k}": num(v, 3) for k, v in s.criteria.items()},
+            # wartości liczbowe z kropką dziesiętną — do współrzędnych wykresów (TikZ, prezentacja)
+            **{f"{k}raw": f"{v:.4f}" for k, v in {
+                "TOTAL": _none_mul(s.total, 100),
+                "TOTALbezSzybkosci": _none_mul(_total_without(s, weights, "speed"), 100),
+                "WER": _none_mul(o["WER"], 100), "LAT": sp["latency_median"],
+                "NE": _none_mul(ratio(m["named_entities"]), 100),
+                "INTS": _none_mul(ratio(m["intent_strict"]), 100),
+                "DOMINTS": _none_mul(ratio(m["domain"]["intent_strict"]), 100) if "domain" in m else None,
+                "DOMWER": _none_mul(m["domain"]["WER"], 100) if "domain" in m else None,
+            }.items() if v is not None},
         }
         for key, value in values.items():
             define(f"wynik/{key_name}", key, str(value))
@@ -212,6 +228,24 @@ def _macros(result: dict) -> str:
         if c["latency_median"] and g["latency_median"]:
             define(f"wynik/{x['system']}GPU", "przyspieszenie",
                    num(c["latency_median"] / g["latency_median"], 1))
+
+    for p in result["pairs"]:
+        for group, r in p["groups"].items():
+            if r is None:
+                continue
+            for key, value in {"dWER": pp(r["delta_wer"]), "CI": ci(r),
+                               "dWERabs": num(100 * abs(r["delta_wer"])) + r"\,pp",
+                               "pWrel": prel(r["p_wilcoxon"]), "n": r["utterances"],
+                               "A": r["a_better"], "B": r["b_better"], "remis": r["ties"]}.items():
+                define(f"para/{p['a']}/{p['b']}/{key}", group, str(value))
+
+    ranked = sorted((s for s in systems if s.total is not None), key=lambda s: -s.total)
+    if ranked:
+        define("zbior", "lider", name(ranked[0].name))
+        define("zbior", "ranking", " $>$ ".join(f"{short(s.name)} ({num(100 * s.total)})"
+                                                for s in ranked))
+        if len(ranked) > 1:
+            define("zbior", "liderPrzewaga", num(100 * (ranked[0].total - ranked[1].total)))
 
     for p in result["pairs"][:1]:  # para główna: dwa pierwsze systemy z config.toml
         for group, r in p["groups"].items():
@@ -305,15 +339,22 @@ def _tables(result: dict) -> dict[str, str]:
         "stability": "Stabilność", "integration": "Integracja",
     }
     assert labels.keys() == CRITERIA.keys()
-    rows = [[labels[k], num(weights.get(k), 2)] + [measure(s, k) for s in systems]
-            + [num(s.criteria.get(k), 3) for s in systems] for k in CRITERIA]
-    total = [r"\textbf{Ocena końcowa}", num(sum(weights.values()), 2)] + [""] * len(systems) + \
+    # oceny cząstkowe i końcowa; miary, z których powstały — osobno (tab_miary), żeby
+    # tabela mieściła się na stronie także przy czterech systemach
+    best = {k: max((s.criteria.get(k) or 0) for s in systems) for k in CRITERIA}
+
+    def score(s: SystemEval, k: str) -> str:
+        v = s.criteria.get(k)
+        return rf"\textbf{{{num(v, 3)}}}" if v is not None and v == best[k] and len(systems) > 1 \
+            else num(v, 3)
+
+    rows = [[labels[k], num(weights.get(k), 2)] + [score(s, k) for s in systems] for k in CRITERIA]
+    total = [r"\textbf{Ocena końcowa (pkt)}", num(sum(weights.values()), 2)] + \
         [rf"\textbf{{{num(None if s.total is None else 100 * s.total)}}}" for s in systems]
-    k = len(systems)
-    header = (rf"& & \multicolumn{{{k}}}{{c}}{{Miara}} & \multicolumn{{{k}}}{{c}}{{Ocena cząstkowa}} \\"
-              rf" \cmidrule(lr){{3-{2 + k}}} \cmidrule(lr){{{3 + k}-{2 + 2 * k}}}" "\n"
-              + " & ".join(["Kryterium", "Waga", *names, *names]) + r" \\")
-    t["ocena"] = _tabular("lr" + "l" * k + "r" * k, header, rows, total)
+    t["ocena"] = _tabular("lr" + "r" * len(systems), ["Kryterium", "Waga", *names], rows, total)
+    t["miary"] = _tabular(WRAP_FIRST + "r" * len(systems), ["Kryterium", *names],
+                          [[labels[k]] + [measure(s, k) for s in systems] for k in CRITERIA],
+                          width=r"\textwidth")
 
     t["zbior"] = _tabular("lrl", ["Wielkość", "Wartość", "Wymaganie ćwiczenia"], [
         ["wypowiedzi", st["utterances"], "ok. 200"],
@@ -338,13 +379,34 @@ def _tables(result: dict) -> dict[str, str]:
         else:
             werkey, count = (lambda s, g=g: s.metrics["per_category"][g]["WER"]), st["per_category"][g]
         label = "motoryzacja" if g == "domena" else g
-        rows.append([esc(label), count] + [pct(werkey(s)) for s in systems]
-                    + ([pp(r["delta_wer"]), ci(r), pval(r["p_wilcoxon"])] if r else ["---"] * 3))
-    t["kategorie"] = _tabular("lr" + "r" * len(systems) + "rlr",
-                              ["Podzbiór", "Wyp."] + [f"WER {n}" for n in names]
-                              + [r"$\Delta$WER", r"95\,\% CI", "Wilcoxon $p$"], rows)
+        wers = {s.name: werkey(s) for s in systems}
+        low = min(v for v in wers.values() if v is not None)
+        rows.append([esc(label), count] + [
+            rf"\textbf{{{pct(wers[s.name])}}}" if wers[s.name] == low and len(systems) > 1
+            else pct(wers[s.name]) for s in systems])
+    t["kategorie"] = _tabular("lr" + "r" * len(systems), ["Podzbiór", "Wyp."] + names, rows)
 
-    t["encje"] = _tabular("l" + "r" * len(systems), ["Miara"] + names, [
+    # porównania sparowane wszystkich par: cały zbiór i podzbiór motoryzacyjny
+    def pair_cells(r: dict | None) -> list[str]:
+        if not r:
+            return ["---"] * 4
+        lo, hi = r["ci95"]  # zwięzły zapis przedziału (bez jednostek) — tabela ma 9 kolumn
+        signed = lambda x: f"${100 * x:+.1f}$".replace(".", "{,}")  # noqa: E731
+        return [pp(r["delta_wer"]), f"[{signed(lo)}; {signed(hi)}]", pval(r["p_wilcoxon"]),
+                f"{r['a_better']}/{r['b_better']}/{r['ties']}"]
+
+    has_domain = any("domena" in p["groups"] for p in result["pairs"])
+    header = (r" & \multicolumn{4}{c}{Wszystkie wypowiedzi}"
+              + (r" & \multicolumn{4}{c}{Motoryzacja}" if has_domain else "") + r" \\" + "\n"
+              + r"\cmidrule(lr){2-5}" + (r" \cmidrule(lr){6-9}" if has_domain else "") + "\n"
+              + r"Para (A -- B) & $\Delta$WER & 95\,\% CI (pp) & $p$ & A/B/= "
+              + (r"& $\Delta$WER & 95\,\% CI (pp) & $p$ & A/B/= " if has_domain else "") + r"\\")
+    t["pary"] = _tabular("l" + "rlrc" * (2 if has_domain else 1), header, [
+        [f"{short(p['a'])} -- {short(p['b'])}"] + pair_cells(p["groups"].get("wszystkie"))
+        + (pair_cells(p["groups"].get("domena")) if has_domain else [])
+        for p in result["pairs"]])
+
+    t["encje"] = _tabular(WRAP_FIRST + "r" * len(systems), ["Miara"] + names, [
         [label] + [f(s.metrics) for s in systems] for label, f in [
             ("Nazwy własne", lambda m: frac(m["named_entities"])),
             ("Daty i określenia czasu", lambda m: frac(m["dates"])),
@@ -356,7 +418,7 @@ def _tables(result: dict) -> dict[str, str]:
             ("Intencja", lambda m: frac(m["intent"])),
             ("Intencja i wszystkie encje", lambda m: frac(m["intent_strict"])),
             ("Wykrzyknienia", lambda m: frac(m["exclamations"])),
-        ]])
+        ]], width=r"\textwidth")
 
     t["odpornosc"] = _tabular("l" + "r" * len(systems), ["Miara"] + names, [
         ["WER nagrań zakłóconych"] + [pct(s.metrics["robustness"]["WER_noisy"]) for s in systems],
@@ -390,7 +452,7 @@ def _tables(result: dict) -> dict[str, str]:
     ])
 
     if all("domain" in s.metrics for s in systems):
-        t["domena"] = _tabular("l" + "r" * len(systems), ["Miara"] + names, [
+        t["domena"] = _tabular(WRAP_FIRST + "r" * len(systems), ["Miara"] + names, [
             [label] + [f(s.metrics["domain"]) for s in systems] for label, f in [
                 ("WER", lambda d: pct(d["WER"])),
                 ("Nazwy własne (marki, modele, firmy)", lambda d: frac(d["named_entities"])),
@@ -399,24 +461,30 @@ def _tables(result: dict) -> dict[str, str]:
                 ("Kody alfanumeryczne", lambda d: frac(d["codes"])),
                 ("Intencja", lambda d: frac(d["intent"])),
                 ("Intencja i wszystkie encje", lambda d: frac(d["intent_strict"])),
-            ]])
+            ]], width=r"\textwidth")
 
     hinted = [s for s in systems if "hints" in s.metrics]
-    for s in hinted:
-        h = s.metrics["hints"]
-        t["podpowiedzi"] = _tabular("lrr", ["Miara (te same nagrania)", "bez podpowiedzi",
-                                            "z podpowiedziami"], [
-            [label, pct(h[k]["base"]), pct(h[k]["hints"])] for label, k in [
+    if hinted:
+        k = len(hinted)
+        header = (" & " + " & ".join(rf"\multicolumn{{2}}{{c}}{{{short(s.name)}}}" for s in hinted)
+                  + r" \\" + "\n"
+                  + " ".join(rf"\cmidrule(lr){{{2 + 2 * i}-{3 + 2 * i}}}" for i in range(k))
+                  + "\nMiara (te same nagrania)" + " & bez & z" * k + r" \\")
+        t["podpowiedzi"] = _tabular("l" + "rr" * k, header, [
+            [label] + [v for s in hinted for v in (pct(s.metrics["hints"][key]["base"]),
+                                                   pct(s.metrics["hints"][key]["hints"]))]
+            for label, key in [
                 ("WER", "WER"), ("Nazwy własne", "named_entities"),
                 ("Daty, czas i liczby", "dates_numbers"), ("Kody alfanumeryczne", "codes"),
                 ("Intencja", "intent"), ("Intencja i wszystkie encje", "intent_strict")]])
-        changes = s.metrics.get("hints_changes", [])
+        changes = [(s, c) for s in hinted for c in s.metrics.get("hints_changes", [])]
         wrap = r">{\raggedright}X"
         t["podpowiedzi_zmiany"] = _tabular(
-            f"l{wrap}{wrap}" + r">{\raggedright\arraybackslash}X",
-            ["Nagranie", "Fragment", "Bez podpowiedzi", "Z podpowiedziami"],
-            [[esc(c["id"]), esc(c["text"]), esc(c["base"] or "∅"),
-              (r"\tak{} " if c["fixed"] else r"\nie{} ") + esc(c["hints"] or "∅")] for c in changes],
+            f"ll{wrap}{wrap}" + r">{\raggedright\arraybackslash}X",
+            ["System", "Nagranie", "Fragment", "Bez podpowiedzi", "Z podpowiedziami"],
+            [[short(s.name), esc(c["id"]), esc(c["text"]), esc(c["base"] or "∅"),
+              (r"\tak{} " if c["fixed"] else r"\nie{} ") + esc(c["hints"] or "∅")]
+             for s, c in changes],
             width=r"\textwidth",
         ) if changes else "% brak zmian\n\\emph{brak zmian}\n"
 

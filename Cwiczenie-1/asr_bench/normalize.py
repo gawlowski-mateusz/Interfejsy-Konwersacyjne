@@ -77,6 +77,8 @@ _PERCENT = re.compile(r"%")
 _DIGIT_DOT = re.compile(r"(?<=\d)\.(?=\d)")
 _LETTER_DIGIT = re.compile(r"(?<=[^\W\d_])(?=\d)|(?<=\d)(?=[^\W\d_])")
 _TIMES_SIGN = re.compile(r"(?<=\d)\s*[x×]\s*(?=\d)")
+# ukośnik między liczbami: „215/65/16”, „17/2026” (czytane „na” albo „łamane przez”)
+_SLASH = re.compile(r"(?<=\d)\s*/\s*(?=\d)")
 POLISH_LETTERS = set("ąćęłńóśźż")
 
 
@@ -141,6 +143,7 @@ class Normalizer:
         text = _TIME.sub(r"\1 \2", text)            # 15:30 -> 1530 („piętnasta trzydzieści”)
         text = _ORDINAL_SUFFIX.sub(r"\1", text)     # 15-go -> 15
         text = _TIMES_SIGN.sub(" na ", text)         # 4x4, 65×16 -> „4 na 4”, „65 na 16”
+        text = _SLASH.sub(" na ", text)              # 215/65/16 -> „215 na 65 na 16”
         text = _LETTER_DIGIT.sub(" ", text)         # 750w -> 750 w, i5 -> i 5, 2,0ti -> 2,0 ti
         text = _MONEY.sub(r"\1 zł i \2 gr", text)   # 2350,40 zł -> 2350 zł i 40 gr
         text = _DECIMAL.sub(r"\1 przecinek \2", text)  # 2,5 -> 2 przecinek 5
@@ -166,6 +169,7 @@ class Normalizer:
                   for t in self.tokenize(text) if not self._filler_re.match(t))]
         if self.numbers_to_digits:
             tokens = words_to_digits(tokens)
+        tokens = _slash_words(tokens)
         out: list[str] = []
         for t in tokens:
             out.extend(self._canon.get(t, [t]))
@@ -180,6 +184,27 @@ class Normalizer:
 
     def text(self, text: str) -> str:
         return " ".join(self(text))
+
+
+def _slash_words(tokens: list[str]) -> list[str]:
+    """„17 łamane przez 2026” -> „17 na 2026” — ta sama postać co zapis „17/2026”.
+
+    Liczba po lewej może być oddzielona przecinkiem (znacznik BOUNDARY), jak w „17, łamane przez”.
+    """
+    out: list[str] = []
+    i = 0
+    while i < len(tokens):
+        prev = next((t for t in reversed(out) if t != BOUNDARY), "")
+        if (tokens[i] == "łamane" and i + 2 < len(tokens) and tokens[i + 1] == "przez"
+                and _DIGITS.match(prev) and _DIGITS.match(tokens[i + 2])):
+            while out and out[-1] == BOUNDARY:  # „17, łamane” — przecinek nie dzieli zapisu
+                out.pop()
+            out.append("na")
+            i += 2
+            continue
+        out.append(tokens[i])
+        i += 1
+    return out
 
 
 def join_numbers_with_index(tokens: list[str], join: bool = True) -> tuple[list[str], list[int]]:

@@ -1,0 +1,297 @@
+% Kompilacja (w folderze prezentacja/):  latexmk -pdf prezentacja.tex   (lub 2× pdflatex)
+% Liczby pochodzą z ../wyniki/latex/makra.tex — po `python -m tts_bench evaluate` wystarczy
+% ponownie skompilować prezentację.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{pifont}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18,
+  % legenda wykresu słupkowego: pełny prostokąt w kolorze serii
+  mn bar legend/.style={legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.3cm,0.08cm);}},
+  % wspólny wygląd poziomych wykresów słupkowych
+  mn xbar/.style={
+    xbar=1pt, bar width=5.5pt,
+    axis line style={mnFaint}, tick style={draw=none},
+    xmajorgrids, grid style={mnFaint!60},
+    tick label style={font=\scriptsize,text=mnMuted},
+    yticklabel style={font=\footnotesize,text=mnText},
+    legend style={font=\scriptsize,draw=none,fill=none,at={(0.5,1.02)},anchor=south,legend columns=2,
+      /tikz/every even column/.append style={column sep=0.4cm}},
+    legend cell align=left,
+    mn bar legend,
+    nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=2,use comma]{\pgfplotspointmeta}},
+    nodes near coords style={font=\tiny,text=mnText},
+    xlabel style={text=mnMuted,font=\scriptsize},
+  }}
+\usetheme{minimal}
+
+\input{../wyniki/latex/makra.tex}
+% wartość liczbowa (kropka dziesiętna) do współrzędnych wykresów
+\newcommand{\val}[2]{\csname wynik/#1/#2raw\endcsname}
+\newcommand{\tak}{\acc{\ding{51}}}
+\newcommand{\nie}{\muted{\ding{55}}}
+\newcommand{\kod}[1]{\texttt{#1}}
+% serie wykresów: Piper (szary) i Chirp 3 HD (kolor akcentu)
+\pgfplotsset{piper/.style={fill=mnMuted!55,draw=none}, chirp/.style={fill=mnAccent,draw=none}}
+
+\title[TTS dla asystenta hurtowni części Toyota/Lexus]{Porównanie systemów syntezy mowy dla asystenta hurtowni części samochodowych Toyota/Lexus}
+\subtitle{Interfejsy konwersacyjne \,·\, Ćwiczenie 2}
+\author{Mateusz Gawłowski, Igor Wojtun}
+\institute{Informatyka Stosowana, studia II stopnia \,·\, Politechnika Wrocławska}
+\date{listopad 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\section{Cel i dane}
+% ---------------------------------------------------------------------
+\begin{frame}{Co mówi asystent hurtowni?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+      \keybox{\small „Filtr kabinowy \acc{nr kat. 87139-50100} kosztuje \acc{89,90 zł netto}, czyli \acc{110,58 zł z VAT}. Na stanie jest \acc{14 szt.}, a zamówienie złożone \acc{do godz. 15:30} wyślemy jeszcze dziś, \acc{13.11.2026 r.}''\\[-1pt]{\scriptsize\muted{tekst 264463-3}}}
+      \begin{itemize}\setlength{\itemsep}{0.15em}\small
+        \item \textbf{liczby, ceny, daty, skróty} --- zły odczyt to złe zamówienie
+        \item \textbf{nazwy marek i modeli} --- często obce (AISIN, KYB, C-HR)
+        \item \textbf{pytania doprecyzowujące} --- intonacja pytania
+        \item \textbf{krótki czas reakcji} --- bez pauzy przed odpowiedzią
+      \end{itemize}
+    \column{0.39\textwidth}
+      {\small\muted{Zbiór tekstów --- wspólna baza kierunku}}\par\vskip0.15cm
+      {\Huge\acc{\zbior{teksty}}}\;{\small tekstów}\par\vskip0.05cm
+      {\large \zbior{autorzy}}\;\muted{\small autorów} \quad {\large \zbior{slowa}}\;\muted{\small słów}\par
+      \vskip0.25cm
+      {\footnotesize
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        komunikaty & \zbior{katinfo} \\
+        pytania i odpowiedzi & \zbior{katqna} \\
+        liczby, daty, skróty & \zbior{katnumbers} \\
+        długie wypowiedzi & \zbior{katlong} \\
+        nazwy własne i obce & \zbior{katunique-foreign} \\
+        \midrule
+        \acc{do odsłuchu} & \acc{\zbior{podzbior}} \\
+        \bottomrule
+      \end{tabular*}}
+      \vskip0.1cm
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Dwa systemy, te same warunki}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \node[mn box,minimum width=2.0cm,minimum height=1.0cm] (txt) {Tekst\\[-1pt]\scriptsize\color{mnMuted}\zbior{teksty} wypowiedzi};
+    \node[mn box,text width=3.7cm,right=0.6cm of txt,yshift=0.36cm] (p) {Piper TTS \;\scriptsize\color{mnMuted}lokalnie, CPU};
+    \node[mn accent box,text width=3.7cm,below=0.15cm of p] (g) {Chirp 3 HD \;\scriptsize Google Cloud, API};
+    \node[mn box,minimum width=1.7cm,minimum height=1.0cm,right=0.6cm of p,yshift=-0.36cm] (wav) {WAV\\[-1pt]\scriptsize\color{mnMuted}22,05\,kHz};
+    \node[mn box,text width=3.0cm,right=0.6cm of wav,yshift=0.78cm] (t) {czas syntezy \;\scriptsize\color{mnMuted}kryt. 7};
+    \node[mn accent box,text width=3.0cm,below=0.1cm of t] (o) {ślepy odsłuch \;\scriptsize kryt. 1--6, 8};
+    \node[mn box,text width=3.0cm,below=0.1cm of o] (a) {ASR \kod{chirp\_3} \;\scriptsize\color{mnMuted}WER};
+    \foreach \m in {p,g} {
+      \draw[mn arrow] (txt.east) -- ++(0.35,0) |- (\m.west);
+      \draw[mn arrow] (\m.east) -| ($(wav.west)+(-0.35,0)$) -- (wav.west);
+    }
+    \foreach \m in {t,o,a} {
+      \draw[mn arrow] (wav.east) -- ++(0.35,0) |- (\m.west);
+    }
+  \end{tikzpicture}
+
+  \vskip0.25cm
+  \raggedright
+  \small
+  \begin{itemize}\setlength{\itemsep}{0.15em}
+    \item \textbf{Porównywalne parametry:} głos żeński, tempo domyślne (\wynik{piper}{WPM} i \wynik{google}{WPM} słów/min), bez SSML --- liczby i skróty każdy system czyta sam
+    \item \textbf{Odsłuch:} losowe kody nagrań, wyrównana głośność, losowa kolejność; Likert 1--5 i~liczba błędów wymowy; \zbior{oceniajacy} oceniających, \zbior{liczbaOcen} ocen
+    \item \textbf{Statystyka:} bootstrap 95\,\% CI po tekstach, test Wilcoxona dla par (ten sam tekst w~obu systemach)
+  \end{itemize}
+  \vskip0.05cm
+\end{frame}
+
+% =====================================================================
+\section{Wyniki}
+% ---------------------------------------------------------------------
+\begin{frame}{Szybkość: Piper szybszy, oba zaczynają mówić po około 0,2\,s}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.95\linewidth, height=4.6cm,
+          bar width=8pt, xmin=0, xmax=2.1, enlarge y limits=0.45,
+          symbolic y coords={first,full}, ytick=data,
+          yticklabels={{pierwszy\\dźwięk},{cała\\wypowiedź}},
+          yticklabel style={align=right,font=\footnotesize,text=mnText},
+          xlabel={mediana czasu [s], \zbior{teksty} tekstów},
+        ]
+          \addplot[piper] coordinates {(\val{piper}{FIRSTmed},first) (\val{piper}{SYNmed},full)};
+          \addplot[chirp] coordinates {(\val{google}{FIRSTmed},first) (\val{google}{SYNmed},full)};
+          \legend{Piper (CPU), Chirp 3 HD (API)}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.41\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.45em}
+        \item \textbf{cała wypowiedź:} Piper \acc{\wynik{piper}{SYNmed}}, Chirp 3 HD \wynik{google}{SYNmed} (90.~percentyl \wynik{google}{SYNp90}); RTF \wynik{piper}{RTF} wobec \wynik{google}{RTF}
+        \item \textbf{pierwszy dźwięk:} \wynik{piper}{FIRSTmed} i~\wynik{google}{FIRSTmed} --- Chirp 3 HD strumieniuje porcje, Piper oddaje pierwsze zdanie
+        \item oba systemy przetworzyły \zbior{teksty}/\zbior{teksty} tekstów bez błędu
+      \end{itemize}
+      \keybox{\small Przy odtwarzaniu strumieniowym oba systemy są wystarczająco szybkie do dialogu; bez niego Chirp 3 HD wydłuża reakcję o~\wynik{google}{SYNmed}.}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Odsłuch: Chirp 3 HD lepszy w każdym kryterium}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.86\linewidth, height=6.0cm,
+          xmin=1, xmax=5.6, xtick={1,2,3,4,5}, enlarge y limits=0.12,
+          symbolic y coords={k8,k5,k4,k3,k2}, ytick=data,
+          yticklabels={dialog,płynność,prozodia,naturalność,zrozumiałość},
+          xlabel={średnia ocena (Likert 1--5), \zbior{liczbaOcen} ocen},
+        ]
+          \addplot[piper] coordinates {
+            (\val{piper}{K8},k8) (\val{piper}{K5},k5) (\val{piper}{K4},k4) (\val{piper}{K3},k3) (\val{piper}{K2},k2)};
+          \addplot[chirp] coordinates {
+            (\val{google}{K8},k8) (\val{google}{K5},k5) (\val{google}{K4},k4) (\val{google}{K3},k3) (\val{google}{K2},k2)};
+          \legend{Piper, Chirp 3 HD}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.40\textwidth}
+      {\small\muted{błędy wymowy na nagranie (kryt.~1)}}\par\vskip0.05cm
+      {\Huge\acc{\wynik{google}{K1}}}\;\muted{\small Chirp 3 HD}\quad{\Large \wynik{piper}{K1}}\;\muted{\small Piper}\par
+      \vskip0.3cm
+      \begin{itemize}\setlength{\itemsep}{0.35em}
+        \item różnica ok.~1\,pkt w~każdym kryterium, $p$~\zbior{pk8} (Wilcoxon, 30 tekstów)
+        \item Piper lepszy w~najwyżej 3 z~30 tekstów
+        \item \textbf{stabilność} \wynik{google}{K6} wobec \wynik{piper}{K6}; rozrzut ocen między kategoriami \wynik{google}{SPREAD} wobec \wynik{piper}{SPREAD}\,pkt
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Gdzie Piper traci: liczby, skróty i nazwy}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.84\linewidth, height=6.0cm,
+          xmin=1, xmax=5.6, xtick={1,2,3,4,5}, enlarge y limits=0.12,
+          symbolic y coords={uf,long,num,qna,info}, ytick=data,
+          yticklabels={{nazwy, obce},długie,{liczby, skróty},pytania,komunikaty},
+          xlabel={średnia ocen kryteriów 2--5 i~8},
+        ]
+          \addplot[piper] coordinates {
+            (\val{piper}{CATunique-foreign},uf) (\val{piper}{CATlong},long) (\val{piper}{CATnumbers},num)
+            (\val{piper}{CATqna},qna) (\val{piper}{CATinfo},info)};
+          \addplot[chirp] coordinates {
+            (\val{google}{CATunique-foreign},uf) (\val{google}{CATlong},long) (\val{google}{CATnumbers},num)
+            (\val{google}{CATqna},qna) (\val{google}{CATinfo},info)};
+          \legend{Piper, Chirp 3 HD}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.41\textwidth}
+      {\small\muted{Błędy wymowy wskazane w~odsłuchu}}\par\vskip0.1cm
+      {\footnotesize
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+        \toprule
+        & Piper & Chirp 3 HD \\
+        \midrule
+        nazwy własne & \wynik{piper}{ERRe_nazwy} & \acc{\wynik{google}{ERRe_nazwy}} \\
+        skróty i~symbole & \wynik{piper}{ERRe_skroty} & \acc{\wynik{google}{ERRe_skroty}} \\
+        liczby, daty, godziny & \wynik{piper}{ERRe_liczby} & \acc{\wynik{google}{ERRe_liczby}} \\
+        wyrazy obce & \wynik{piper}{ERRe_obce} & \acc{\wynik{google}{ERRe_obce}} \\
+        akcent, inne słowa & \wynik{piper}{ERRe_akcent} & \acc{\wynik{google}{ERRe_akcent}} \\
+        \midrule
+        \textbf{razem} & \textbf{\wynik{piper}{ERRtotal}} & \acc{\textbf{\wynik{google}{ERRtotal}}} \\
+        \bottomrule
+      \end{tabular*}}
+      \vskip0.2cm
+      \keybox{\small Teksty naszej grupy Piper czyta gorzej niż wspólną bazę: \wynik{piper}{OWN} wobec \wynik{piper}{COMMON}; Chirp 3 HD bez różnicy (\wynik{google}{OWN} i~\wynik{google}{COMMON}).}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Typowe błędy wymowy obu systemów}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.47\textwidth}
+      {\large Piper} \;\muted{\small nie rozwija i~nie zna}\par\vskip0.15cm
+      \begin{itemize}\setlength{\itemsep}{0.3em}\small
+        \item „nr kat.'', „14 szt.'' $\rightarrow$ czytane jak zapisane
+        \item „po godz. 14:45'' $\rightarrow$ „pogoc 14:45''
+        \item „175 °C'' $\rightarrow$ „stopni C''
+        \item „13.11.2026 r.'' $\rightarrow$ data bez nazwy miesiąca
+        \item AISIN, KYB, GR, C-HR, VIN, „pick-up'', „check-in'' --- czytane po polsku
+      \end{itemize}
+    \column{0.47\textwidth}
+      {\large\acc{Chirp 3 HD}} \;\muted{\small rozwija, ale czasem źle}\par\vskip0.15cm
+      \begin{itemize}\setlength{\itemsep}{0.3em}\small
+        \item „nr kat.'' $\rightarrow$ „numer \textbf{katolicki}''
+        \item „14 szt.'' $\rightarrow$ „czternaście \textbf{sztuki}''
+        \item „do godz. 15:30'' $\rightarrow$ „\textbf{godzina piętnasta} trzydzieści''
+        \item „2 $\times$ 64,26 zł'' $\rightarrow$ „dwa \textbf{iloczyn kartezjański}…''
+        \item pojedyncze „?'' i~„!'' bez intonacji, czasem za długie pauzy
+      \end{itemize}
+  \end{columns}
+  \keybox{\small Rozwiązanie dla obu: tekst w~postaci mówionej przygotowuje asystent --- „czternaście sztuk'', „do godziny piętnastej trzydzieści'', numer katalogowy grupami cyfr.\\[-1pt]}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Rozbieżność ocen modeli}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.50\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.9\linewidth, height=4.4cm,
+          bar width=8pt, xmin=1, xmax=5.6, xtick={1,2,3,4,5}, enlarge y limits=0.45,
+          symbolic y coords={M,I}, ytick=data, yticklabels={Mateusz,Igor},
+          xlabel={średnia ocen kryteriów 2--5 i~8},
+        ]
+          \addplot[piper] coordinates {(\val{piper}{RATERMateusz},M) (\val{piper}{RATERIgor},I)};
+          \addplot[chirp] coordinates {(\val{google}{RATERMateusz},M) (\val{google}{RATERIgor},I)};
+          \legend{Piper, Chirp 3 HD}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.46\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.4em}
+        \item \textbf{Igor}: oba systemy wysoko (87\,\% ocen to „5''); lepszy Piper/Chirp/remis: \zbior{wygraneIgor}, $p$~=~\zbior{pIgor}; prozodię i~płynność Pipera ocenił nawet nieco wyżej
+        \item \textbf{Mateusz}: cała skala 1--5; \zbior{wygraneMateusz}, $p$~\zbior{pMateusz}
+        \item \textbf{zgodni co do błędów wymowy}: \wynik{piper}{RATERERRIgor} i~\wynik{piper}{RATERERRMateusz} na nagranie Pipera wobec \wynik{google}{RATERERRIgor} i~\wynik{google}{RATERERRMateusz} Chirp 3 HD
+      \end{itemize}
+  \end{columns}
+  \vskip0.15cm
+  {\footnotesize Zgodność (Spearman): zrozumiałość \zbior{spearmanK2} \,·\, naturalność \zbior{spearmanK3} \,·\, dialog \zbior{spearmanK8} \,·\, prozodia \zbior{spearmanK4} \,·\, płynność \zbior{spearmanK5}}
+  \keybox{\small Pewne: kierunek różnicy i~kilkukrotnie mniej błędów wymowy Chirp 3 HD. Mniej pewne: wielkość różnicy w~ocenach Likerta.}
+\end{frame}
+
+% =====================================================================
+\section{Wnioski}
+% ---------------------------------------------------------------------
+\begin{frame}{Wnioskii rekomendacje dla dalszych etapów projektu}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      {\small\muted{Rekomendowana konfiguracja}}\par\vskip0.1cm
+      \begin{enumerate}\setlength{\itemsep}{0.2em}
+        \item \textbf{Chirp 3 HD} (Google Cloud TTS) w~trybie strumieniowym
+        \item \textbf{tekst w~postaci mówionej} z~warstwy asystenta: liczby, ceny, daty, skróty we właściwym przypadku
+        \item \textbf{słownik wymowy} marek i~modeli (AISIN, KYB, GR, C-HR, RAV4)
+        \item umowa powierzenia danych z~dostawcą --- tekst odpowiedzi zawiera dane zamówień
+      \end{enumerate}
+    \column{0.42\textwidth}
+      {\small\muted{Alternatywa}}\par\vskip0.1cm
+      \begin{itemize}\setlength{\itemsep}{0.25em}
+        \item \textbf{bez internetu lub dane nie mogą opuścić firmy} $\rightarrow$ Piper z~tym samym przygotowaniem tekstu: szybki na CPU, bez opłat; jego główną słabość (liczby, skróty, nazwy) usuwa właśnie przygotowanie tekstu
+      \end{itemize}
+  \end{columns}
+  \vskip0.15cm
+  \vfill
+  \centering{\Large\acc{Dziękujemy za uwagę}}
+  \vskip0.2cm
+\end{frame}
+
+\end{document}

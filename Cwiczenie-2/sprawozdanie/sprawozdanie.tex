@@ -1,0 +1,367 @@
+% Sprawozdanie z Ćwiczenia 2 — kompilacja: `python -m tts_bench pdf` (LuaLaTeX ×2)
+% albo zapis pliku w VS Code (LaTeX Workshop).
+% Liczby z pomiarów pochodzą z ../wyniki/latex/ (generuje je `python -m tts_bench evaluate`):
+%   \wynik{system}{klucz}, \zbior{klucz} oraz tabele tab_*.tex.
+% Przełączniki: \ifoceny — są oceny odsłuchowe (wyniki/oceny/*.csv), \ifasr — jest transkrypcja ASR.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage{fontspec}
+\usepackage[polish]{babel}
+\usepackage[a4paper,margin=2.4cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,array}
+\usepackage{pifont}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{icomma}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.15}
+
+\newcommand{\kod}[1]{\texttt{#1}}
+\newcommand{\pkt}{\,pkt}
+
+% wyniki pomiarów (generowane automatycznie)
+\input{../wyniki/latex/makra.tex}
+\newcommand{\tabela}[1]{\IfFileExists{../wyniki/latex/tab_#1.tex}{\input{../wyniki/latex/tab_#1.tex}}{\emph{brak danych}}}
+\newcommand{\oczekuje}{\par\noindent\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule}{\small
+  \textbf{Oczekuje na oceny odsłuchowe.} Ta część uzupełni się automatycznie po umieszczeniu
+  wyeksportowanych formularzy w \kod{wyniki/oceny/} i uruchomieniu \kod{python -m tts\_bench evaluate --pdf}.}}\par}
+
+\title{Interfejsy konwersacyjne\\[4pt]
+  \Large Ćwiczenie 2. Ocena porównawcza systemów syntezy mowy polskiej (TTS)\\[2pt]
+  \large na potrzeby asystenta hurtowni części samochodowych Toyota/Lexus}
+\author{Mateusz Gawłowski, Igor Wojtun}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Porównano dwa systemy syntezy mowy polskiej: lokalny \textbf{Piper TTS} (głos \wynik{piper}{glos}) oraz model \textbf{Chirp~3~HD} z usługi Google Cloud Text-to-Speech (głos \wynik{google}{glos}).
+Oba wygenerowały mowę dla wszystkich \zbior{teksty} tekstów wspólnej bazy roku, bez błędów i z praktycznie tym samym tempem mówienia.
+Piper syntezuje całą wypowiedź kilkukrotnie szybciej (mediana \wynik{piper}{SYNmed} wobec \wynik{google}{SYNmed}), ale w trybie strumieniowym oba systemy zaczynają mówić niemal równie szybko (\wynik{piper}{FIRSTmed} i \wynik{google}{FIRSTmed}).
+\ifoceny
+W ślepym odsłuchu \zbior{nagraniaOdsluch} zanonimizowanych nagrań (\zbior{oceniajacy} oceniających, \zbior{liczbaOcen} ocen) Chirp~3~HD oceniono wyżej we wszystkich kryteriach --- m.in. przydatność w dialogu \wynik{google}{K8} wobec \wynik{piper}{K8} --- i wskazano w nim ponad czterokrotnie mniej błędów wymowy (\wynik{google}{K1} wobec \wynik{piper}{K1} na nagranie), głównie w nazwach własnych, skrótach i liczbach. Kierunek różnicy jest zgodny u obu oceniających, jej wielkość już nie: jeden ocenił oba systemy wysoko i podobnie.
+Dla asystenta hurtowni rekomendujemy Chirp~3~HD z przygotowaniem tekstu (liczby, skróty) po stronie asystenta, a Piper --- jako wariant lokalny, bez opłat i bez wysyłania danych.
+\else
+Ocena odsłuchowa (kryteria 1–6 i 8) jest przygotowana — zanonimizowany zestaw \zbior{nagraniaOdsluch} nagrań z formularzem — i czeka na oceny członków grupy.
+\fi
+\end{abstract}
+
+\tableofcontents
+
+% =====================================================================
+\section{Cel i zakres}
+
+\subsection{Projektowany interfejs}
+
+Asystent hurtowni części Toyota/Lexus na podstawie modelu samochodu i nazwy części proponuje pasujące zamienniki z magazynu.
+Synteza mowy odpowiada za drugą połowę dialogu --- to, co asystent mówi klientowi. Typowe wypowiedzi to:
+\begin{itemize}
+\item potwierdzenia i komunikaty („Znalazłem cztery zamienniki filtra kabinowego…''),
+\item pytania doprecyzowujące („Czy szukasz klocków na przednią, czy na tylną oś?''),
+\item \textbf{numery katalogowe, ceny, daty i skróty} („nr kat. 87139-50100 kosztuje 89,90 zł netto…'', „godz.~15:30'', „24~h''),
+\item dłuższe wyjaśnienia z warunkami („Ponieważ oryginalne tarcze… są chwilowo niedostępne…''),
+\item \textbf{nazwy modeli i marek części}, często obce („Lexus RX 450h'', „Brembo Xtra'', „MANN-FILTER'', „DPD Pickup'').
+\end{itemize}
+Najważniejsze dla projektu są więc poprawny odczyt liczb i oznaczeń (błędnie odczytany numer części lub cena prowadzi do złego zamówienia), wymowa nazw własnych, intonacja pytań oraz krótki czas reakcji.
+
+\subsection{Badane systemy}
+
+\begin{table}[H]
+\centering\small
+\caption{Konfiguracja badanych systemów}\label{tab:systemy}
+\begin{tabularx}{\textwidth}{l >{\raggedright}X >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+System & Implementacja & Głos & Uruchomienie \\
+\midrule
+Piper TTS & \kod{piper-tts} 1.8 --- model VITS w formacie ONNX, fonemizacja espeak-ng, synteza zdanie po zdaniu & \kod{pl\_PL-gosia-medium} (żeński, 22,05\,kHz) & lokalnie, CPU \wynik{piper}{CPU}, 4 wątki; licencja otwarta, bez opłat \\
+Chirp~3~HD (Google) & Google Cloud Text-to-Speech, model Chirp~3~HD, tryb strumieniowy (\kod{streaming\_\allowbreak synthesize}) & \kod{pl-PL-Chirp3-HD-Kore} (żeński, natywnie 24\,kHz) & API w chmurze, z tego samego komputera; opłata za znaki tekstu \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Usługa Google Cloud Text-to-Speech oferuje dla polskiego trzy rodziny głosów: Standard, WaveNet i Chirp~3~HD. Badany był wyłącznie \textbf{model Chirp~3~HD} --- najnowsza rodzina, którą Google poleca do zastosowań konwersacyjnych --- dlatego w sprawozdaniu system ten nazywamy \textbf{Chirp~3~HD}, a nie ogólnie „Google TTS'': wyniki nie dotyczą starszych głosów Standard i WaveNet tej samej usługi. Z Pipera wybrano głos \kod{gosia}, jedyny jednoznacznie żeński głos polski średniej jakości.
+
+\subsection{Porównywalne parametry}
+
+Zgodnie z opisem ćwiczenia ustalono możliwie porównywalne parametry:
+\begin{itemize}
+\item \textbf{język i głos} --- polski, głos żeński w obu systemach;
+\item \textbf{szybkość mówienia} --- domyślna: w Piperze \kod{length\_scale} = 1,0, w Chirp~3~HD \kod{speaking\_rate} = 1,0. Pomiar potwierdził, że to wystarcza: tempo wynosi \wynik{piper}{WPM} (Piper) i \wynik{google}{WPM} słów na minutę (Chirp~3~HD), a stosunek czasu mowy Chirp~3~HD/Piper dla tych samych tekstów ma medianę \zbior{tempoRatio} (10.--90.~percentyl \zbior{tempoP10}--\zbior{tempoP90}) --- nie trzeba było kalibrować tempa;
+\item \textbf{sposób generowania} --- cały tekst w jednym wywołaniu, bez SSML i bez ręcznej normalizacji tekstu: każdy system sam rozwija liczby, skróty i symbole, tak jak w działającym asystencie;
+\item \textbf{format} --- WAV PCM 16\,bit, mono, 22,05\,kHz (natywna częstotliwość Pipera; Chirp~3~HD renderuje wprost w tej częstotliwości).
+\end{itemize}
+
+% =====================================================================
+\section{Zbiór tekstów}
+
+Zbiorem jest wspólna baza roku z katalogu \kod{teksty-testowe/} --- bez tekstów tworzonych na potrzeby badania.
+Każda osoba oddała 5 plików \kod{<nr indeksu>-<nr>-<kategoria>.txt} (UTF-8, jedna wypowiedź), po jednym z każdej kategorii; łącznie \zbior{teksty} tekstów od \zbior{autorzy} osób, \zbior{slowa} słów, w tym \zbior{oznaczone} wypowiedzi z pytajnikiem lub wykrzyknikiem (tab.~\ref{tab:zbior}).
+
+\begin{table}[H]
+\centering\small
+\caption{Zbiór tekstów według kategorii}\label{tab:zbior}
+\tabela{zbior}
+\end{table}
+
+Nasza grupa (264463, 272652) przygotowała teksty z dziedziny projektu --- wypowiedzi asystenta hurtowni Toyota/Lexus: potwierdzenie zamówienia, pytanie o oś i lusterko, numer katalogowy z ceną netto/brutto i godziną odbioru, dłuższe wyjaśnienie dopasowania części, nazwy marek części i usług (AISIN, KYB, NGK, Brembo, MANN-FILTER, DHL Express).
+
+\paragraph{Podzbiór do odsłuchu.}
+Zgodnie z opisem ćwiczenia do oceny odsłuchowej wybrano \textbf{10 tekstów grupy} oraz \textbf{20 tekstów wspólnej bazy} --- po 4 z każdej kategorii, losowo (ziarno 2026, bez tekstów grupy). Każdy tekst w wersji obu systemów daje \zbior{nagraniaOdsluch} nagrań.
+
+% =====================================================================
+\section{Protokół badania}
+
+\subsection{Generowanie mowy i pomiar czasu}
+
+Mowę wygenerowano dla \emph{wszystkich} tekstów obu systemami (polecenie \kod{synthesize}). Kryterium 7 mierzono zgodnie z opisem ćwiczenia jako czas \textbf{od przekazania tekstu do syntezatora do otrzymania całego dźwięku}. Dodatkowo zapisano \textbf{czas do pierwszego fragmentu dźwięku} --- w dialogu decyduje on o tym, kiedy asystent zaczyna mówić, jeśli odtwarza dźwięk strumieniowo:
+\begin{itemize}
+\item Piper syntezuje zdanie po zdaniu --- pierwszy fragment to pierwsze zdanie;
+\item Chirp~3~HD w trybie strumieniowym zwraca dźwięk porcjami --- czas obejmuje przesłanie przez internet.
+\end{itemize}
+Wczytanie modelu i utworzenie klienta nie wlicza się do pomiaru; pierwsze wywołanie (rozgrzewka) jest odrzucane. RTF liczono z sum: $\mathrm{RTF} = \sum T_{synt} / \sum T_{audio}$.
+
+\subsection{Anonimizacja i zestaw odsłuchowy}
+
+Polecenie \kod{prepare-test} tworzy zestaw, w którym nie da się odczytać, który system wygenerował nagranie:
+\begin{itemize}
+\item nagrania mają losowe czteroznakowe kody i ten sam format,
+\item \textbf{głośność jest wyrównana} (RMS fragmentów mowy $-20$\,dBFS, szczyt $\leq -1$\,dBFS) --- głośniejszy system byłby oceniany lepiej niezależnie od jakości,
+\item kolejność jest losowa, a dwie wersje tego samego tekstu nigdy nie występują bezpośrednio po sobie,
+\item klucz (kod $\rightarrow$ system) leży osobno i odczytuje go dopiero analiza.
+\end{itemize}
+
+Formularz (\kod{wyniki/odsluch/formularz.html}) działa lokalnie w przeglądarce i ma dwie części:
+\begin{enumerate}
+\item \textbf{ocena nagrań} (ślepa): dla każdego nagrania kryteria 2--5 i 8 w skali Likerta oraz liczba błędów wymowy w pięciu kategoriach z krótkim opisem (kryterium 1); oceniający widzi tekst, który syntezator miał wypowiedzieć;
+\item \textbf{stabilność} (kryterium 6), dostępna po zakończeniu części 1: po jednym tekście z każdej kategorii dla „Syntezatora A'' i „Syntezatora B'' (pseudonimy) i jedna ocena Likerta na syntezator.
+\end{enumerate}
+
+\subsection{Kryteria oceny}
+
+\begin{table}[H]
+\centering\small
+\caption{Kryteria oceny i sposób pomiaru}\label{tab:kryteria}
+\begin{tabularx}{\textwidth}{c >{\raggedright}X >{\raggedright\arraybackslash}X}
+\toprule
+Nr & Kryterium & Pomiar w badaniu \\
+\midrule
+1 & Poprawność wymowy & liczba błędów na nagranie (liczby/daty/godziny, skróty, nazwy własne, wyrazy obce, akcent i inne słowa) --- odsłuch; pomocniczo rozbieżności transkrypcji ASR \\
+2 & Zrozumiałość & Likert 1--5 dla nagrania; pomocniczo WER transkrypcji ASR \\
+3 & Naturalność brzmienia & Likert 1--5 dla nagrania \\
+4 & Intonacja i prozodia & Likert 1--5 dla nagrania; pomocniczo tempo i pauzy \\
+5 & Płynność & Likert 1--5 dla nagrania; pomocniczo pauzy $\geq 250$\,ms i przesterowania \\
+6 & Stabilność syntezy & Likert 1--5 dla syntezatora (część 2); pomocniczo rozrzut ocen między kategoriami i liczba nieudanych syntez \\
+7 & Szybkość generowania & czas syntezy, czas do pierwszego dźwięku, RTF --- wszystkie \zbior{teksty} tekstów \\
+8 & Przydatność w dialogu & Likert 1--5 dla nagrania \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Skala Likerta: 5 --- bardzo dobra (naturalna, płynna i zrozumiała mowa), 4 --- dobra (niewielkie niedoskonałości), 3 --- dostateczna (zauważalne niedoskonałości, ale wypowiedź zrozumiała), 2 --- słaba (liczne niedoskonałości utrudniające odbiór), 1 --- bardzo słaba (wypowiedź trudna do zrozumienia).
+
+\subsection{Miary pomocnicze i analiza}
+
+Ocena jakości mowy ma charakter odsłuchowy; miary automatyczne służą do jej uzupełnienia, nie zastąpienia:
+\begin{itemize}
+\item \textbf{tempo i pauzy} --- z analizy energii w ramkach 20\,ms: czas mowy bez ciszy na brzegach, pauzy wewnątrz wypowiedzi $\geq 250$\,ms, przesterowania;
+\item \textbf{zrozumiałość dla ASR} --- każde nagranie transkrybowano systemem rozpoznawania mowy Google Speech-to-Text z modelem \kod{chirp\_3} (najlepszym w ćwiczeniu~1; to model ASR, inny niż badany syntezator Chirp~3~HD) i porównano z tekstem (WER po normalizacji z ćwiczenia~1: liczebniki na cyfry, ujednolicone jednostki i skróty). Rozbieżności wskazują kandydatów na błędy wymowy do sprawdzenia w odsłuchu.
+\end{itemize}
+Dla ocen odsłuchowych liczono średnie, 95-procentowe przedziały ufności z bootstrapu po tekstach, porównanie sparowane (średnia ocena tekstu w jednym i drugim systemie, test Wilcoxona) oraz zgodność oceniających (korelacja Spearmana, odsetek ocen różniących się o~co najwyżej 1).
+
+% =====================================================================
+\section{Wyniki}
+
+\subsection{Szybkość generowania (kryterium 7)}
+
+\begin{table}[H]
+\centering\small
+\caption{Szybkość generowania --- wszystkie \zbior{teksty} tekstów; Piper na CPU \wynik{piper}{CPU} (4 wątki), Chirp~3~HD przez API Google z tego samego komputera}\label{tab:szybkosc}
+\tabela{szybkosc}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Mediana czasu syntezy całej wypowiedzi i do pierwszego fragmentu dźwięku według kategorii}\label{tab:szybkosc-kat}
+\tabela{szybkosc_kategorie}
+\end{table}
+
+Oba systemy przetworzyły wszystkie teksty bez błędu (\wynik{piper}{OK} i \wynik{google}{OK}).
+\textbf{Piper jest kilkukrotnie szybszy w syntezie całej wypowiedzi}: mediana \wynik{piper}{SYNmed} wobec \wynik{google}{SYNmed}, RTF \wynik{piper}{RTF} wobec \wynik{google}{RTF}, a najdłuższa synteza trwała \wynik{piper}{SYNmax} wobec \wynik{google}{SYNmax}. Czas Chirp~3~HD rośnie z długością tekstu i obejmuje sieć.
+\textbf{Czas do pierwszego dźwięku jest jednak podobny} (\wynik{piper}{FIRSTmed} i \wynik{google}{FIRSTmed}): Chirp~3~HD w trybie strumieniowym zaczyna oddawać dźwięk po ok.~0,2\,s niezależnie od długości tekstu, a u Pipera pierwszy fragment to całe pierwsze zdanie, więc dla długich wypowiedzi czeka się dłużej (\wynik{piper}{FIRSTmedlong} wobec \wynik{piper}{FIRSTmedinfo} dla krótkich komunikatów).
+Dla dialogu oznacza to, że przy odtwarzaniu strumieniowym oba systemy są wystarczająco szybkie --- oba zaczynają mówić wyraźnie przed progiem ok.~1\,s, po którym przerwa w rozmowie staje się zauważalna. Bez strumieniowania Chirp~3~HD wydłuża reakcję asystenta o \wynik{google}{SYNmed} w medianie (do \wynik{google}{SYNp90} w 90.~percentylu).
+
+\subsection{Miary obiektywne nagrań}
+
+\begin{table}[H]
+\centering\small
+\caption{Tempo, pauzy i zrozumiałość dla ASR (wszystkie \zbior{teksty} tekstów)}\label{tab:obiektywne}
+\tabela{obiektywne}
+\end{table}
+
+Tempo obu systemów jest praktycznie takie samo, a liczba pauz wewnątrz wypowiedzi zbliżona (\wynik{piper}{PAUZY10} i \wynik{google}{PAUZY10} na 10 słów). Chirp~3~HD robi dłuższe pauzy (najdłuższa \wynik{google}{PAUZAmax} wobec \wynik{piper}{PAUZAmax}) i zaczyna nagranie dłuższą ciszą (mediana \wynik{google}{CISZA} wobec \wynik{piper}{CISZA}); żadne nagranie nie jest przesterowane.
+
+\ifasr
+\begin{table}[H]
+\centering\small
+\caption{WER transkrypcji ASR (Google Speech-to-Text, model \kod{chirp\_3}) zsyntezowanej mowy według kategorii}\label{tab:asr-kat}
+\tabela{asr_kategorie}
+\end{table}
+
+Przed porównaniem tekst i transkrypcja przechodzą tę samą normalizację co w ćwiczeniu~1, uzupełnioną o skróty z tekstów testowych (ok., ul., gł., szt., min, tyg., kat., °C, m.in., tzw. itd.): poprawnie rozwinięty skrót („ul.'' $\rightarrow$ „ulicy'') nie jest błędem, a pominięty albo przeczytany literami nadal tak.
+ASR rozpoznał bez żadnej rozbieżności \wynik{piper}{ASRperfect} nagrań Pipera i \wynik{google}{ASRperfect} nagrań Chirp~3~HD, przy WER \wynik{piper}{ASRwer} i \wynik{google}{ASRwer}.
+Różnica skupia się w kategorii \textbf{liczb, dat i skrótów} (\wynik{piper}{ASRwernumbers} wobec \wynik{google}{ASRwernumbers}); w komunikatach, pytaniach i długich zdaniach oba systemy są równie zrozumiałe (tab.~\ref{tab:asr-kat}).
+
+Rozbieżności (tab.~\ref{tab:asr-rozb}) układają się w wyraźne wzorce --- to kandydaci na błędy, które oceniający potwierdzają w odsłuchu:
+\begin{itemize}
+\item \textbf{Piper nie rozwija skrótów i symboli}: „°C'' czyta jako „stopni C'' (5 wystąpień w 3 tekstach), pomija lub literuje „godz.'' (w 272652-3 „po godz. 14:45'' $\rightarrow$ „pogoc 14:45''), „Wrocław Gł.'' $\rightarrow$ „Wrocław G''. W tekstach grupy transkrypcja pokazuje „NR KAT'' i „szt'' zamiast „numer katalogowy'' i „sztuk'', datę „13.11.2026 r.'' zapisaną jako „13/11/2026'' (odczyt liczb bez nazwy miesiąca), „VAT'' $\rightarrow$ „pałaty'', a numer zamówienia „48216'' ASR usłyszał jako „48016''.
+\item \textbf{Chirp~3~HD rozwija skróty i liczby} („ul.'' $\rightarrow$ „ulicy'', „gł.'' $\rightarrow$ „główny'', „°C'' $\rightarrow$ „stopni Celsjusza'', „pn.--pt.'' $\rightarrow$ „od poniedziałku do piątku'', kwoty jako „89 zł i 90 gr''), ale \textbf{czasem błędnie znaczeniowo lub gramatycznie}: „nr kat.'' $\rightarrow$ „numer katolicki'' (264463-3), „2 × 64,26 zł'' $\rightarrow$ „2 iloczyn kartezjański 64,26 zł'' (266539-3), „14 szt.'' $\rightarrow$ „14 sztuki'', „4 szt.'' $\rightarrow$ „cztery sztukę''. Normalizacja nie liczy błędów odmiany skrótów, więc WER ich nie oddaje.
+\item \textbf{Nazwy modeli i marek}: Piper przeczytał „KYB'' jako „Kyp'', a w odczycie „Lexusa UX 250h'' ASR usłyszał „IS''; w nagraniu Chirp~3~HD „Lexus RX 450h'' ASR usłyszał jako „LX''. Wyrazy obce spolszczone („express'' $\rightarrow$ „ekspres'', „shuttle'' $\rightarrow$ „szutle'') mogą być błędem ASR, nie syntezy.
+\end{itemize}
+Dla asystenta hurtowni najgroźniejsze są błędy w numerach katalogowych, kwotach i datach --- oba systemy je popełniają, choć innego rodzaju.
+
+\begin{table}[H]
+\centering\small
+\caption{Najczęstsze rozbieżności między tekstem a transkrypcją ASR (po normalizacji) --- kandydaci na błędy wymowy}\label{tab:asr-rozb}
+\tabela{asr_rozbieznosci}
+\end{table}
+\fi
+
+\subsection{Oceny odsłuchowe (kryteria 1--6 i 8)}\label{sec:oceny}
+
+\ifoceny
+Ocenę wykonali obaj członkowie grupy (Igor Wojtun, Mateusz Gawłowski). Każdy ocenił wszystkie \zbior{nagraniaOdsluch} nagrań części~1, co daje \zbior{liczbaOcen} ocen nagrań; część~2 (stabilność) wypełnił tylko \wynik{piper}{K6kto}. Wyniki według kryteriów z opisu ćwiczenia zebrano w tab.~\ref{tab:oceny}.
+
+\begin{table}[H]
+\centering\small
+\caption{Wyniki według kryteriów z opisu ćwiczenia: średnia ocen Likerta [95\,\% CI], dla kryterium 1 --- liczba błędów wymowy na nagranie, dla 7 --- mediana czasu syntezy}\label{tab:oceny}
+\tabela{oceny}
+\end{table}
+
+\paragraph{Wynik ogólny.} \textbf{Chirp~3~HD oceniono wyżej we wszystkich kryteriach odsłuchowych}: zrozumiałość \wynik{google}{K2} wobec \wynik{piper}{K2}, naturalność \wynik{google}{K3} wobec \wynik{piper}{K3}, intonacja i prozodia \wynik{google}{K4} wobec \wynik{piper}{K4}, płynność \wynik{google}{K5} wobec \wynik{piper}{K5}, przydatność w dialogu \wynik{google}{K8} wobec \wynik{piper}{K8}. W porównaniu sparowanym (tab.~\ref{tab:pary}) różnica wynosi ok.~1\pkt{} w każdym kryterium ($p$~\zbior{pk8} dla przydatności w dialogu), a Piper był lepszy w najwyżej 3 z 30 tekstów.
+Oceniający wskazali średnio \wynik{piper}{K1} błędu wymowy na nagranie Pipera i \wynik{google}{K1} na nagranie Chirp~3~HD; co najmniej jeden błąd miało \wynik{piper}{CLIPSerr} nagrań Pipera i \wynik{google}{CLIPSerr} nagrań Chirp~3~HD.
+
+\begin{table}[H]
+\centering\small
+\caption{Porównanie sparowane (\wynik{piper}{nazwa} $-$ \wynik{google}{nazwa}): różnica średnich ocen tego samego tekstu, test Wilcoxona}\label{tab:pary}
+\tabela{pary}
+\end{table}
+
+\paragraph{Kategorie wypowiedzi.} Przewaga Chirp~3~HD jest najmniejsza w krótkich komunikatach (\wynik{piper}{CATinfo} wobec \wynik{google}{CATinfo}), a największa w \textbf{liczbach, datach i skrótach} (\wynik{piper}{CATnumbers} wobec \wynik{google}{CATnumbers}) oraz w \textbf{nazwach i wyrazach obcych} (\wynik{piper}{CATunique-foreign} wobec \wynik{google}{CATunique-foreign}) --- tab.~\ref{tab:oceny-kat}. To te same kategorie, w których ASR wskazał najwięcej rozbieżności. Teksty naszej grupy, pełne numerów katalogowych i nazw marek, Piper wypowiada wyraźnie gorzej niż teksty wspólnej bazy (\wynik{piper}{OWN} wobec \wynik{piper}{COMMON}), a Chirp~3~HD równie dobrze (\wynik{google}{OWN} i \wynik{google}{COMMON}): słabe strony Pipera skupiają się dokładnie w dziedzinie asystenta hurtowni.
+
+\begin{table}[H]
+\centering\small
+\caption{Średnia ocen (kryteria 2--5 i 8) według kategorii wypowiedzi}\label{tab:oceny-kat}
+\tabela{oceny_kategorie}
+\end{table}
+
+\paragraph{Błędy wymowy (kryterium 1).} W nagraniach Pipera oceniający wskazali łącznie \wynik{piper}{ERRtotal} błędów, w nagraniach Chirp~3~HD \wynik{google}{ERRtotal} (tab.~\ref{tab:bledy}). U Pipera rozkładają się one niemal równo między nazwy własne (\wynik{piper}{ERRe_nazwy}), skróty i symbole (\wynik{piper}{ERRe_skroty}) oraz liczby, daty i godziny (\wynik{piper}{ERRe_liczby}); u Chirp~3~HD dominują skróty (\wynik{google}{ERRe_skroty}) i liczby (\wynik{google}{ERRe_liczby}). Uwagi słowne w formularzu (dodał je jeden oceniający, 27 nagrań) potwierdzają wzorce z transkrypcji ASR:
+\begin{itemize}
+\item \textbf{Piper} --- „w sumie każda liczba/data/skrót'' w tekstach z numerami katalogowymi i godzinami (264463-3, 272652-3, 272726-3: „nr'', „szt.'', „r.'', „godz.'', „18.11.2026'', „14:45''); nietypowy odczyt marek i oznaczeń („AISIN'', „KYB'', „GR'', „C-HR'', „VIN'', „Michelin'', „ROG'', „ThinkPad'') i wyrazów angielskich („shuttle'', „pick-up'', „check-in'', „All Inclusive''); pomijanie wykrzyknika w intonacji;
+\item \textbf{Chirp~3~HD} --- skróty rozwinięte w złym przypadku („szt.'' $\rightarrow$ „sztuki'' zamiast „sztuk'', „godz.'' $\rightarrow$ „godzina'' zamiast „godziny'', „15:30'' $\rightarrow$ „piętnasta trzydzieści'' zamiast „piętnastej trzydzieści'') lub błędnie znaczeniowo („kat.'' $\rightarrow$ „katolicki''); pojedyncze oznaczenia modeli i liczby („RAV4'', „GR'', „350h'', „1.8'', „15.12''); pojedyncze pytajniki i wykrzykniki bez zmiany intonacji (272652-2, 294696-2, 272688-1); zbyt długie pauzy po pierwszym zdaniu i w kwotach albo, przeciwnie, zdanie „na jednym oddechu'' (272691-4).
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\caption{Błędy wymowy wskazane przez oceniających (kryterium 1) --- liczba wskazań w \zbior{podzbior} nagraniach każdego systemu, zsumowana po oceniających}\label{tab:bledy}
+\tabela{bledy}
+\end{table}
+
+\paragraph{Różnice między oceniającymi.} Średnie z tab.~\ref{tab:oceny} łączą dwóch oceniających, którzy używali skali bardzo różnie (tab.~\ref{tab:oceniajacy}):
+\begin{itemize}
+\item \textbf{Igor} ocenił oba systemy wysoko i podobnie (średnia \wynik{piper}{RATERIgor} wobec \wynik{google}{RATERIgor}); Chirp~3~HD był u niego lepszy w 9 tekstach, Piper w 4, a w 17 oceny były równe --- różnica \zbior{roznicaIgor}\pkt{} nie jest istotna ($p$~=~\zbior{pIgor}). Intonację i płynność Pipera ocenił nawet nieco wyżej (\wynik{piper}{RATERIgorK4} wobec \wynik{google}{RATERIgorK4}, \wynik{piper}{RATERIgorK5} wobec \wynik{google}{RATERIgorK5}); Chirp~3~HD wygrał u niego zrozumiałością, naturalnością i przydatnością w dialogu.
+\item \textbf{Mateusz} ocenił Pipera znacznie niżej (\wynik{piper}{RATERMateusz} wobec \wynik{google}{RATERMateusz}, Chirp~3~HD lepszy w 28 z 30 tekstów, $p$~\zbior{pMateusz}), szczególnie w naturalności (\wynik{piper}{RATERMateuszK3}) i prozodii (\wynik{piper}{RATERMateuszK4}).
+\end{itemize}
+Obaj oceniający są natomiast zgodni co do \textbf{błędów wymowy}: w nagraniach Pipera wskazali ich odpowiednio 3,7 i 5,2 razy więcej (\wynik{piper}{RATERERRIgor} i \wynik{piper}{RATERERRMateusz} na nagranie wobec \wynik{google}{RATERERRIgor} i \wynik{google}{RATERERRMateusz}) oraz co do wyższej zrozumiałości i przydatności w dialogu Chirp~3~HD. Wielkość różnicy w ocenach Likerta z tab.~\ref{tab:oceny} wynika więc w dużej mierze z ocen jednej osoby; pewnym wynikiem jest jej kierunek i przewaga Chirp~3~HD w poprawności wymowy.
+
+\begin{table}[H]
+\centering\small
+\caption{Średnie oceny każdego oceniającego osobno}\label{tab:oceniajacy}
+\tabela{oceniajacy}
+\end{table}
+
+\paragraph{Zgodność oceniających.} Zgodność jest umiarkowana dla zrozumiałości, słaba dla naturalności i przydatności w dialogu, a praktycznie żadna dla intonacji i płynności (tab.~\ref{tab:zgodnosc}). Te kryteria są najbardziej subiektywne, a do tego 87\,\% ocen Igora (260 z 300) to „5'' --- przy tak małej zmienności korelacja nie może być wysoka. Mateusz wykorzystywał całą skalę 1--5.
+
+\begin{table}[H]
+\centering\small
+\caption{Zgodność oceniających (te same nagrania)}\label{tab:zgodnosc}
+\tabela{zgodnosc}
+\end{table}
+
+\paragraph{Stabilność (kryterium 6).} Część~2 formularza wypełnił tylko \wynik{piper}{K6kto}: Chirp~3~HD otrzymał \wynik{google}{K6}, Piper \wynik{piper}{K6}. Ocenę tę wspierają miary pośrednie: oba systemy zsyntezowały wszystkie \zbior{teksty} tekstów bez błędu, ale średnia ocena Pipera zmienia się między kategoriami wypowiedzi o \wynik{piper}{SPREAD}\pkt, a Chirp~3~HD o \wynik{google}{SPREAD}\pkt{} --- jakość Pipera zależy od rodzaju tekstu wyraźnie bardziej.
+\else
+\oczekuje
+\fi
+
+% =====================================================================
+\section{Wnioski}
+
+\subsection{Odpowiedzi na pytania z opisu ćwiczenia}
+
+\begin{description}
+\item[Średnie oceny dla kryteriów i systemów.] \ifoceny Tabela~\ref{tab:oceny}: Chirp~3~HD jest lepszy we wszystkich kryteriach jakości mowy (1--6 i 8), Piper --- w szybkości syntezy całej wypowiedzi (kryterium 7). \else Uzupełnią się po ocenach odsłuchowych (p.~\ref{sec:oceny}); kryterium 7 --- tab.~\ref{tab:szybkosc}. \fi
+\item[Porównanie kategorii wypowiedzi.] Czas syntezy rośnie z długością wypowiedzi (tab.~\ref{tab:szybkosc-kat})\ifasr; najtrudniejsze dla obu systemów są wypowiedzi z liczbami, datami i skrótami oraz z nazwami obcymi, a różnica między systemami występuje głównie w pierwszej z nich (tab.~\ref{tab:asr-kat})\fi\ifoceny. W odsłuchu (tab.~\ref{tab:oceny-kat}) systemy są najbliżej siebie w krótkich komunikatach, a najdalej w liczbach i skrótach oraz w nazwach obcych; Piper najsłabiej wypada w liczbach (\wynik{piper}{CATnumbers}), Chirp~3~HD jest wyrównany we wszystkich kategoriach (\wynik{google}{CATinfo}--\wynik{google}{CATlong})\fi.
+\item[Najczęstsze błędy syntezy.] Piper: nierozwinięte skróty i symbole (°C, godz., gł., nr kat., szt.), odczyt dat bez nazwy miesiąca oraz nazwy marek i wyrazy angielskie czytane po polsku (AISIN, KYB, GR, pick-up); Chirp~3~HD: rozwinięcia w złym przypadku („14 sztuki'', „godzina 15:30'' zamiast „godziny piętnastej trzydzieści'') i błędne znaczeniowo („numer katolicki'', „iloczyn kartezjański'')\ifasr{} (tab.~\ref{tab:asr-rozb})\fi\ifoceny; liczba błędów wskazanych przez oceniających --- tab.~\ref{tab:bledy} (\wynik{piper}{ERRtotal} wobec \wynik{google}{ERRtotal})\fi.
+\item[Czas generowania mowy.] Piper \wynik{piper}{SYNmed}, Chirp~3~HD \wynik{google}{SYNmed} (mediana całej wypowiedzi); do pierwszego dźwięku \wynik{piper}{FIRSTmed} i \wynik{google}{FIRSTmed}.
+\item[System najlepszy w komunikacji z użytkownikiem.] \ifoceny Według obu oceniających --- \zbior{liderDialog} (przydatność w dialogu \wynik{google}{K8} wobec \wynik{piper}{K8}; p.~\ref{sec:rekomendacja}). \else Rozstrzygnie ocena odsłuchowa (kryterium 8); wstępne przesłanki z miar obiektywnych --- p.~\ref{sec:rekomendacja}. \fi
+\end{description}
+
+\subsection{Rekomendacja dla asystenta hurtowni}\label{sec:rekomendacja}
+
+\ifoceny
+\paragraph{Wybór systemu.} Dla asystenta hurtowni rekomendujemy \textbf{Chirp~3~HD}. Przemawiają za tym trzy wyniki:
+\begin{enumerate}
+\item jest lepiej oceniony w przydatności w dialogu (\wynik{google}{K8} wobec \wynik{piper}{K8}), naturalności i zrozumiałości --- u obu oceniających;
+\item popełnia kilkukrotnie mniej błędów wymowy (\wynik{google}{K1} wobec \wynik{piper}{K1} na nagranie), a przewaga jest największa dokładnie tam, gdzie asystent hurtowni mówi najwięcej: w liczbach, skrótach i nazwach marek; teksty naszej grupy Piper wypowiada gorzej niż teksty wspólnej bazy;
+\item przy odtwarzaniu strumieniowym zaczyna mówić równie szybko jak Piper (\wynik{google}{FIRSTmed} wobec \wynik{piper}{FIRSTmed}), więc jego wolniejsza synteza całej wypowiedzi nie wydłuża reakcji asystenta.
+\end{enumerate}
+Piper pozostaje rozsądnym \textbf{wariantem lokalnym} (praca bez internetu, bez opłat i bez przesyłania danych zamówień): w ocenach Igora jego intonacja i płynność dorównują Chirp~3~HD, a główna słabość --- odczyt liczb, skrótów i nazw --- jest właśnie tym, co usuwa przygotowanie tekstu opisane niżej.
+\else
+\paragraph{Wybór systemu.} Ostateczny wybór zależy od oceny odsłuchowej (naturalność, prozodia, przydatność w dialogu). Miary obiektywne pozwalają już sformułować warunki wdrożenia, które obowiązują niezależnie od jej wyniku.
+\fi
+
+\paragraph{Warunki wdrożenia niezależne od wyboru.}
+\begin{enumerate}
+\item \textbf{Tekst dla syntezatora powinien przygotować asystent, a nie syntezator.} Oba systemy mylą się na skrótach i oznaczeniach, które w hurtowni są codziennością (numery katalogowe, „szt.'', „nr kat.'', „godz.'', ceny netto/brutto, daty). Warstwa generowania odpowiedzi powinna podawać tekst w postaci mówionej: „numer katalogowy osiem-siedem-jeden-trzy-dziewięć…'' (cyfry pogrupowane), „czternaście sztuk'', „trzynastego listopada'', „sto dziesięć złotych pięćdziesiąt osiem groszy''. Usuwa to większość błędów obu systemów, w tym rozwinięć błędnych znaczeniowo.
+\item \textbf{Odtwarzanie strumieniowe.} Przy odtwarzaniu fragmentami oba systemy zaczynają mówić po ok.~0,2\,s (\wynik{piper}{FIRSTmed} i \wynik{google}{FIRSTmed}); bez strumieniowania Chirp~3~HD wydłuża reakcję asystenta o \wynik{google}{SYNmed} w medianie, a Piper w długich wypowiedziach czeka na pierwsze zdanie (\wynik{piper}{FIRSTmedlong}).
+\item \textbf{Nazwy modeli i marek} czytane w odsłuchu błędnie (AISIN, KYB, GR, C-HR, VIN u Pipera; RAV4, GR u Chirp~3~HD) warto zapisać fonetycznie w słowniku wymowy asystenta i podawać syntezatorowi w postaci mówionej.
+\end{enumerate}
+
+\paragraph{Kompromis.} Piper działa lokalnie, bez opłat i bez przesyłania danych klientów, jest szybszy w syntezie całej wypowiedzi, ale gorzej radzi sobie z liczbami i skrótami. Chirp~3~HD lepiej rozwija skróty i liczby, wymaga jednak połączenia z internetem, jest płatny za znaki i przetwarza tekst odpowiedzi (z danymi zamówień) u Google.
+\ifoceny Uwzględniając wynik odsłuchu, rekomendujemy \textbf{\zbior{liderDialog}} z przygotowaniem tekstu opisanym w p.~1 (ono usuwa także błędy odmiany skrótów, które Chirp~3~HD nadal popełnia), a Pipera z tym samym przygotowaniem tekstu --- tam, gdzie dane nie mogą opuszczać firmy lub asystent ma działać bez sieci.\else Jeśli ocena odsłuchowa nie wykaże wyraźnej przewagi w naturalności, korzystniejszy dla asystenta hurtowni jest Piper z przygotowaniem tekstu (p.~1); jeśli Chirp~3~HD okaże się wyraźnie naturalniejszy i lepiej oceniony w dialogu --- Chirp~3~HD z tym samym przygotowaniem tekstu.\fi
+
+\subsection{Ograniczenia badania}
+
+\begin{itemize}
+\item \textbf{Oceniający}: ocenę odsłuchową wykonało dwóch członków grupy, nie niezależny panel; mimo anonimizacji system można rozpoznać po barwie głosu. Oceniający bardzo różnie używali skali (jeden w 87\,\% ocen dawał „5''), a zgodność dla intonacji i płynności jest bliska zera --- pewny jest kierunek różnicy i przewaga Chirp~3~HD w liczbie błędów wymowy, mniej pewna jej wielkość w ocenach Likerta.
+\item \textbf{Stabilność (kryterium 6)} ocenił w części~2 formularza tylko jeden oceniający; wniosek opiera się na tej ocenie i na miarach pośrednich (rozrzut ocen między kategoriami, liczba nieudanych syntez).
+\item \textbf{Podzbiór odsłuchowy} liczy 30 tekstów (6 na kategorię); średnie dla kategorii mają więc szerokie przedziały ufności.
+\item \textbf{Jeden głos na system}: wynik dotyczy głosów \kod{gosia} i \kod{Chirp3-HD-Kore}; inne głosy tych samych systemów mogą brzmieć inaczej.
+\item \textbf{Miara ASR}: model ASR Google (\kod{chirp\_3}) transkrybuje m.in. mowę z modelu Chirp~3~HD tego samego dostawcy, co może sprzyjać temu systemowi; ASR poprawia też część błędów wymowy z kontekstu.
+\item \textbf{Niedeterminizm}: oba systemy losują część parametrów syntezy (Piper --- szum w modelu VITS, Chirp~3~HD --- próbkowanie), więc powtórna synteza tego samego tekstu daje nieco inne nagranie; ocenie podlega jedna realizacja.
+\item \textbf{Czas Chirp~3~HD} zależy od łącza i obciążenia usługi w dniu pomiaru; Piper był mierzony na jednym procesorze z limitem 4 wątków.
+\end{itemize}
+
+% =====================================================================
+\appendix
+\section{Przykładowe wypowiedzi syntezatorów}\label{sec:przyklady}
+
+W katalogu \kod{sprawozdanie/przyklady/} dołączono przykładowe nagrania obu systemów (WAV, bez wyrównania głośności) dla tekstów grupy:
+\begin{itemize}
+\item \kod{264463-3} --- numer katalogowy, ceny netto/brutto, data, godzina i skróty,
+\item \kod{264463-5} --- nazwy modeli i marek części,
+\item \kod{272652-2} --- pytania doprecyzowujące (intonacja),
+\item \kod{272652-4} --- długa wypowiedź z warunkami.
+\end{itemize}
+Nazwy plików: \kod{<tekst>-piper.wav} i \kod{<tekst>-chirp3hd.wav}. Pełny zestaw nagrań odtwarza polecenie \kod{python -m tts\_bench synthesize}.
+
+\end{document}

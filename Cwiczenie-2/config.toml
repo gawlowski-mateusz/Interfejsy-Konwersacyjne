@@ -1,0 +1,51 @@
+# Ćwiczenie 2 — ocena porównawcza systemów syntezy mowy polskiej (TTS)
+# Ścieżki względne liczone od katalogu tego pliku.
+
+[dataset]
+texts_dir = "../teksty-testowe"          # wspólny zbiór tekstów roku (folder „Imię Nazwisko”, 5 plików)
+# Grupa projektowa: Mateusz Gawłowski (264463), Igor Wojtun (272652) — asystent hurtowni Toyota/Lexus
+group_indices = ["264463", "272652"]
+common_per_category = 4                  # 5 kategorii × 4 = 20 tekstów ze wspólnej bazy (bez tekstów grupy)
+seed = 2026                              # losowanie tekstów, kolejności nagrań i kodów anonimizacji
+
+[audio]
+sample_rate = 22050                      # wspólny format: WAV PCM 16 bit, mono, 22,05 kHz
+target_rms_dbfs = -20.0                  # zestaw odsłuchowy: wyrównanie głośności (RMS fragmentów mowy)
+peak_limit_dbfs = -1.0
+
+[output]
+dir = "wyniki"
+pdf_name = "Gawlowski_Wojtun_Interfejsy_Konwersacyjne_Cwiczenie_2_Sprawozdanie.pdf"
+
+# ---------------------------------------------------------------------------
+# Systemy TTS. Wspólne parametry: język polski, głos żeński, tempo domyślne (1,0),
+# synteza całej wypowiedzi z jednego tekstu (bez SSML), ten sam format wyjściowy.
+
+[systems.piper]
+adapter = "piper"
+voice = "pl_PL-gosia-medium"             # Piper (VITS, ONNX), lokalnie na CPU
+models_dir = "modele/piper"
+length_scale = 1.0                       # tempo domyślne
+cpu_threads = 4                          # jak w ćwiczeniu 1 — ograniczone obciążenie komputera
+
+[systems.google]
+adapter = "google"
+voice = "pl-PL-Chirp3-HD-Kore"           # model Chirp 3 HD (Google Cloud Text-to-Speech) — w dokumentach: „Chirp 3 HD”
+language = "pl-PL"
+speaking_rate = 1.0                      # tempo domyślne
+streaming = true                         # streaming_synthesize: mierzy też czas do pierwszego fragmentu dźwięku
+
+# ---------------------------------------------------------------------------
+# Pomocnicza, automatyczna miara zrozumiałości: transkrypcja zsyntezowanej mowy przez ASR
+# (Google Speech-to-Text, model ASR chirp_3 jak w ćwiczeniu 1 — inny model niż syntezator
+# Chirp 3 HD) i WER względem tekstu. Nie zastępuje odsłuchu.
+
+[asr_check]
+project = "project-5222b998-9ec7-47e4-8ad"
+location = "eu"
+model = "chirp_3"
+language = "pl-PL"
+
+[evaluation]
+bootstrap_samples = 10000
+pause_min_s = 0.25                       # przerwa wewnątrz wypowiedzi: cisza ≥ 250 ms

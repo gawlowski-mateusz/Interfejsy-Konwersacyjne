@@ -1,0 +1,31 @@
+# Środowisko i modele (pobierane poleceniami z README.md)
+.venv/
+modele/
+
+# Nagrania TTS (generowane poleceniem synthesize; zestaw odsłuchowy — prepare-test)
+wyniki/audio/
+wyniki/odsluch/audio/
+*.log
+
+# Pliki pomocnicze LaTeX
+sprawozdanie/build/
+sprawozdanie/*.synctex.gz
+
+__pycache__/
+.pytest_cache/
+
+# Pliki pomocnicze prezentacji (pdflatex)
+prezentacja/*.aux
+prezentacja/*.log
+prezentacja/*.nav
+prezentacja/*.out
+prezentacja/*.snm
+prezentacja/*.toc
+prezentacja/*.vrb
+prezentacja/*.fls
+prezentacja/*.fdb_latexmk
+prezentacja/*.synctex.gz
+
+# PDF-y robocze — do repozytorium trafiają kopie z nazwami Gawlowski_Wojtun_...
+sprawozdanie/sprawozdanie.pdf
+prezentacja/prezentacja.pdf

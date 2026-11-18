@@ -1,0 +1,14 @@
+# Rdzeń: zbiór tekstów, audio, analiza, raport
+numpy>=1.26
+scipy>=1.11
+jiwer>=3.0
+
+# Systemy TTS
+piper-tts>=1.3                   # Piper (VITS, ONNX) — głosy: python -m piper.download_voices
+google-cloud-texttospeech>=2.20  # Google Cloud Text-to-Speech (Chirp 3 HD)
+
+# Pomocnicza miara zrozumiałości (ASR, jak w ćwiczeniu 1)
+google-cloud-speech>=2.26
+
+# Testy
+pytest>=8

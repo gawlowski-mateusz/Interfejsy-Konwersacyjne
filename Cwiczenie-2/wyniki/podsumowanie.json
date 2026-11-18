@@ -1,0 +1,5055 @@
+{
+  "stats": {
+    "texts": 164,
+    "authors": 33,
+    "characters": 30638,
+    "words": 4561,
+    "per_category": {
+      "info": 32,
+      "qna": 33,
+      "numbers": 33,
+      "long": 33,
+      "unique-foreign": 33
+    },
+    "mean_words": {
+      "info": 16.0,
+      "qna": 20.8,
+      "numbers": 27.5,
+      "long": 45.5,
+      "unique-foreign": 28.9
+    },
+    "marked": 64
+  },
+  "subset": [
+    "272652-1",
+    "272652-2",
+    "272652-3",
+    "272652-4",
+    "272652-5",
+    "264463-1",
+    "264463-2",
+    "264463-3",
+    "264463-4",
+    "264463-5",
+    "272326-1",
+    "272326-2",
+    "272644-3",
+    "272650-1",
+    "272669-4",
+    "272678-5",
+    "272688-1",
+    "272688-3",
+    "272688-4",
+    "272691-4",
+    "272726-3",
+    "272974-1",
+    "273185-5",
+    "275748-5",
+    "276263-4",
+    "276264-5",
+    "294692-2",
+    "294696-2",
+    "294696-3",
+    "294863-2"
+  ],
+  "systems": [
+    "piper",
+    "google"
+  ],
+  "config": {
+    "piper": {
+      "adapter": "piper",
+      "voice": "pl_PL-gosia-medium",
+      "models_dir": "modele/piper",
+      "length_scale": 1.0,
+      "cpu_threads": 4
+    },
+    "google": {
+      "adapter": "google",
+      "voice": "pl-PL-Chirp3-HD-Kore",
+      "language": "pl-PL",
+      "speaking_rate": 1.0,
+      "streaming": true
+    }
+  },
+  "synthesis": {
+    "piper": {
+      "ok": 164,
+      "total": 164,
+      "errors": [],
+      "missing": [],
+      "median_s": 0.3588096500025131,
+      "p90_s": 0.6574222999974154,
+      "mean_s": 0.4084683323127115,
+      "max_s": 1.8144886000081897,
+      "first_median_s": 0.16008949998649769,
+      "first_p90_s": 0.3824245599913411,
+      "rtf": 0.028723575054519012,
+      "audio_total_min": 38.86981708238851,
+      "synthesis_total_min": 1.1164801083214115,
+      "model_load_s": 0.6427668000105768,
+      "hardware": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.2",
+        "processor": "AMD Ryzen 7 7700 8-Core Processor",
+        "libraries": {
+          "piper-tts": "1.8.0",
+          "onnxruntime": "1.32.0",
+          "google-cloud-texttospeech": "2.38.0"
+        }
+      },
+      "per_category": {
+        "info": {
+          "median_s": 0.20094245002837852,
+          "first_median_s": 0.09207314997911453,
+          "audio_median_s": 6.931156462585034,
+          "rtf": 0.028265580610275714
+        },
+        "qna": {
+          "median_s": 0.26666099997237325,
+          "first_median_s": 0.10260280000511557,
+          "audio_median_s": 9.195102040816327,
+          "rtf": 0.028237172214494483
+        },
+        "numbers": {
+          "median_s": 0.4587475000298582,
+          "first_median_s": 0.18130190001102164,
+          "audio_median_s": 17.066666666666666,
+          "rtf": 0.029002646904254723
+        },
+        "long": {
+          "median_s": 0.4977638000273146,
+          "first_median_s": 0.3773767999955453,
+          "audio_median_s": 16.92734693877551,
+          "rtf": 0.029229475800795383
+        },
+        "unique-foreign": {
+          "median_s": 0.3690383999492042,
+          "first_median_s": 0.1900622999528423,
+          "audio_median_s": 12.747755102040816,
+          "rtf": 0.02823161570334831
+        }
+      }
+    },
+    "google": {
+      "ok": 164,
+      "total": 164,
+      "errors": [],
+      "missing": [],
+      "median_s": 1.6205718499841169,
+      "p90_s": 3.0293979999958536,
+      "mean_s": 1.8909819207311092,
+      "max_s": 7.73993820004398,
+      "first_median_s": 0.18977215001359582,
+      "first_p90_s": 0.21929047002922744,
+      "rtf": 0.13019329670243326,
+      "audio_total_min": 39.70007709750567,
+      "synthesis_total_min": 5.168683916665032,
+      "model_load_s": 1.0348539999686182,
+      "hardware": {
+        "platform": "Windows-11-10.0.26300-SP0",
+        "python": "3.12.2",
+        "processor": "AMD Ryzen 7 7700 8-Core Processor",
+        "libraries": {
+          "piper-tts": "1.8.0",
+          "onnxruntime": "1.32.0",
+          "google-cloud-texttospeech": "2.38.0"
+        }
+      },
+      "per_category": {
+        "info": {
+          "median_s": 1.0685690499958582,
+          "first_median_s": 0.18488855002215132,
+          "audio_median_s": 7.320272108843538,
+          "rtf": 0.14009006340732783
+        },
+        "qna": {
+          "median_s": 1.3658401999855414,
+          "first_median_s": 0.18982510000932962,
+          "audio_median_s": 9.240272108843538,
+          "rtf": 0.14031948807892916
+        },
+        "numbers": {
+          "median_s": 2.2204371000407264,
+          "first_median_s": 0.19763770001009107,
+          "audio_median_s": 16.88027210884354,
+          "rtf": 0.12879063028317708
+        },
+        "long": {
+          "median_s": 2.018679000029806,
+          "first_median_s": 0.19560820003971457,
+          "audio_median_s": 16.240272108843538,
+          "rtf": 0.12326583375165737
+        },
+        "unique-foreign": {
+          "median_s": 1.64547979994677,
+          "first_median_s": 0.1954995999694802,
+          "audio_median_s": 12.840272108843537,
+          "rtf": 0.12911251663330572
+        }
+      }
+    }
+  },
+  "audio": {
+    "piper": {
+      "texts": 164,
+      "words_per_min": 121.59640267311248,
+      "pauses_per_10_words": 0.7125630344222759,
+      "pause_share": 0.06569920375373241,
+      "longest_pause_s": 0.64,
+      "lead_silence_median_s": 0.24,
+      "clipped_texts": 0,
+      "per_category": {
+        "info": {
+          "texts": 32,
+          "words_per_min": 121.85640618802063,
+          "pauses_per_10_words": 0.78125,
+          "pause_share": 0.0765569218564062,
+          "longest_pause_s": 0.58,
+          "lead_silence_median_s": 0.24,
+          "clipped_texts": 0
+        },
+        "qna": {
+          "texts": 33,
+          "words_per_min": 129.50994541005213,
+          "pauses_per_10_words": 0.9302325581395349,
+          "pause_share": 0.08972830520173185,
+          "longest_pause_s": 0.56,
+          "lead_silence_median_s": 0.22,
+          "clipped_texts": 0
+        },
+        "numbers": {
+          "texts": 33,
+          "words_per_min": 98.9310645724258,
+          "pauses_per_10_words": 1.0033076074972436,
+          "pause_share": 0.07918848167539265,
+          "longest_pause_s": 0.6,
+          "lead_silence_median_s": 0.24,
+          "clipped_texts": 0
+        },
+        "long": {
+          "texts": 33,
+          "words_per_min": 131.7167344312165,
+          "pauses_per_10_words": 0.49300466355762823,
+          "pause_share": 0.044636850264720494,
+          "longest_pause_s": 0.64,
+          "lead_silence_median_s": 0.24,
+          "clipped_texts": 0
+        },
+        "unique-foreign": {
+          "texts": 33,
+          "words_per_min": 128.2350302758466,
+          "pauses_per_10_words": 0.5876180482686254,
+          "pause_share": 0.058039919264409066,
+          "longest_pause_s": 0.6,
+          "lead_silence_median_s": 0.24,
+          "clipped_texts": 0
+        }
+      }
+    },
+    "google": {
+      "texts": 164,
+      "words_per_min": 120.69543433773198,
+      "pauses_per_10_words": 0.7257180442885333,
+      "pause_share": 0.08011961047209089,
+      "longest_pause_s": 1.34,
+      "lead_silence_median_s": 0.44,
+      "clipped_texts": 0,
+      "per_category": {
+        "info": {
+          "texts": 32,
+          "words_per_min": 122.66411116435073,
+          "pauses_per_10_words": 0.859375,
+          "pause_share": 0.10190065484746845,
+          "longest_pause_s": 1.18,
+          "lead_silence_median_s": 0.36,
+          "clipped_texts": 0
+        },
+        "qna": {
+          "texts": 33,
+          "words_per_min": 129.5018195507592,
+          "pauses_per_10_words": 0.9156976744186046,
+          "pause_share": 0.12598820429163007,
+          "longest_pause_s": 1.02,
+          "lead_silence_median_s": 0.44,
+          "clipped_texts": 0
+        },
+        "numbers": {
+          "texts": 33,
+          "words_per_min": 94.39067540847121,
+          "pauses_per_10_words": 0.8930540242557883,
+          "pause_share": 0.07149547299406805,
+          "longest_pause_s": 1.06,
+          "lead_silence_median_s": 0.42,
+          "clipped_texts": 0
+        },
+        "long": {
+          "texts": 33,
+          "words_per_min": 135.08324583770812,
+          "pauses_per_10_words": 0.4596935376415723,
+          "pause_share": 0.05153742312884356,
+          "longest_pause_s": 1.04,
+          "lead_silence_median_s": 0.62,
+          "clipped_texts": 0
+        },
+        "unique-foreign": {
+          "texts": 33,
+          "words_per_min": 125.692429438143,
+          "pauses_per_10_words": 0.776495278069255,
+          "pause_share": 0.08880682317770161,
+          "longest_pause_s": 1.34,
+          "lead_silence_median_s": 0.42,
+          "clipped_texts": 0
+        }
+      }
+    }
+  },
+  "asr": {
+    "piper": {
+      "texts": 164,
+      "wer": 0.027920962199312716,
+      "cer_mean": 0.011313991319373199,
+      "perfect": 109,
+      "per_category": {
+        "info": {
+          "texts": 32,
+          "wer": 0.01160541586073501,
+          "cer_mean": 0.0012988434686517817,
+          "perfect": 28
+        },
+        "qna": {
+          "texts": 33,
+          "wer": 0.007204610951008645,
+          "cer_mean": 0.001578326387083921,
+          "perfect": 29
+        },
+        "numbers": {
+          "texts": 33,
+          "wer": 0.06334371754932502,
+          "cer_mean": 0.03193924707845127,
+          "perfect": 13
+        },
+        "long": {
+          "texts": 33,
+          "wer": 0.008637873754152824,
+          "cer_mean": 0.002299164669090842,
+          "perfect": 29
+        },
+        "unique-foreign": {
+          "texts": 33,
+          "wer": 0.04605936540429888,
+          "cer_mean": 0.019150885664778433,
+          "perfect": 10
+        }
+      },
+      "per_text": {
+        "272523-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "info",
+          "asr": "Status naprawy uległ zmianie. Państwa komputer stacjonarny oraz dysk zewnętrzny są już gotowe do odbioru w naszym punkcie serwisowym.",
+          "diffs": []
+        },
+        "272523-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "qna",
+          "asr": "Czy ten zasilacz wystarczy do mojej nowej karty graficznej? Tak, ten model posiada odpowiednią moc, jednak dla pełnego bezpieczeństwa warto rozważyć zakup wersji z wyższym certyfikatem. Jaki maksymalny budżet pan zakłada?",
+          "diffs": []
+        },
+        "272523-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 43,
+          "category": "numbers",
+          "asr": "Dysk SSD M.2 o pojemności 2 TB w standardzie PCIe 4.0 kosztuje obecnie 649,50 PLN. Promocja na ten model trwa od 18.11.2026 do 25.11.2026 r. do godz. 23:59, a darmowa dostawa obejmuje paczki do 5 kg.",
+          "diffs": []
+        },
+        "272523-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 50,
+          "category": "long",
+          "asr": "Złożenie wydajnego komputera do montażu wideo wymaga nie tylko dobrania wielordzeniowego procesora i dużej ilości pamięci operacyjnej, ale również zadbania o optymalną cyrkulację powietrza wewnątrz obudowy. Jeśli zależy panu na cichej pracy pod dużym obciążeniem, zasugerowałbym wybór chłodzenia wodnego, które skutecznie obniży temperatury kluczowych podzespołów nawet podczas kilkugodzinnego renderowania materiałów.",
+          "diffs": []
+        },
+        "272523-5": {
+          "wer": 0.024390243902439025,
+          "cer": 0.0036496350364963502,
+          "errors": 1,
+          "words": 41,
+          "category": "unique-foreign",
+          "asr": "Nowy smartwatch Garmin Fenix 8 Pro oferuje zaawansowany heart rate monitor oraz wbudowany moduł GPS. Dzięki wsparciu dla technologii NFC zapłacisz nim zbliżeniowo przez Garmin Pay, a aplikacja dostępna w Google Play i App Store synchronizuje twoje dane bezpośrednio w chmurze.",
+          "diffs": [
+            [
+              "zsynchronizuje",
+              "synchronizuje"
+            ]
+          ]
+        },
+        "272644-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 9,
+          "category": "info",
+          "asr": "Twoje zamówienie zostało przyjęte do realizacji. Dziękujemy za zakupy.",
+          "diffs": []
+        },
+        "272644-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 16,
+          "category": "qna",
+          "asr": "Czy zależy ci na cichej pracy komputera? Rozumiem, szukam teraz najcichszych wentylatorów i obudów z wygłuszeniem.",
+          "diffs": []
+        },
+        "272644-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "numbers",
+          "asr": "Twoje zamówienie dotrze do ciebie 14 listopada między godziną 8:00 a 12:35.",
+          "diffs": []
+        },
+        "272644-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 29,
+          "category": "long",
+          "asr": "Rozumiem twoje obawy, jednak pomimo faktu, że ten procesor jest nieco droższy, oferuje on większą liczbę rdzeni, co przyda się podczas montażu wideo i pracy z wieloma programami naraz.",
+          "diffs": []
+        },
+        "272644-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "unique-foreign",
+          "asr": "Do tej konfiguracji pasuje dysk Samsung 980 Pro oraz pamięć Corsair Vengeance DDR5.",
+          "diffs": []
+        },
+        "294692-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "info",
+          "asr": "Twoje zamówienie zostało przyjęte do realizacji. Laptop Lenovo IdeaPad będzie gotowy do odbioru w sklepie jutro po godzinie 12:00.",
+          "diffs": []
+        },
+        "294692-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 20,
+          "category": "qna",
+          "asr": "Czy chcesz dokupić do telefonu etui i szkło ochronne? Mogę też dodać przedłużoną gwarancję. Czy mam ją doliczyć do zamówienia?",
+          "diffs": []
+        },
+        "294692-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 32,
+          "category": "numbers",
+          "asr": "Monitor 27 z rozdzielczością 4K kosztuje 1499,99 zł. Przy zakupie na raty 0% zapłacisz 10 rat po około 150 zł, a pierwsza płatność przypada 15.12.2026 r.",
+          "diffs": []
+        },
+        "294692-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "long",
+          "asr": "Jeśli szukasz aparatu do fotografowania podróży, warto wybrać bezlusterkowiec z wymienną optyką, ponieważ jest lżejszy od lustrzanki, a jednocześnie robi zdjęcia o znacznie lepszej jakości niż smartfon. Do takiego zestawu polecam dokupić zapasowy akumulator oraz szybką kartę pamięci, żeby nie zabrakło miejsca ani zasilania w trakcie wycieczki.",
+          "diffs": []
+        },
+        "294692-5": {
+          "wer": 0.03225806451612903,
+          "cer": 0.029411764705882353,
+          "errors": 1,
+          "words": 31,
+          "category": "unique-foreign",
+          "asr": "Polecamy słuchawki Sony WH-1000XM6 z funkcją aktywnego noise-cancelling. Można je sparować przez Bluetooth z iPhone'em, MacBookiem albo Samsungiem Galaxy, a aplikacja Sony Sound Connect pozwala ustawić equalizer.",
+          "diffs": [
+            [
+              "active",
+              "aktywnego"
+            ]
+          ]
+        },
+        "272678-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Rezerwacja została pomyślnie potwierdzona. Pokój nr 304 jest gotowy na państwa przyjazd.",
+          "diffs": []
+        },
+        "272678-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "qna",
+          "asr": "Czy życzą sobie państwo śniadanie wliczone w cenę pobytu? Tak, śniadanie serwujemy codziennie w godzinach od 7:00 do 10:30 w restauracji głównej.",
+          "diffs": []
+        },
+        "272678-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 27,
+          "category": "numbers",
+          "asr": "Doba hotelowa rozpoczyna się 15 maja o godzinie 14:00, a kończy 20 maja o godzinie 11:00. Całkowity koszt pobytu wynosi 1250 zł i zawiera 8% VAT.",
+          "diffs": []
+        },
+        "272678-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 27,
+          "category": "long",
+          "asr": "Przypominamy, że strefa SPA oraz basen są otwarte do godziny 22:00, jednak jeśli planują państwo wizytę w godzinach wieczornych, prosimy o wcześniejszą rezerwację zabiegów w recepcji głównej.",
+          "diffs": []
+        },
+        "272678-5": {
+          "wer": 0.05555555555555555,
+          "cer": 0.02654867256637168,
+          "errors": 1,
+          "words": 18,
+          "category": "unique-foreign",
+          "asr": "Witamy w hotelu Grand Royal Resort. Serdecznie zapraszamy do skorzystania z usługi ekspres check-in w naszym lobby.",
+          "diffs": [
+            [
+              "express",
+              "ekspres"
+            ]
+          ]
+        },
+        "275748-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Twój nowy laptop jest już dostępny do odbioru w naszym sklepie komputerowym.",
+          "diffs": []
+        },
+        "275748-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "qna",
+          "asr": "Czy chciałbyś porównać parametry smartfonów Samsung Galaxy S25 i iPhone 16 Pro?",
+          "diffs": []
+        },
+        "275748-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "numbers",
+          "asr": "Laptop z 16 GB RAM, dyskiem SSD 512 GB i procesorem Intel Core i7 kosztuje 4299 zł, a promocja trwa do 25 listopada 2026 roku.",
+          "diffs": []
+        },
+        "275748-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "long",
+          "asr": "Jeśli zamówisz telefon przed godziną 14:30, przygotujemy go do wysyłki jeszcze dzisiaj, pod warunkiem, że wybrany model znajduje się w naszym magazynie.",
+          "diffs": []
+        },
+        "275748-5": {
+          "wer": 0.13636363636363635,
+          "cer": 0.044444444444444446,
+          "errors": 3,
+          "words": 22,
+          "category": "unique-foreign",
+          "asr": "W naszej ofercie znajdziesz laptopy ASUS, Acer, LG, Lenovo ThinkPad i Apple MacBook Air, które obsługują technologię Bluetooth, Wi-Fi oraz USB-C.",
+          "diffs": [
+            [
+              "∅",
+              "acer"
+            ],
+            [
+              "rog",
+              "lg"
+            ],
+            [
+              "technologie",
+              "technologię"
+            ]
+          ]
+        },
+        "272326-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twoje zamówienie na płyty meblowe zostało skompletowane. Kod odbioru wysłaliśmy w wiadomości SMS.",
+          "diffs": []
+        },
+        "272326-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "qna",
+          "asr": "Czy chcesz potwierdzić termin przeglądu technicznego pojazdu marka, czy wolisz połączyć się z doradcą serwisu?",
+          "diffs": []
+        },
+        "272326-3": {
+          "wer": 0.06666666666666667,
+          "cer": 0.010869565217391304,
+          "errors": 1,
+          "words": 15,
+          "category": "numbers",
+          "asr": "Dostawę profili aluminiowych zaplanowano na 15.11.2026 r. o godz. 9:30 na budowie NR4.",
+          "diffs": [
+            [
+              "0930",
+              "930"
+            ]
+          ]
+        },
+        "272326-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "long",
+          "asr": "Przed nałożeniem warstwy tynku upewnij się, że ściana jest odpowiednio zagruntowana, a następnie odczekaj 24 godziny, aż powierzchnia będzie całkowicie sucha i gotowa do malowania.",
+          "diffs": []
+        },
+        "272326-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 16,
+          "category": "unique-foreign",
+          "asr": "Nowy model ukośnicy Makita jest już dostępny w systemie zamówień B2B oraz w aplikacji.",
+          "diffs": []
+        },
+        "272652-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "info",
+          "asr": "Twoje zamówienie na zestaw wycieraczek do Toyoty Yaris zostało przyjęte. Kiedy części będą gotowe do odbioru, wyślemy powiadomienie na podany numer telefonu.",
+          "diffs": []
+        },
+        "272652-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "qna",
+          "asr": "Czy potrzebujesz lewego czy prawego lusterka do Toyoty C-HR? Prawego? Rozumiem. Czy ma być podgrzewane i wyposażone w kierunkowskaz? Dobrze, sprawdzę dostępność odpowiedniej wersji.",
+          "diffs": []
+        },
+        "272652-3": {
+          "wer": 0.21212121212121213,
+          "cer": 0.08045977011494253,
+          "errors": 7,
+          "words": 33,
+          "category": "numbers",
+          "asr": "Zamówienie nr 48016 obejmuje cztery świece zapłonowe do Toyoty Avensis 2016 r. Cena jednej sztuki wynosi 74,90 zł brutto, a odbiór będzie możliwy 18.11.2026 r. Pogoc, 14:45.",
+          "diffs": [
+            [
+              "48216",
+              "48016"
+            ],
+            [
+              "szt świec",
+              "świece zapłonowe"
+            ],
+            [
+              "zapłonowych",
+              "∅"
+            ],
+            [
+              "z",
+              "∅"
+            ],
+            [
+              "po",
+              "pogoc"
+            ],
+            [
+              "godz",
+              "∅"
+            ]
+          ]
+        },
+        "272652-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 46,
+          "category": "long",
+          "asr": "Jeżeli nie masz pewności, czy wybrana pompa wody będzie pasować do silnika twojej Toyoty, podaj numer VIN, a sprawdzę oznaczenia dostępnych części w katalogu, ponieważ podzespoły stosowane w różnych rocznikach mogą wyglądać niemal identycznie, chociaż różnią się sposobem mocowania i nie zawsze można je stosować zamiennie.",
+          "diffs": []
+        },
+        "272652-5": {
+          "wer": 0.023809523809523808,
+          "cer": 0.003968253968253968,
+          "errors": 1,
+          "words": 42,
+          "category": "unique-foreign",
+          "asr": "Do Lexusa NX 350h mogę sprawdzić części marek Aisin, Kyp i NGK, w tym serię laser Iridium. Do Toyoty GR Yaris mogę też porównać opony Michelin Pilot Sport oraz Bridgestone Potenza, a jeśli wybierzesz wysyłkę kurierską, sprawdzę dostawę przez DHL Express.",
+          "diffs": [
+            [
+              "kyb",
+              "kyp"
+            ]
+          ]
+        },
+        "272646-1": {
+          "wer": 0.034482758620689655,
+          "cer": 0.0056179775280898875,
+          "errors": 1,
+          "words": 29,
+          "category": "info",
+          "asr": "Witaj w księgarni Bokuś. Dodano wybraną książkę do twojego koszyka. Czy chcesz kontynuować zakupy, czy przejść od razu do kasy? Pamiętaj, że od 100 zł dostawa jest całkowicie darmowa.",
+          "diffs": [
+            [
+              "bookuś",
+              "bokuś"
+            ]
+          ]
+        },
+        "272646-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "qna",
+          "asr": "Szukasz kryminału z wciągającą fabułą na weekend? Polecam najnowszy bestseller, który trzyma w napięciu do ostatniej strony. Czy zapakować go na prezent? Daj mi znać, a chętnie dobiorę też ozdobną zakładkę.",
+          "diffs": []
+        },
+        "272646-3": {
+          "wer": 0.022727272727272728,
+          "cer": 0.008968609865470852,
+          "errors": 1,
+          "words": 44,
+          "category": "numbers",
+          "asr": "Spotkanie autorskie odbędzie się 24 maja 2026 r. o godz. 18:00 w naszej filii przy ul. Długiej 12. Bilety w cenie 25,50 zł w tym 8% VAT można rezerwować przez aplikację lub bok. Liczba miejsc jest ograniczona do 50 osób.",
+          "diffs": [
+            [
+              "w",
+              "∅"
+            ]
+          ]
+        },
+        "272646-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 44,
+          "category": "long",
+          "asr": "Jeśli lubisz powieści historyczne, które szczegółowo opisują dawne obyczaje, ta pozycja z pewnością spełni twoje oczekiwania. Zanim jednak podejmiesz ostateczną decyzję, przeczytaj fragment udostępniony na naszej stronie, aby upewnić się, że ten styl ci odpowiada. Nie zwlekaj z zakupem, ponieważ nakład szybko się wyczerpuje.",
+          "diffs": []
+        },
+        "272646-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 27,
+          "category": "unique-foreign",
+          "asr": "Szukasz książek z gatunku Young Adult wydanych przez HarperCollins? Mamy w ofercie najnowszą powieść autorstwa J.K. Rowling w wersji paperback. To prawdziwy must-read tego sezonu.",
+          "diffs": []
+        },
+        "272649-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "qna",
+          "asr": "Jaki gatunek literacki lubisz najbardziej? Kryminał, fantastykę czy może klasykę literatury polskiej?",
+          "diffs": []
+        },
+        "272649-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 16,
+          "category": "numbers",
+          "asr": "Ta książka kosztuje 39,99 zł, a z kodem rabatowym zaoszczędzisz dodatkowe 15%.",
+          "diffs": []
+        },
+        "272649-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 34,
+          "category": "long",
+          "asr": "Zgodnie z naszym regulaminem masz 14 dni na zwrot. Towar nie może być uszkodzony. Ważne jest, aby zachować oryginalny dowód zakupu lub numer zamówienia. W przypadku produktów zapakowanych fabrycznie towar nie może zostać otwarty.",
+          "diffs": []
+        },
+        "272649-5": {
+          "wer": 0.14285714285714285,
+          "cer": 0.045454545454545456,
+          "errors": 2,
+          "words": 14,
+          "category": "unique-foreign",
+          "asr": "Najnowsza książka Lee Hielda to Exit Strategy, którą napisał razem z synem Andrew Hieldem.",
+          "diffs": [
+            [
+              "childa",
+              "hielda"
+            ],
+            [
+              "childem",
+              "hieldem"
+            ]
+          ]
+        },
+        "272648-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Przed rozpoczęciem podróży sprawdź poziom oleju silnikowego, płynu chłodniczego oraz ciśnienie w oponach.",
+          "diffs": []
+        },
+        "272648-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy samochód hybrydowy wymaga ładowania z gniazdka? Nie, klasyczna hybryda ładuje akumulator podczas jazdy i hamowania. Nie wymaga podłączania do zewnętrznego źródła energii.",
+          "diffs": []
+        },
+        "272648-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "numbers",
+          "asr": "Przegląd okresowy zaleca się wykonywać co 12 miesięcy lub po przejechaniu 15 000 km. Koszt wymiany oleju i filtrów może wynosić od 500 do 1200 zł.",
+          "diffs": []
+        },
+        "272648-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 93,
+          "category": "long",
+          "asr": "Wybór samochodu rodzinnego powinien uwzględniać nie tylko cenę zakupu, ale również zużycie paliwa, komfort podróżowania, pojemność bagażnika oraz koszty późniejszego serwisowania. Toyota Corolla może być dobrym rozwiązaniem dla osób poruszających się głównie po mieście, ponieważ jej napęd hybrydowy pozwala ograniczyć zużycie paliwa podczas jazdy w korkach. Z kolei Kia Sportage i Hyundai Tucson oferują większe nadwozia typu SUV, dzięki czemu zapewniają wyższą pozycję za kierownicą i więcej przestrzeni dla pasażerów. Należy jednak pamiętać, że większe samochody mogą generować wyższe koszty eksploatacyjne, szczególnie podczas częstej jazdy na krótkich dystansach i przy dużym obciążeniu pojazdu.",
+          "diffs": []
+        },
+        "272648-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 36,
+          "category": "unique-foreign",
+          "asr": "Podczas tegorocznych targów motoryzacyjnych Geneva International Motor Show zaprezentowano wiele interesujących rozwiązań technologicznych. Szczególną uwagę zwróciły modele Toyota Prius, Hyundai Ioniq 5 oraz Kia EV6, które wykorzystują nowoczesne układy napędowe i zaawansowane systemy wspomagania kierowcy.",
+          "diffs": []
+        },
+        "266853-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "info",
+          "asr": "Nowe akwarium potrzebuje około 4-6 tyg na tzw. dojrzewanie. W tym czasie rozwijają się bakterie nitryfikacyjne m.in. z rodzaju Nitrosomonas, które przetwarzają NH3 w NO2, a potem w NO3.",
+          "diffs": []
+        },
+        "266853-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 45,
+          "category": "qna",
+          "asr": "Woda jest już gotowa na ryby? Jeszcze nie. Woda jest już czysta, ale NO2 wynosi 0,5 mg/l. Masz w domu test kropelkowy JBL lub paskowy Tetra 6 in 1? Jeśli tak, zrób go ponownie w pt. 20.11 albo najpóźniej w sob.",
+          "diffs": []
+        },
+        "266853-3": {
+          "wer": 0.11320754716981132,
+          "cer": 0.03666666666666667,
+          "errors": 6,
+          "words": 53,
+          "category": "numbers",
+          "asr": "Polecam sklep Aqua Świat przy ul. Lednickiej 58/3 we Wrocławiu, czynny pon.-pt. 10:00-19:00, sob. 9:00-14:00, tel. 71 345 67 89 lub +48 601 234 567. Zestaw startowy 54 l kosztuje 349,99 zł, a przy przedpłacie na konto nr 12 1020 3040 0000 1020 3045 6789 12 dostaniesz 5% rabatu. Wysyłka 24/7, więcej na www.aquaswiat.pl.",
+          "diffs": [
+            [
+              "akwa",
+              "aqua"
+            ],
+            [
+              "legnickiej",
+              "lednickiej"
+            ],
+            [
+              "pn",
+              "pon"
+            ],
+            [
+              "12102030400000123456789012",
+              "1210203040000010203045678912"
+            ],
+            [
+              "akwa",
+              "aquaswiat"
+            ],
+            [
+              "swiat",
+              "∅"
+            ]
+          ]
+        },
+        "266853-4": {
+          "wer": 0.10606060606060606,
+          "cer": 0.0529595015576324,
+          "errors": 7,
+          "words": 66,
+          "category": "long",
+          "asr": "Uwaga, przy wyniku NO2 powyżej 0,3 mg/l nie dokupuj ryb. W 1 tygodniu podmieniaj codziennie około 20% wody, w 2 tygodniu co 2-3 dni, a od 3 tygodnia już tylko raz w tyk około 1/3 objętości. Ustaw grzałkę na 24-25 stopni C, a oświetlenie LED na max. 8h dziennie, bo w XCT glony to wciąż problem NR1 początkujących.",
+          "diffs": [
+            [
+              "tyg",
+              "tyk"
+            ],
+            [
+              "∅",
+              "1 na"
+            ],
+            [
+              "13",
+              "3"
+            ],
+            [
+              "celsjusza",
+              "c"
+            ],
+            [
+              "xxi",
+              "xct"
+            ],
+            [
+              "w",
+              "∅"
+            ]
+          ]
+        },
+        "266853-5": {
+          "wer": 0.1111111111111111,
+          "cer": 0.08757062146892655,
+          "errors": 7,
+          "words": 63,
+          "category": "unique-foreign",
+          "asr": "Moje top 3 akwaria dla początkujących. 1. Aquael LEDDY 60 Day & Night 54 L, 60 x 30 x 30 cm. 2. Juwel Lido 120 akwarium 120 L. 3. Dennerle Nano Cube 30 L. Do obsady polecam 10 neonków Inpaichthys innesi, 6 kirysków Corydoras spilurus i krewetki Neocaridina davidi var. Red Cherry. Filtr Aquael unimax 150, podłoże JBL Manado, nawóz Tropica Specialised Nutrition.",
+          "diffs": [
+            [
+              "ok",
+              "akwarium"
+            ],
+            [
+              "∅",
+              "nano"
+            ],
+            [
+              "nanocube",
+              "cube"
+            ],
+            [
+              "szt",
+              "∅"
+            ],
+            [
+              "innesa",
+              "inpaichthys"
+            ],
+            [
+              "paracheirodon",
+              "∅"
+            ],
+            [
+              "paleatus",
+              "spilurus"
+            ]
+          ]
+        },
+        "272663-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "info",
+          "asr": "Twoje zamówienie to cztery duże hamburgery, cztery razy średnie frytki oraz dwa duże kubki coli.",
+          "diffs": []
+        },
+        "272663-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "qna",
+          "asr": "Dostępne dodatki to bekon oraz dodatkowy ser. Czy do zamówienia dodać któryś z nich, czy może dodać oba?",
+          "diffs": []
+        },
+        "272663-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 21,
+          "category": "numbers",
+          "asr": "Razem to będzie 67,54 zł. Proszę przyłożyć kartę do terminala poniżej, a następnie podjechać do okienka nr 4.",
+          "diffs": []
+        },
+        "272663-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 30,
+          "category": "long",
+          "asr": "W menu znajdują się burgery, kebaby, dodatki, które są tańsze w zestawie z daniem głównym oraz napoje. Burgery mogą być z mięsem lub wegetariańskie, natomiast wszystkie dostępne kebaby są mięsne.",
+          "diffs": []
+        },
+        "272663-5": {
+          "wer": 0.07692307692307693,
+          "cer": 0.011764705882352941,
+          "errors": 1,
+          "words": 13,
+          "category": "unique-foreign",
+          "asr": "Dostępne sosy do: sos czosnkowy, musztarda, ketchup, sos tysiąca wysp, jalapeno oraz tzatziki.",
+          "diffs": [
+            [
+              "to",
+              "do"
+            ]
+          ]
+        },
+        "272636-1": {
+          "wer": 0.12,
+          "cer": 0.01744186046511628,
+          "errors": 3,
+          "words": 25,
+          "category": "info",
+          "asr": "Dzień dobry, z tej strony automatyczny asystent Resuracji MC Donald. Obowiązuje dzisiaj u nas specjalna oferta, jeden Heseburger gratis w zestawie powiększonym. W czym mogę służyć?",
+          "diffs": [
+            [
+              "∅",
+              "mc"
+            ],
+            [
+              "mcdonald",
+              "donald"
+            ],
+            [
+              "cheeseburger",
+              "heseburger"
+            ]
+          ]
+        },
+        "272636-2": {
+          "wer": 0.02702702702702703,
+          "cer": 0.004464285714285714,
+          "errors": 1,
+          "words": 37,
+          "category": "qna",
+          "asr": "Tak, jak najbardziej. Dostępne są u nas cztery smaki lodów: truskawkowe, śmietanowe, czekoladowe oraz karmelowe. Proszę o wybranie jednej z tej opcję, jeśli ma pani takie życzenie. Czy chciałaby pani również do loda bitą śmietanę albo posypkę?",
+          "diffs": [
+            [
+              "opcje",
+              "opcję"
+            ]
+          ]
+        },
+        "272636-3": {
+          "wer": 0.041666666666666664,
+          "cer": 0.003663003663003663,
+          "errors": 2,
+          "words": 48,
+          "category": "numbers",
+          "asr": "Jest obecnie 21 października 2028 roku. Godzina to 5:30 rano. W naszej restauracji oferowane są usługi 24/7 w trybie ASAP. Wasza wygoda i komfort są dla nas zawsze najważniejsze, oferując najlepsze oferty o każdej porze dnia. 1 2 3 najlepsze u nas przepisy. 4 5 6 dobre żarcie, dobra wieść.",
+          "diffs": [
+            [
+              "przepi",
+              "przepisy"
+            ],
+            [
+              "sy",
+              "∅"
+            ]
+          ]
+        },
+        "272636-4": {
+          "wer": 0.01680672268907563,
+          "cer": 0.0072992700729927005,
+          "errors": 2,
+          "words": 119,
+          "category": "long",
+          "asr": "Oto historia naszej sieci. KFC Corporation, ten dawniej Kentucky Fried Chicken, to amerykańska sieć barów szybkiej obsługi z siedzibą w Louisville w stanie Kentucky, założona 20 marca 1930 roku przez pułkownika Harlanda Sandersa, który opracował także zestaw przypraw wykorzystywany do pieczonych kurczaków serwowanych w KFC. Przedsiębiorstwo wchodziło w skład koncernu PepsiCo, które wydzieliło swój dział restauracyjny jako Trito Global Restaurants, który później zmienił nazwę na Yum! Brands. W logotypie firmy znajduje się portret założyciela. W Polsce pierwszy bar sieci powstał w 1993 roku w Warszawie, lecz czasami uznaje się, że pierwsza restauracja została otwarta 17 listopada 1995 w Szczecinie. Obecnie funkcjonuje 210 barów Kentucky Fried Chicken KFC, będących samodzielnymi jednostkami. Funkcjonują także lokale 2 w 1, zazwyczaj w połączeniu z Pizza Hut.",
+          "diffs": [
+            [
+              "∅",
+              "ten"
+            ],
+            [
+              "tricon",
+              "trito"
+            ]
+          ]
+        },
+        "272636-5": {
+          "wer": 0.058823529411764705,
+          "cer": 0.015151515151515152,
+          "errors": 2,
+          "words": 34,
+          "category": "unique-foreign",
+          "asr": "Podsumowując, dwa wrapy El Kurczako, jeden dodatkowo sosem barbecue, drugi z kremem brulee, jedna rolada francuska ala oui oui, do tego napój Coca-Cola oraz szatańsko dobra piña colada. Czy pańskie zamówienie się zgadza?",
+          "diffs": [
+            [
+              "barbeque",
+              "barbecue"
+            ],
+            [
+              "creme",
+              "kremem"
+            ]
+          ]
+        },
+        "272650-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twój bilet na seans został pomyślnie zarezerwowany. Kod odbioru wysłaliśmy w wiadomości SMS.",
+          "diffs": []
+        },
+        "272650-2": {
+          "wer": 0.14285714285714285,
+          "cer": 0.021739130434782608,
+          "errors": 2,
+          "words": 14,
+          "category": "qna",
+          "asr": "Czy chcesz anulować te subskrypcje i powrócić do menu głównego, czy potrzebujesz pomocy konsultanta?",
+          "diffs": [
+            [
+              "tę subskrypcję",
+              "te subskrypcje"
+            ]
+          ]
+        },
+        "272650-3": {
+          "wer": 0.06666666666666667,
+          "cer": 0.06756756756756757,
+          "errors": 1,
+          "words": 15,
+          "category": "numbers",
+          "asr": "Spotkanie z dr Kowalskim przełożono na 15.03.2026 r. o godz. 14:30 w S-204.",
+          "diffs": [
+            [
+              "drem",
+              "doktor"
+            ]
+          ]
+        },
+        "272650-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 26,
+          "category": "long",
+          "asr": "Przed rozpoczęciem procedury upewnij się, że urządzenie jest podłączone do zasilania, a następnie przytrzymaj przycisk uruchamiania przez 5 sekund, aż wskaźnik LED zacznie migać na niebiesko.",
+          "diffs": []
+        },
+        "272650-5": {
+          "wer": 0.07692307692307693,
+          "cer": 0.0410958904109589,
+          "errors": 1,
+          "words": 13,
+          "category": "unique-foreign",
+          "asr": "Nowy update aplikacji Spotlive jest już dostępny w App Store i Google Play.",
+          "diffs": [
+            [
+              "spotify",
+              "spotlive"
+            ]
+          ]
+        },
+        "276263-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 8,
+          "category": "info",
+          "asr": "Operacja zakończona sukcesem. Twoje ustawienia prywatności zostały zaktualizowane.",
+          "diffs": []
+        },
+        "276263-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 10,
+          "category": "qna",
+          "asr": "Czy chcesz zapisać zmiany przed wyjściem, czy odrzucić wprowadzane modyfikacje?",
+          "diffs": []
+        },
+        "276263-3": {
+          "wer": 0.21739130434782608,
+          "cer": 0.09615384615384616,
+          "errors": 5,
+          "words": 23,
+          "category": "numbers",
+          "asr": "Od 01/12/2026 r. wpłata w wys. 350,50 zł musi wpłynąć do godz. 12:00 pod nr konta podanym w sekcji FAQ.",
+          "diffs": [
+            [
+              "∅",
+              "01 na"
+            ],
+            [
+              "1 grudnia",
+              "12 na"
+            ],
+            [
+              "∅",
+              "i"
+            ]
+          ]
+        },
+        "276263-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "long",
+          "asr": "Gdy połączenie z serwerem zostanie zerwane, system automatycznie podejmie próbę ponownej synchronizacji danych. Pamiętaj jednak, że niestabilne łącze może wydłużyć ten proces.",
+          "diffs": []
+        },
+        "276263-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "unique-foreign",
+          "asr": "Włącz tryb Bluetooth i sparuj słuchawki z urządzeniem MacBook Pro lub iPad.",
+          "diffs": []
+        },
+        "266877-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twój bilet został zwrócony. Pieniądze wrócą na konto w ciągu kilku dni roboczych.",
+          "diffs": []
+        },
+        "266877-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "qna",
+          "asr": "Na którym peronie stoi pociąg do Gdyni Głównej? Pociąg stoi przy peronie drugim, przy torze czwartym. Czy mam przypomnieć ci o odjeździe?",
+          "diffs": []
+        },
+        "266877-3": {
+          "wer": 0.08571428571428572,
+          "cer": 0.0481283422459893,
+          "errors": 3,
+          "words": 35,
+          "category": "numbers",
+          "asr": "Pociąg TLK 123 relacji Kędzierzyn-Koźle - Rzeszów Pł u odjedzie 28.10.2026 r. o godz. 23:15 z peronu 2, tor 4. Opłata manipulacyjna wynosi 15% ceny biletu, tj. 9,45 zł.",
+          "diffs": [
+            [
+              "numer",
+              "∅"
+            ],
+            [
+              "∅",
+              "pł"
+            ],
+            [
+              "gł",
+              "u"
+            ]
+          ]
+        },
+        "266877-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 43,
+          "category": "long",
+          "asr": "Jeśli pierwszy pociąg spóźni się o więcej niż 20 minut, nie zdążysz na przesiadkę w Łodzi Fabrycznej, dlatego proponuję wcześniejsze połączenie, które dojeżdża pół godziny przed planowanym odjazdem, albo bezpłatną zmianę biletu na późniejszy pociąg, o ile zrobisz to przed odjazdem pierwszego pociągu.",
+          "diffs": []
+        },
+        "266877-5": {
+          "wer": 0.06451612903225806,
+          "cer": 0.0058823529411764705,
+          "errors": 2,
+          "words": 31,
+          "category": "unique-foreign",
+          "asr": "Bilet na Pendolino z Katowic do Jeleniej Góry zapłacisz w aplikacji przez Google Pay albo BLIK, a potwierdzenie wyślę na twój e-mail. Uwaga: W wagonie nr 6 nie działa WiFi.",
+          "diffs": [
+            [
+              "wi",
+              "wifi"
+            ],
+            [
+              "fi",
+              "∅"
+            ]
+          ]
+        },
+        "272974-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twoja karta została tymczasowo zablokowana. Odblokujesz ją w aplikacji mobilnej w zakładce karty.",
+          "diffs": []
+        },
+        "272974-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "qna",
+          "asr": "Czy na pewno chcesz anulować to zlecenie stałe? Tej operacji nie da się cofnąć. Odpowiedz tak albo nie.",
+          "diffs": []
+        },
+        "272974-3": {
+          "wer": 0.1,
+          "cer": 0.038461538461538464,
+          "errors": 3,
+          "words": 30,
+          "category": "numbers",
+          "asr": "Rata kredytu wynosi 1287,34 zł, a RSO to 9,87%. Najwyższa spłata przypada 10.01.2027 E. Twój kod BIG 482913 jest ważny przez 2 min.",
+          "diffs": [
+            [
+              "rrso",
+              "rso"
+            ],
+            [
+              "najbliższa",
+              "najwyższa"
+            ],
+            [
+              "blik",
+              "big"
+            ]
+          ]
+        },
+        "272974-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 37,
+          "category": "long",
+          "asr": "Aby zwiększyć limit transakcji internetowych, zaloguj się do bankowości elektronicznej, przejdź do ustawień karty i wpisz nową kwotę, a potem potwierdź zmianę w aplikacji, ponieważ ze względów bezpieczeństwa nie możemy zrobić tego za ciebie podczas tej rozmowy.",
+          "diffs": []
+        },
+        "272974-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 30,
+          "category": "unique-foreign",
+          "asr": "Do karty możesz dodać Apple Pay lub Google Pay, a płatności zbliżeniowe działają też w zegarkach Garmin i Fitbit. Przelew do Revoluta albo na PayPala wyślesz jako SEPA lub SWIFT.",
+          "diffs": []
+        },
+        "273185-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Państwa rezerwacja na 19 listopada została przyjęta. Proszę przybyć przed godziną 12:00.",
+          "diffs": []
+        },
+        "273185-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "qna",
+          "asr": "Przepraszam najmocniej, nie usłyszałem. Chcą państwo pokój czteroosobowy na tydzień zaczynając od 18 listopada? Niestety takowych już nie mamy, ale mogę zaoferować dwa pokojowe dwuosobowe obok siebie. Będzie to państwu odpowiadać?",
+          "diffs": []
+        },
+        "273185-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "numbers",
+          "asr": "Dzień dobry, czy państwa hotel obsługuje zameldowanie w godzinach popołudniowych? Bylibyśmy w stanie dotrzeć dopiero w okolicach 16:30 plus minus te 15 minut.",
+          "diffs": []
+        },
+        "273185-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 54,
+          "category": "long",
+          "asr": "Droga pani, pełna karta alergenów jest dostępna na stronie naszej restauracji, jak i dostępna bezpośrednio kelnerów. Powinna być dostępna bezpośrednio z zakładki restauracja na stronie hotelu. Jeżeli chodzi o zamienniki, to w miarę możliwości kucharze po konsultacji z klientami starają się dostosować danie pod ich potrzeby, czy to poprzez wyciągnięcie składników, czy zamianę właśnie.",
+          "diffs": []
+        },
+        "273185-5": {
+          "wer": 0.05263157894736842,
+          "cer": 0.03125,
+          "errors": 2,
+          "words": 38,
+          "category": "unique-foreign",
+          "asr": "Jeżeli chodzi o dojazd z lotniska, to możemy państwu zaproponować szutle bezpośrednio do hotelu. Monitorujemy na bieżąco loty Ryanair i podstawimy transport tak, żeby państwo nie musieli czekać na pick-up. Pokój prezydencki będzie gotowy na państwa przybycie.",
+          "diffs": [
+            [
+              "shuttle",
+              "szutle"
+            ],
+            [
+              "presidential",
+              "prezydencki"
+            ]
+          ]
+        },
+        "272691-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 11,
+          "category": "info",
+          "asr": "Witamy w hotelu Gwiazda Morza. Śniadanie serwujemy od 7:00 do 10:00.",
+          "diffs": []
+        },
+        "272691-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "qna",
+          "asr": "Czy w pakiecie all inclusive są napoje alkoholowe? Tak, są dostępne w barze głównym od 10:00 do 23:00.",
+          "diffs": []
+        },
+        "272691-3": {
+          "wer": 0.027777777777777776,
+          "cer": 0.005319148936170213,
+          "errors": 1,
+          "words": 36,
+          "category": "numbers",
+          "asr": "Państwa pobyt potrwa od 15.07.2026 do 22.07.2026, a w pokoju nr 24 można się zameldować już od godz. 14:00. Całkowity koszt wynosi 3450 zł i cieszymy się, że wybrali państwo właśnie nas.",
+          "diffs": [
+            [
+              "214",
+              "24"
+            ]
+          ]
+        },
+        "272691-4": {
+          "wer": 0.028169014084507043,
+          "cer": 0.006550218340611353,
+          "errors": 2,
+          "words": 71,
+          "category": "long",
+          "asr": "Jeśli chcą państwo skorzystać z pakietu all inclusive, wystarczy odebrać opaskę w recepcji, a wtedy posiłki i napoje będą dostępne przez cały dzień. Śniadania, obiady i kolację podajemy w restauracji głównej, natomiast przekąski i lody czekają przy basenie. Napoje bezalkoholowe są dostępne bez ograniczeń. Alkohol serwujemy od 10:00 do 23:00. Gdyby opaska została zgubiona, prosimy o kontakt z recepcją, aby wydać nową. Życzymy państwu udanego wypoczynku w hotelu Gwiazda Morza.",
+          "diffs": [
+            [
+              "kolacje",
+              "kolację"
+            ],
+            [
+              "a",
+              "∅"
+            ]
+          ]
+        },
+        "272691-5": {
+          "wer": 0.023255813953488372,
+          "cer": 0.015625,
+          "errors": 1,
+          "words": 43,
+          "category": "unique-foreign",
+          "asr": "Zapraszamy do beach baru na drinka, a po nim do strefy spa and wellness w hotelu Gwiazda Morza. Wieczorem polecamy muzykę na żywo przy basenie oraz kolację w restauracji à la carte. Wszystkie atrakcje są w cenie pakietu all inclusive, więc wystarczy pokazać opaskę.",
+          "diffs": [
+            [
+              "∅",
+              "and"
+            ]
+          ]
+        },
+        "264463-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 20,
+          "category": "info",
+          "asr": "Znalazłem cztery zamienniki filtra kabinowego pasujące do twojego samochodu. Dwa z nich są dostępne od ręki w magazynie we Wrocławiu.",
+          "diffs": []
+        },
+        "264463-2": {
+          "wer": 0.034482758620689655,
+          "cer": 0.005747126436781609,
+          "errors": 1,
+          "words": 29,
+          "category": "qna",
+          "asr": "Czy szukasz klocków hamulcowych na przednią czy na tylną oś? Na przednią. W takim razie podaj jeszcze rok produkcji, bo w Toyocie Corolli średnica tarczy zależy od wersji silnika.",
+          "diffs": [
+            [
+              "tarcz",
+              "tarczy"
+            ]
+          ]
+        },
+        "264463-3": {
+          "wer": 0.09302325581395349,
+          "cer": 0.05660377358490566,
+          "errors": 4,
+          "words": 43,
+          "category": "numbers",
+          "asr": "Filtr kabinowy NR KAT 8713950100 kosztuje 89,90 zł netto, czyli 110,58 zł z pałaty. Na stanie jest 14 szt, a zamówienie złożone do godz. 15:30 wyślemy jeszcze dziś 13/11/2026 r. z dostawą w ciągu 24 h.",
+          "diffs": [
+            [
+              "vat",
+              "pałaty"
+            ],
+            [
+              "∅",
+              "na 11"
+            ],
+            [
+              "listopada",
+              "na"
+            ]
+          ]
+        },
+        "264463-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 54,
+          "category": "long",
+          "asr": "Ponieważ oryginalne tarcze hamulcowe do Lexusa RX 450h są chwilowo niedostępne w magazynie centralnym, mogę zaproponować zamiennik renomowanego producenta, który spełnia te same normy, albo zamówić część oryginalną z dostawą w ciągu 5 dni roboczych, przy czym w obu przypadkach warto od razu wymienić także klocki, żeby cały układ hamulcowy zużywał się równomiernie.",
+          "diffs": []
+        },
+        "264463-5": {
+          "wer": 0.023809523809523808,
+          "cer": 0.008298755186721992,
+          "errors": 1,
+          "words": 42,
+          "category": "unique-foreign",
+          "asr": "Do Toyoty RAV4 Hybrid mamy oryginalne części Toyota Genuine Parts, a z zamienników klocki Brembo XTRA i tarcze ATE PowerDisc. Filtry do Lexusa IS 250 h znajdziesz w ofercie MANN-FILTER, Bosch i Denso, a paczkę odbierzesz w punkcie DPD PickUp.",
+          "diffs": [
+            [
+              "ux",
+              "is"
+            ]
+          ]
+        },
+        "272642-1": {
+          "wer": 0.05,
+          "cer": 0.007633587786259542,
+          "errors": 1,
+          "words": 20,
+          "category": "info",
+          "asr": "Znalazłam 12 przepisów na szarlotkę. Najwyżej oceniany z nich wymaga godziny pieczenia i dziewięciu składników. Przeczytam teraz nazwy pierwszych trzech wyników.",
+          "diffs": [
+            [
+              "znalazłem",
+              "znalazłam"
+            ]
+          ]
+        },
+        "272642-2": {
+          "wer": 0.04,
+          "cer": 0.020134228187919462,
+          "errors": 1,
+          "words": 25,
+          "category": "qna",
+          "asr": "Ile mi potrzeba cukru do tego ciasta? Do ciasta potrzebujesz 150 g cukru, a do kruszonki dodatkowo 50 g. Czy mam przeczytać jeszcze raz pozostałe składniki?",
+          "diffs": [
+            [
+              "∅",
+              "mi"
+            ]
+          ]
+        },
+        "272642-3": {
+          "wer": 0.045454545454545456,
+          "cer": 0.04888888888888889,
+          "errors": 2,
+          "words": 44,
+          "category": "numbers",
+          "asr": "Ciasto piecz około 50 min w temp. 175 stopni C, a po wyjęciu z piekarnika zostaw je w formie na około 15 min. Do wykonania potrzebujesz tortownicy o średnicy 26 cm, 4 jaj, 250 g mąki i 1,5 wrzeczki proszku do pieczenia.",
+          "diffs": [
+            [
+              "celsjusza",
+              "c"
+            ],
+            [
+              "łyżeczki",
+              "wrzeczki"
+            ]
+          ]
+        },
+        "272642-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 39,
+          "category": "long",
+          "asr": "Znalazłem kilka przepisów, które pasują do składników, jakie masz w lodówce, ale tylko dwa z nich można przygotować w mniej niż 30 minut, więc jeśli zależy ci na czasie, zacznijmy od zapiekanki ze szpinakiem, a pozostałe zachowam na później.",
+          "diffs": []
+        },
+        "272642-5": {
+          "wer": 0.06060606060606061,
+          "cer": 0.0045871559633027525,
+          "errors": 2,
+          "words": 33,
+          "category": "unique-foreign",
+          "asr": "Znalazłem przepis na ciasto Sacher torte z Wiednia oraz na tiramisu z mascarpone z Wenecji. Wiedeńska wersja wymaga czekolady Callebaut i dżemu morelowego, a włoski deser kawy espresso i likieru marsala. Który mam otworzyć?",
+          "diffs": [
+            [
+              "∅",
+              "sacher"
+            ],
+            [
+              "sachertorte",
+              "torte"
+            ]
+          ]
+        },
+        "272674-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "info",
+          "asr": "Usmaż placki na złoto i podaj ze śmietaną lub ulubionym sosem na pyszny obiad.",
+          "diffs": []
+        },
+        "272674-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "qna",
+          "asr": "Czy danie, które chcesz przyrządzić może zawierać mięso, czy interesuje cię wersja wegetariańska?",
+          "diffs": []
+        },
+        "272674-3": {
+          "wer": 0.06521739130434782,
+          "cer": 0.08540925266903915,
+          "errors": 3,
+          "words": 46,
+          "category": "numbers",
+          "asr": "Brytfannę z gęsią wstaw do dobrze nagrzanego piekarnika. Piecz ją przez 25 minut w 220 stopni C. Następnie, bez wyjmowania naczynia, zmniejsz temperaturę do 150 stopni C i piecz przez 3 godziny. Na koniec obniż temperaturę do 130 stopni C i piecz jeszcze przez 40 minut.",
+          "diffs": [
+            [
+              "celsjusza",
+              "c"
+            ],
+            [
+              "celsjusza",
+              "c"
+            ],
+            [
+              "celsjusza",
+              "c"
+            ]
+          ]
+        },
+        "272674-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 133,
+          "category": "long",
+          "asr": "Rozpocznij od starannego opłukania świeżych warzyw pod bieżącą wodą, a następnie osusz je delikatnie papierowym ręcznikiem, aby podczas smażenia nie pryskały rozgrzanym tłuszczem. Kiedy na szerokiej patelni o grubym dnie rozgrzeje się aromatyczny olej, wrzuć drobno posiekaną cebulę i smaż ją powoli na niewielkim ogniu, dopóki nie stanie się całkowicie szklista i nie uwolni swojego naturalnego, słodkiego aromatu. Do tak przygotowanej bazy dodaj pokrojone w równą kostkę warzywa korzeniowe, pamiętając nieustannie o tym, by regularnie mieszać całość drewnianą łyżką, co pozwoli uniknąć przywierania składników do dna i zapewni ich równomierne podsmażenie. Następnie, gdy wszystkie elementy zaczną delikatnie mięknąć i puszczać soki, oprósz je świeżo rozgniecionym w moździerzu pieprzem oraz hojną szczyptą suszonych ziół, po czym zalej wszystko jasnym bulionem, przykrywając naczynie dopasowaną pokrywką, by zapachy mogły się dokładnie przeniknąć w trakcie niespiesznego duszenia.",
+          "diffs": []
+        },
+        "272674-5": {
+          "wer": 0.04838709677419355,
+          "cer": 0.007389162561576354,
+          "errors": 3,
+          "words": 62,
+          "category": "unique-foreign",
+          "asr": "Marynowane jajka ajitsuke tamago ajitama najczęściej podaje się jako dodatek do ramenu, gdzie ich kremowe żółtko i umami z marynaty wzbogacają smak zupy. Oprócz ramenu często są wykorzystywane w japońskiej donburi, miski ryżowe z mięsem lub warzywami oraz jako przekąska do piwa lub do sake. Mogą być również składnikiem bento japońskich lunch boxów lub dodatkiem do sałatek i onigiri, ryżowych kulek czy stożków.",
+          "diffs": [
+            [
+              "japońskich",
+              "japońskiej"
+            ],
+            [
+              "∅",
+              "lunch"
+            ],
+            [
+              "lunchboxów",
+              "boxów"
+            ]
+          ]
+        },
+        "272688-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 10,
+          "category": "info",
+          "asr": "Uwaga, wybrana płyta główna nie jest zgodna z tym procesorem.",
+          "diffs": []
+        },
+        "272688-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "qna",
+          "asr": "Czy na pewno chcesz usunąć kartę graficzną z koszyka? Produkt został usunięty z twojego koszyka.",
+          "diffs": []
+        },
+        "272688-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 6,
+          "category": "numbers",
+          "asr": "Cena tego zestawu wynosi 4999 zł.",
+          "diffs": []
+        },
+        "272688-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 26,
+          "category": "long",
+          "asr": "Wybrana przez ciebie płyta główna obsługuje tylko pamięci DDR4, dlatego wybrane moduły DDR5 nie będą z nią kompatybilne, w konsekwencji czego nie będą działać.",
+          "diffs": []
+        },
+        "272688-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "unique-foreign",
+          "asr": "Płyta główna Gigabyte X570 AORUS Elite obsługuje standard PCI Express 4 generacji.",
+          "diffs": []
+        },
+        "294863-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "info",
+          "asr": "Winda w budynku C13 jest dziś nieczynna. Skorzystaj z podjazdu od strony parkingu.",
+          "diffs": []
+        },
+        "294863-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "qna",
+          "asr": "Czy w budynku D20 działa winda? Tak, winda działa, a wejście bez progów znajduje się od strony głównej.",
+          "diffs": []
+        },
+        "294863-3": {
+          "wer": 0.26666666666666666,
+          "cer": 0.07142857142857142,
+          "errors": 4,
+          "words": 15,
+          "category": "numbers",
+          "asr": "Zgłoszenie nr 10245 przyjęte 12.11.2026 R OGC 14:30. Naprawa potrwa około 3 dni.",
+          "diffs": [
+            [
+              "1245 przyjęto",
+              "10245 przyjęte"
+            ],
+            [
+              "o",
+              "ogc"
+            ],
+            [
+              "godz",
+              "∅"
+            ]
+          ]
+        },
+        "294863-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "long",
+          "asr": "Jeżeli poruszasz się na wózku i chcesz dostać się do biblioteki, wybierz wejście od ulicy Wybrzeże Wyspiańskiego, ponieważ przy głównym wejściu trwa remont.",
+          "diffs": []
+        },
+        "294863-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 24,
+          "category": "unique-foreign",
+          "asr": "Połącz się z siecią eduroam, otwórz Google Maps i sprawdź trasę do budynku Politechniki Wrocławskiej przy placu Grunwaldzkim. Swój feedback możesz wysłać przez chatbota.",
+          "diffs": []
+        },
+        "272669-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 11,
+          "category": "info",
+          "asr": "Wizyta została zapisana. Sprawdź podsumowanie przed dodaniem go do dokumentacji pacjenta.",
+          "diffs": []
+        },
+        "272669-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 10,
+          "category": "qna",
+          "asr": "Od kiedy pojawia się kaszel? Od ubiegłego piątku, głównie wieczorem.",
+          "diffs": []
+        },
+        "272669-3": {
+          "wer": 0.14285714285714285,
+          "cer": 0.1282051282051282,
+          "errors": 2,
+          "words": 14,
+          "category": "numbers",
+          "asr": "Temperatura wynosi 38,2 stopnia. Objawy zaczęły się 12 listopada o godzinie 6:30.",
+          "diffs": [
+            [
+              "i 210",
+              "przecinek 2"
+            ]
+          ]
+        },
+        "272669-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 30,
+          "category": "long",
+          "asr": "Pacjentka zgłasza okresowe zawroty głowy, które pojawiają się po szybkim wstaniu z łóżka, trwają zwykle kilkanaście sekund i ustępują samoistnie. Lekarz uzupełnia wywiad o przyjmowane leki oraz okoliczności występowania objawów.",
+          "diffs": []
+        },
+        "272669-5": {
+          "wer": 0.08,
+          "cer": 0.045454545454545456,
+          "errors": 2,
+          "words": 25,
+          "category": "unique-foreign",
+          "asr": "W systemie metnotę zapisano, że pacjentka wykonała badanie wymazu w centrum Diagnostyka Plus. Do dokumentacji dołączono plik PDF z wynikiem oraz notatkę dotyczącą konsultacji online.",
+          "diffs": [
+            [
+              "mednote",
+              "metnotę"
+            ],
+            [
+              "usg",
+              "wymazu"
+            ]
+          ]
+        },
+        "272683-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "info",
+          "asr": "Bateria we wkrętarce jest w pełni naładowana i gotowa do pracy. Uwaga, lutownica osiągnęła już maksymalną temperaturę. Oświetlenie nad stołem warsztatowym zostało włączone.",
+          "diffs": []
+        },
+        "272683-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy na pewno odłączyłeś zasilanie w skrzynce bezpieczników przed demontażem gniazdka? Tak, obwód jest całkowicie odcięty, ale dla pewności sprawdź jeszcze napięcie próbnikiem.",
+          "diffs": []
+        },
+        "272683-3": {
+          "wer": 0.05714285714285714,
+          "cer": 0.027149321266968326,
+          "errors": 2,
+          "words": 35,
+          "category": "numbers",
+          "asr": "Do montażu półki potrzebujesz dokładnie 12 wkrętów o wymiarach 4,5 x 60 mm oraz wiertła nr 8. Przegląd gwarancyjny szifierki zaplanowano na 15.05.2026 o 14:30 w autoryzowanym serwisie przy ul. Przemysłowej.",
+          "diffs": [
+            [
+              "szlifierki",
+              "szifierki"
+            ],
+            [
+              "godz",
+              "∅"
+            ]
+          ]
+        },
+        "272683-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 32,
+          "category": "long",
+          "asr": "Zanim przystąpisz do nakładania drugiej warstwy lakieru bezbarwnego, upewnij się, że poprzednia powłoka całkowicie wyschła, a następnie delikatnie zmatuj powierzchnię drobnoziarnistym papierem ściernym, co zapewni znacznie lepszą przyczepność i gładkie wykończenie drewna.",
+          "diffs": []
+        },
+        "272683-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "unique-foreign",
+          "asr": "Wyszukałem w bazie instrukcję obsługi wyrzynarki Bosch PST 900 PEL oraz zamiennik akumulatora do wkrętarki Makita. Pamiętaj, aby przed cięciem płyty MDF założyć okulary ochronne i włączyć system odpylania Dust Control.",
+          "diffs": []
+        },
+        "294696-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 26,
+          "category": "info",
+          "asr": "Dziękuję za dołączenie do rozmowy. Nasze spotkanie potrwa około 20 minut. Na początku zadam kilka pytań dotyczących twojego doświadczenia, a następnie przejdziemy do krótkiego zadania praktycznego.",
+          "diffs": []
+        },
+        "294696-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "qna",
+          "asr": "Co skłoniło cię do aplikowania na to stanowisko? Czy jest coś szczególnego w naszej firmie, co zwróciło twoją uwagę?",
+          "diffs": []
+        },
+        "294696-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 34,
+          "category": "numbers",
+          "asr": "W ogłoszeniu o pracę wskazaliśmy wynagrodzenie w przedziale od 6500 do 8500 zł brutto. Praca odbywa się od poniedziałku do piątku w godzinach od 8:00 do 16:00. Czy takie warunki są dla ciebie odpowiednie?",
+          "diffs": []
+        },
+        "294696-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "long",
+          "asr": "Na tym stanowisku szczególnie ważna jest umiejętność pracy zespołowej, samodzielnego rozwiązywania problemów oraz dobrej organizacji czasu. Wyobraźmy sobie sytuację, w której otrzymuje pani kilka pilnych zadań jednocześnie, a termin realizacji jednego z nich upływa już następnego dnia. Jak ustaliłaby pani priorytety i poradziła sobie z taką sytuacją?",
+          "diffs": []
+        },
+        "294696-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "unique-foreign",
+          "asr": "Wspomniała pani o znajomości języka angielskiego na poziomie B2 oraz doświadczeniu w pracy z technologiami Flutter, Dart i GitHub. To bardzo interesujące. Proszę sobie wyobrazić, że podczas rozmowy rekrutacyjnej otrzymuje pani pytanie w języku angielskim: \"Why should we hire you?\". Jak odpowiedziałaby pani na to pytanie?",
+          "diffs": []
+        },
+        "272753-1": {
+          "wer": 0.07692307692307693,
+          "cer": 0.010869565217391304,
+          "errors": 1,
+          "words": 13,
+          "category": "info",
+          "asr": "Uwaga, kijalnia wód mineralnych będzie jutro nieczynna ze względu na trwające prace remontowe.",
+          "diffs": [
+            [
+              "pijalnia",
+              "kijalnia"
+            ]
+          ]
+        },
+        "272753-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "qna",
+          "asr": "Jakie interesują pana sporty zimowe? Rozumiem. W okolicy znajduje się sześć tras narciarskich o różnych długościach i poziomach trudności.",
+          "diffs": []
+        },
+        "272753-3": {
+          "wer": 0.045454545454545456,
+          "cer": 0.006756756756756757,
+          "errors": 1,
+          "words": 22,
+          "category": "numbers",
+          "asr": "W piątek 13 listopada o godzinie 19:00 odbędzie się koncert relaksacyjny, na który zapraszamy wszystkich gości. Rezerwacje można złożyć pod numerem 799267267.",
+          "diffs": [
+            [
+              "rezerwację",
+              "rezerwacje"
+            ]
+          ]
+        },
+        "272753-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 34,
+          "category": "long",
+          "asr": "Szlak jest obecnie remontowany, przez co jest wyłączony z ruchu, natomiast kolejka gondolowa obecnie nie działa ze względu na trudne warunki pogodowe, dlatego dotarcie na szczyt nie jest obecnie możliwe w tak krótkim czasie.",
+          "diffs": []
+        },
+        "272753-5": {
+          "wer": 0.1,
+          "cer": 0.02127659574468085,
+          "errors": 2,
+          "words": 20,
+          "category": "unique-foreign",
+          "asr": "W restauracji Vingula Franca odbędzie się dzisiaj wieczór włoski. Serwowane będzie penne all'arrabiata, lasagne bolognese i gnocchi alla romana.",
+          "diffs": [
+            [
+              "lingua",
+              "vingula"
+            ],
+            [
+              "arrabbiata",
+              "arrabiata"
+            ]
+          ]
+        },
+        "272995-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 21,
+          "category": "info",
+          "asr": "Pociąg InterCity Sobieski do Krakowa Głównego odjedzie z peronu 3 przy torze 5. Uwaga, pociąg jest opóźniony o około 20 minut.",
+          "diffs": []
+        },
+        "272995-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy chcesz kupić bilet w obie strony? W drodze powrotnej zostały wolne miejsca tylko w wagonie z przedziałami. Czy taka opcja ci odpowiada?",
+          "diffs": []
+        },
+        "272995-3": {
+          "wer": 0.0967741935483871,
+          "cer": 0.04794520547945205,
+          "errors": 3,
+          "words": 31,
+          "category": "numbers",
+          "asr": "Bilet normalny na trasie Wrocław G Gdańsk G kosztuje 189,50 zł. Odjazd 23.12.2026 r. o 6:47, przyjazd o 13:05, czas podróży około 6 h 18 min.",
+          "diffs": [
+            [
+              "gł",
+              "g"
+            ],
+            [
+              "gł",
+              "g"
+            ],
+            [
+              "godz",
+              "∅"
+            ]
+          ]
+        },
+        "272995-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "long",
+          "asr": "Jeżeli przesiadka w Poznaniu okaże się za krótka, bo pierwszy pociąg przyjedzie z opóźnieniem, twój bilet zachowa ważność na następne połączenie tego samego przewoźnika, ale musisz zgłosić to konduktorowi zanim wsiądziesz do pociągu.",
+          "diffs": []
+        },
+        "272995-5": {
+          "wer": 0.06896551724137931,
+          "cer": 0.020512820512820513,
+          "errors": 2,
+          "words": 29,
+          "category": "unique-foreign",
+          "asr": "Na Lotnisko Chopina dojedziesz linią S2 Szybkiej Kolei Miejskiej. Jeśli lecisz Ryanair-em albo Wizz Air-em z Modlina, wybierz shuttle bus spod dworca Warszawa Zachodnia lub pociąg Kolei Mazowieckich.",
+          "diffs": [
+            [
+              "ryanairem",
+              "ryanair"
+            ],
+            [
+              "airem",
+              "air"
+            ]
+          ]
+        },
+        "266539-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "info",
+          "asr": "Pociąg do Opola Głównego odjedzie zgodnie z rozkładem. Prosimy o zachowanie ostrożności przy wsiadaniu.",
+          "diffs": []
+        },
+        "266539-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy pociąg do Krakowa o 16:20 jest opóźniony? Tak, opóźnienie wynosi około 10 minut. Czy chcesz dostać powiadomienie, gdy pociąg wjedzie na stację?",
+          "diffs": []
+        },
+        "266539-3": {
+          "wer": 0.2222222222222222,
+          "cer": 0.1360544217687075,
+          "errors": 8,
+          "words": 36,
+          "category": "numbers",
+          "asr": "bilety ulgowe 37% na IC 148 Wrocław G, Warszawa Cent, 15.11.2026 RODI, 7,55 VAT, 3 M, 42 i 43, do zapłaty, 2 razy 64,26 zł = 128,52 zł",
+          "diffs": [
+            [
+              "gł",
+              "g"
+            ],
+            [
+              "centr",
+              "cent"
+            ],
+            [
+              "∅",
+              "rodi 7"
+            ],
+            [
+              "odj 755 wag",
+              "przecinek 55 vat"
+            ],
+            [
+              "na",
+              "razy"
+            ]
+          ]
+        },
+        "266539-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "long",
+          "asr": "Najbliższy pociąg z Wrocławia Głównego do Poznania Głównego odjeżdża za kwadrans, ale ponieważ jest już prawie pełny, a kolejne połączenie jedzie tylko 12 minut dłużej i ma jeszcze wolne miejsca przy oknie, proponuję wybrać ten drugi pociąg, chyba że zależy ci na jak najszybszym dotarciu na miejsce.",
+          "diffs": []
+        },
+        "266539-5": {
+          "wer": 0.13793103448275862,
+          "cer": 0.10666666666666667,
+          "errors": 4,
+          "words": 29,
+          "category": "unique-foreign",
+          "asr": "Ekspres Intercity Premium do Gdańska Głównego ma wagon z menu à la carte, a w sobotę czeka na ciebie szutre do hotelu. Nie zapomnij o check-inie online.",
+          "diffs": [
+            [
+              "express",
+              "ekspres"
+            ],
+            [
+              "wars",
+              "∅"
+            ],
+            [
+              "sopocie",
+              "sob"
+            ],
+            [
+              "shuttle",
+              "szutre"
+            ]
+          ]
+        },
+        "272726-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "info",
+          "asr": "Znalazłem trzy modele, które spełniają twoje kryteria. Wyniki posortowałem od najtańszego. Uwaga, jeden z nich jest dostępny od ręki.",
+          "diffs": []
+        },
+        "272726-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 28,
+          "category": "qna",
+          "asr": "Czy wolisz napęd hybrydowy czy w pełni elektryczny? Jeśli jeździsz głównie po mieście, polecam hybrydę, bo nie musisz jej ładować z gniazdka. A może planujesz też dłuższe trasy?",
+          "diffs": []
+        },
+        "272726-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "numbers",
+          "asr": "Toyota Corolla 1.8 Hybrid z 2024 r. kosztuje 129 900 zł i spala średnio 4,5 l/100 km. Jazdę próbną możesz umówić na 15.12 o godz. 10:30 w salonie przy ul. Legnickiej 52.",
+          "diffs": []
+        },
+        "272726-4": {
+          "wer": 0.03773584905660377,
+          "cer": 0.00906344410876133,
+          "errors": 2,
+          "words": 53,
+          "category": "long",
+          "asr": "Biorąc pod uwagę twój budżet, to, że często wozisz dzieci oraz to, że w weekendy wyjeżdżasz poza miasto, najlepszym wyborem wydaje się kompaktowe SUV-a z automatyczną skrzynią biegów, który ma pojemny bagażnik, niskie spalanie i dobre wyniki w testach bezpieczeństwa, choć warto też porównać go z kombi, które zwykle jest tańsze w utrzymaniu.",
+          "diffs": [
+            [
+              "kompaktowy",
+              "kompaktowe"
+            ],
+            [
+              "∅",
+              "a"
+            ]
+          ]
+        },
+        "272726-5": {
+          "wer": 0.05714285714285714,
+          "cer": 0.04245283018867924,
+          "errors": 2,
+          "words": 35,
+          "category": "unique-foreign",
+          "asr": "Peugeot 3008 ma i kokpit, a Hyundai Tucson obsługuje Apple CarPlay i Android Auto. Jeśli zależy ci na komforcie, sprawdź też Volkswagena Tiguana z pakietem R-Line albo Skodę Kodiaq w wersji Laurin & Klement.",
+          "diffs": [
+            [
+              "kokpit",
+              "∅"
+            ],
+            [
+              "cockpit",
+              "kokpit"
+            ]
+          ]
+        },
+        "276264-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 9,
+          "category": "info",
+          "asr": "Rozpoczynamy nagrywanie wizyty. Możesz teraz opisać główny problem pacjenta.",
+          "diffs": []
+        },
+        "276264-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "qna",
+          "asr": "Czy odczuwa pan ból podczas chodzenia? Tak, najbardziej boli mnie prawe kolano.",
+          "diffs": []
+        },
+        "276264-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "numbers",
+          "asr": "Pacjent przyjmuje lek dwa razy dziennie o 8:00 rano i o 20:00. Kontrola została zaplanowana na 24 listopada 2026 roku.",
+          "diffs": []
+        },
+        "276264-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "long",
+          "asr": "Od około 3 tygodni pacjent odczuwa narastające zmęczenie, które nasila się po południu, a ponieważ ostatnio zmienił godziny pracy i śpi krócej niż zwykle, lekarz dopytuje o sen, dietę oraz inne objawy towarzyszące.",
+          "diffs": []
+        },
+        "276264-5": {
+          "wer": 0.041666666666666664,
+          "cer": 0.006060606060606061,
+          "errors": 1,
+          "words": 24,
+          "category": "unique-foreign",
+          "asr": "Pacjent przyniósł wynik badania z placówki Medicover przy ulicy Grunwaldzkiej. W dokumentacji zapisano nazwę leku Xarelto oraz skróty EKG, a lekarz otworzył system e-recepta.",
+          "diffs": [
+            [
+              "skrót",
+              "skróty"
+            ]
+          ]
+        },
+        "294861-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Uwaga, podjazd przy wejściu do budynku B4 jest oblodzony. Zachowaj ostrożność.",
+          "diffs": []
+        },
+        "294861-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "qna",
+          "asr": "Czy mogę zgłosić problem anonimowo? Oczywiście, wystarczy, że nie podasz swojego imienia ani numeru indeksu.",
+          "diffs": []
+        },
+        "294861-3": {
+          "wer": 0.06896551724137931,
+          "cer": 0.04929577464788732,
+          "errors": 2,
+          "words": 29,
+          "category": "numbers",
+          "asr": "Od 1 grudnia do 6 stycznia winda w budynku C6 będzie czynna tylko w godz. 8:00-16:00, tj. przez 8 godzin dziennie. Awarie zgłaszaj pod NRF 4521.",
+          "diffs": [
+            [
+              "numer",
+              "nrf"
+            ],
+            [
+              "wew",
+              "∅"
+            ]
+          ]
+        },
+        "294861-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 36,
+          "category": "long",
+          "asr": "Gdy powiesz \"Zgłoś problem\", asystent zapyta, w którym budynku się znajdujesz, czego dotyczy usterka i czy jest pilna, a następnie po twoim potwierdzeniu przekaże zgłoszenie do działu technicznego, który zwykle odpowiada w ciągu dwóch dni roboczych.",
+          "diffs": []
+        },
+        "294861-5": {
+          "wer": 0.04,
+          "cer": 0.007462686567164179,
+          "errors": 1,
+          "words": 25,
+          "category": "unique-foreign",
+          "asr": "Przy wejściu do GoCentrum stoi food truck, a obok jest parking dla hulajnóg Bolt i Lime. Dojazd tramwajem z dworca głównego zajmuje około 20 minut.",
+          "diffs": [
+            [
+              "geocentrum",
+              "gocentrum"
+            ]
+          ]
+        }
+      },
+      "top_diffs": [
+        [
+          [
+            "celsjusza",
+            "c"
+          ],
+          5
+        ],
+        [
+          [
+            "godz",
+            "∅"
+          ],
+          4
+        ],
+        [
+          [
+            "gł",
+            "g"
+          ],
+          3
+        ],
+        [
+          [
+            "express",
+            "ekspres"
+          ],
+          2
+        ],
+        [
+          [
+            "w",
+            "∅"
+          ],
+          2
+        ],
+        [
+          [
+            "zsynchronizuje",
+            "synchronizuje"
+          ],
+          1
+        ],
+        [
+          [
+            "active",
+            "aktywnego"
+          ],
+          1
+        ],
+        [
+          [
+            "∅",
+            "acer"
+          ],
+          1
+        ],
+        [
+          [
+            "rog",
+            "lg"
+          ],
+          1
+        ],
+        [
+          [
+            "technologie",
+            "technologię"
+          ],
+          1
+        ],
+        [
+          [
+            "0930",
+            "930"
+          ],
+          1
+        ],
+        [
+          [
+            "48216",
+            "48016"
+          ],
+          1
+        ],
+        [
+          [
+            "szt świec",
+            "świece zapłonowe"
+          ],
+          1
+        ],
+        [
+          [
+            "zapłonowych",
+            "∅"
+          ],
+          1
+        ],
+        [
+          [
+            "z",
+            "∅"
+          ],
+          1
+        ],
+        [
+          [
+            "po",
+            "pogoc"
+          ],
+          1
+        ],
+        [
+          [
+            "kyb",
+            "kyp"
+          ],
+          1
+        ],
+        [
+          [
+            "bookuś",
+            "bokuś"
+          ],
+          1
+        ],
+        [
+          [
+            "childa",
+            "hielda"
+          ],
+          1
+        ],
+        [
+          [
+            "childem",
+            "hieldem"
+          ],
+          1
+        ]
+      ]
+    },
+    "google": {
+      "texts": 164,
+      "wer": 0.022121993127147768,
+      "cer_mean": 0.008054638962027481,
+      "perfect": 132,
+      "per_category": {
+        "info": {
+          "texts": 32,
+          "wer": 0.019342359767891684,
+          "cer_mean": 0.0035234844525738173,
+          "perfect": 29
+        },
+        "qna": {
+          "texts": 33,
+          "wer": 0.008645533141210375,
+          "cer_mean": 0.002053928775626889,
+          "perfect": 30
+        },
+        "numbers": {
+          "texts": 33,
+          "wer": 0.036344755970924195,
+          "cer_mean": 0.020653241573958658,
+          "perfect": 22
+        },
+        "long": {
+          "texts": 33,
+          "wer": 0.009966777408637873,
+          "cer_mean": 0.0024432991722711348,
+          "perfect": 31
+        },
+        "unique-foreign": {
+          "texts": 33,
+          "wer": 0.037871033776867964,
+          "cer_mean": 0.011461933123299224,
+          "perfect": 20
+        }
+      },
+      "per_text": {
+        "272523-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "info",
+          "asr": "Status naprawy uległ zmianie. Państwa komputer stacjonarny oraz dysk zewnętrzny są już gotowe do odbioru w naszym punkcie serwisowym.",
+          "diffs": []
+        },
+        "272523-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "qna",
+          "asr": "Czy ten zasilacz wystarczy do mojej nowej karty graficznej? Tak, ten model posiada odpowiednią moc, jednak dla pełnego bezpieczeństwa warto rozważyć zakup wersji z wyższym certyfikatem. Jaki maksymalny budżet pan zakłada?",
+          "diffs": []
+        },
+        "272523-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 43,
+          "category": "numbers",
+          "asr": "Dysk SSD M.2 o pojemności 2 TB w standardzie PCIe 4.0 kosztuje obecnie 649,50 zł. Promocja na ten model trwa od 18 listopada 2026 roku do 25 listopada 2026 roku do godz. 23:59, a darmowa dostawa obejmuje paczki do 5 kg.",
+          "diffs": []
+        },
+        "272523-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 50,
+          "category": "long",
+          "asr": "Złożenie wydajnego komputera do montażu wideo wymaga nie tylko dobrania wielordzeniowego procesora i dużej ilości pamięci operacyjnej, ale również zadbania o optymalną cyrkulację powietrza wewnątrz obudowy. Jeśli zależy panu na cichej pracy pod dużym obciążeniem, zasugerowałbym wybór chłodzenia wodnego, które skutecznie obniży temperatury kluczowych podzespołów, nawet podczas kilkugodzinnego renderowania materiałów.",
+          "diffs": []
+        },
+        "272523-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 41,
+          "category": "unique-foreign",
+          "asr": "Nowy smartwatch Garmin Fenix 8 Pro oferuje zaawansowany heart rate monitor oraz wbudowany moduł GPS. Dzięki wsparciu dla technologii NFC zapłacisz nim zbliżeniowo przez Garmin Pay, a aplikacja dostępna w Google Play i App Store zsynchronizuje twoje dane bezpośrednio w chmurze.",
+          "diffs": []
+        },
+        "272644-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 9,
+          "category": "info",
+          "asr": "Twoje zamówienie zostało przyjęte do realizacji. Dziękujemy za zakupy.",
+          "diffs": []
+        },
+        "272644-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 16,
+          "category": "qna",
+          "asr": "Czy zależy ci na cichej pracy komputera? Rozumiem, szukam teraz najcichszych wentylatorów i obudów z wygłuszeniem.",
+          "diffs": []
+        },
+        "272644-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "numbers",
+          "asr": "Twoje zamówienie dotrze do ciebie 14 listopada między godziną 8:00 a 12:35.",
+          "diffs": []
+        },
+        "272644-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 29,
+          "category": "long",
+          "asr": "Rozumiem twoje obawy, jednak pomimo faktu, że ten procesor jest nieco droższy, oferuje on większą liczbę rdzeni, co przyda się podczas montażu wideo i pracy z wieloma programami naraz.",
+          "diffs": []
+        },
+        "272644-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "unique-foreign",
+          "asr": "Do tej konfiguracji pasuje dysk Samsung 980 Pro oraz pamięć Corsair Vengeance DDR5.",
+          "diffs": []
+        },
+        "294692-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "info",
+          "asr": "Twoje zamówienie zostało przyjęte do realizacji. Laptop Lenovo IdeaPad będzie gotowy do odbioru w sklepie jutro po godzinie 12:00.",
+          "diffs": []
+        },
+        "294692-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 20,
+          "category": "qna",
+          "asr": "Czy chcesz dokupić do telefonu etui i szkło ochronne? Mogę też dodać przedłużoną gwarancję. Czy mam ją doliczyć do zamówienia?",
+          "diffs": []
+        },
+        "294692-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 32,
+          "category": "numbers",
+          "asr": "Monitor 27 z rozdzielczością 4K kosztuje 1499,99 zł. Przy zakupie na raty 0% zapłacisz 10 rat po około 150 zł, a pierwsza płatność przypada 15 grudnia 2026 roku.",
+          "diffs": []
+        },
+        "294692-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "long",
+          "asr": "Jeśli szukasz aparatu do fotografowania podróży, warto wybrać bezlusterkowiec z wymienną optyką, ponieważ jest lżejszy od lustrzanki, a jednocześnie robi zdjęcia o znacznie lepszej jakości niż smartfon. Do takiego zestawu polecam dokupić zapasowy akumulator oraz szybką kartę pamięci, żeby nie zabrakło miejsca ani zasilania w trakcie wycieczki.",
+          "diffs": []
+        },
+        "294692-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "unique-foreign",
+          "asr": "Polecamy słuchawki Sony WH-1000XM6 z funkcją Active Noise Cancelling. Można je sparować przez Bluetooth z iPhone'em, MacBookiem albo Samsungiem Galaxy, a aplikacja Sony Sound Connect pozwala ustawić equalizer.",
+          "diffs": []
+        },
+        "272678-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Rezerwacja została pomyślnie potwierdzona. Pokój numer 304 jest gotowy na państwa przyjazd.",
+          "diffs": []
+        },
+        "272678-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "qna",
+          "asr": "Czy życzą sobie państwo śniadanie wliczone w cenę pobytu? Tak, śniadanie serwujemy codziennie w godzinach od 7:00 do 10:30 w restauracji głównej.",
+          "diffs": []
+        },
+        "272678-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 27,
+          "category": "numbers",
+          "asr": "Doba hotelowa rozpoczyna się 15 maja o godzinie 14:00, a kończy 20 maja o godzinie 11:00. Całkowity koszt pobytu wynosi 1250 zł i zawiera 8% VAT.",
+          "diffs": []
+        },
+        "272678-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 27,
+          "category": "long",
+          "asr": "Przypominamy, że strefa SPA oraz basen są otwarte do godziny 22:00, jednak jeśli planują państwo wizytę w godzinach wieczornych, prosimy o wcześniejszą rezerwację zabiegów w recepcji głównej.",
+          "diffs": []
+        },
+        "272678-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "unique-foreign",
+          "asr": "Witamy w hotelu Grand Royal Resort. Serdecznie zapraszamy do skorzystania z usługi Express Check-in w naszym lobby.",
+          "diffs": []
+        },
+        "275748-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Twój nowy laptop jest już dostępny do odbioru w naszym sklepie komputerowym.",
+          "diffs": []
+        },
+        "275748-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "qna",
+          "asr": "Czy chciałbyś porównać parametry smartfonów Samsung Galaxy S25 i iPhone 16 Pro?",
+          "diffs": []
+        },
+        "275748-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "numbers",
+          "asr": "Laptop z 16 GB RAM, dyskiem SSD 512 GB i procesorem Intel Core i7 kosztuje 4299 zł, a promocja trwa do 25 listopada 2026 roku.",
+          "diffs": []
+        },
+        "275748-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "long",
+          "asr": "Jeśli zamówisz telefon przed godziną 14:30, przygotujemy go do wysyłki jeszcze dzisiaj, pod warunkiem, że wybrany model znajduje się w naszym magazynie.",
+          "diffs": []
+        },
+        "275748-5": {
+          "wer": 0.045454545454545456,
+          "cer": 0.007407407407407408,
+          "errors": 1,
+          "words": 22,
+          "category": "unique-foreign",
+          "asr": "W naszej ofercie znajdziesz laptopy ASUS ROG, Lenovo ThinkPad i Apple MacBook Air, które obsługują technologię Bluetooth, Wi-Fi oraz USB-C.",
+          "diffs": [
+            [
+              "technologie",
+              "technologię"
+            ]
+          ]
+        },
+        "272326-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twoje zamówienie na płyty meblowe zostało skompletowane. Kod odbioru wysłaliśmy w wiadomości SMS.",
+          "diffs": []
+        },
+        "272326-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "qna",
+          "asr": "Czy chcesz potwierdzić termin przeglądu technicznego pojazdu marka, czy wolisz połączyć się z doradcą serwisu?",
+          "diffs": []
+        },
+        "272326-3": {
+          "wer": 0.06666666666666667,
+          "cer": 0.010869565217391304,
+          "errors": 1,
+          "words": 15,
+          "category": "numbers",
+          "asr": "Dostawę profili aluminiowych zaplanowano na 15 listopada 2026 roku o godzinie 9:30 na budowie nr 4.",
+          "diffs": [
+            [
+              "0930",
+              "930"
+            ]
+          ]
+        },
+        "272326-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "long",
+          "asr": "Przed nałożeniem warstwy tynku upewnij się, że ściana jest odpowiednio zagruntowana, a następnie odczekaj 24 godziny, aż powierzchnia będzie całkowicie sucha i gotowa do malowania.",
+          "diffs": []
+        },
+        "272326-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 16,
+          "category": "unique-foreign",
+          "asr": "Nowy model ukośnicy Makita jest już dostępny w systemie zamówień B2B oraz w aplikacji.",
+          "diffs": []
+        },
+        "272652-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "info",
+          "asr": "Twoje zamówienie na zestaw wycieraczek do Toyoty Yaris zostało przyjęte. Kiedy części będą gotowe do odbioru, wyślemy powiadomienie na podany numer telefonu.",
+          "diffs": []
+        },
+        "272652-2": {
+          "wer": 0.08,
+          "cer": 0.011428571428571429,
+          "errors": 2,
+          "words": 25,
+          "category": "qna",
+          "asr": "Czy potrzebujesz lewego czy prawego lusterka do Toyoty C-HR? Prawego? Rozumiem. Czy ma być podgrzewany i wyposażony w kierunkowskaz? Dobrze, sprawdzę dostępność odpowiedniej wersji.",
+          "diffs": [
+            [
+              "podgrzewane",
+              "podgrzewany"
+            ],
+            [
+              "wyposażone",
+              "wyposażony"
+            ]
+          ]
+        },
+        "272652-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "numbers",
+          "asr": "Zamówienie nr 48216 obejmuje cztery sztukę świec zapłonowych do Toyoty Avensis z 2016 roku. Cena jednej sztuki wynosi 74 zł i 90 gr brutto, a odbiór będzie możliwy 18 listopada 2026 roku po godzinie 14:45.",
+          "diffs": []
+        },
+        "272652-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 46,
+          "category": "long",
+          "asr": "Jeżeli nie masz pewności, czy wybrana pompa wody będzie pasować do silnika twojej Toyoty, podaj numer VIN, a sprawdzę oznaczenia dostępnych części w katalogu, ponieważ podzespoły stosowane w różnych rocznikach mogą wyglądać niemal identycznie, chociaż różnią się sposobem mocowania i nie zawsze można je stosować zamiennie.",
+          "diffs": []
+        },
+        "272652-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 42,
+          "category": "unique-foreign",
+          "asr": "Do Lexusa NX 350h mogę sprawdzić części marek AISIN, KYB i NGK, w tym serię Laser Iridium. Do Toyoty GR Yaris mogę też porównać opony Michelin Pilot Sport oraz Bridgestone Potenza, a jeśli wybierzesz wysyłkę kurierską, sprawdzę dostawę przez DHL Express.",
+          "diffs": []
+        },
+        "272646-1": {
+          "wer": 0.06896551724137931,
+          "cer": 0.028089887640449437,
+          "errors": 2,
+          "words": 29,
+          "category": "info",
+          "asr": "Witamy w księgarni Bukus. Dodano wybraną książkę do twojego koszyka. Czy chcesz kontynuować zakupy, czy przejść od razu do kasy? Pamiętaj, że od 100 zł dostawa jest całkowicie darmowa.",
+          "diffs": [
+            [
+              "witaj",
+              "witamy"
+            ],
+            [
+              "bookuś",
+              "bukus"
+            ]
+          ]
+        },
+        "272646-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "qna",
+          "asr": "Szukasz kryminału z wciągającą fabułą na weekend? Polecam najnowszy bestseller, który trzyma w napięciu do ostatniej strony. Czy zapakować go na prezent? Daj mi znać, a chętnie dobiorę też ozdobną zakładkę.",
+          "diffs": []
+        },
+        "272646-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 44,
+          "category": "numbers",
+          "asr": "Spotkanie autorskie odbędzie się 24 maja 2026 roku o godz. 18:00 w naszej filii przy ul. Długiej 12. Bilety w cenie 25,50 zł, w tym 8% VAT, można rezerwować przez aplikację lub w BOK. Liczba miejsc jest ograniczona do 50 osób.",
+          "diffs": []
+        },
+        "272646-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 44,
+          "category": "long",
+          "asr": "Jeśli lubisz powieści historyczne, które szczegółowo opisują dawne obyczaje, ta pozycja z pewnością spełni twoje oczekiwania. Zanim jednak podejmiesz ostateczną decyzję, przeczytaj fragment udostępniony na naszej stronie, aby upewnić się, że ten styl ci odpowiada. Nie zwlekaj z zakupem, ponieważ nakład szybko się wyczerpuje.",
+          "diffs": []
+        },
+        "272646-5": {
+          "wer": 0.1111111111111111,
+          "cer": 0.011428571428571429,
+          "errors": 3,
+          "words": 27,
+          "category": "unique-foreign",
+          "asr": "Szukasz książek z gatunku Young Adult wydanych przez Harper Collins? Mamy w ofercie najnowszą powieść autorstwa J.K. Rowling we wersji paperback. To prawdziwy must-read tego sezonu.",
+          "diffs": [
+            [
+              "∅",
+              "harper"
+            ],
+            [
+              "harpercollins",
+              "collins"
+            ],
+            [
+              "w",
+              "we"
+            ]
+          ]
+        },
+        "272649-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "qna",
+          "asr": "Jaki gatunek literacki lubisz najbardziej? Kryminał, fantastykę czy może klasykę literatury polskiej?",
+          "diffs": []
+        },
+        "272649-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 16,
+          "category": "numbers",
+          "asr": "Ta książka kosztuje 39,99 zł, a z kodem rabatowym zaoszczędzisz dodatkowe 15%.",
+          "diffs": []
+        },
+        "272649-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 34,
+          "category": "long",
+          "asr": "Zgodnie z naszym regulaminem, masz 14 dni na zwrot. Towar nie może być uszkodzony. Ważne jest, aby zachować oryginalny dowód zakupu lub numer zamówienia. W przypadku produktów zapakowanych fabrycznie, towar nie może zostać otwarty.",
+          "diffs": []
+        },
+        "272649-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "unique-foreign",
+          "asr": "Najnowsza książka Lee Childa to \"Exit Strategy\", którą napisał razem z synem, Andrew Childem.",
+          "diffs": []
+        },
+        "272648-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Przed rozpoczęciem podróży sprawdź poziom oleju silnikowego, płynu chłodniczego oraz ciśnienie w oponach.",
+          "diffs": []
+        },
+        "272648-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy samochód hybrydowy wymaga ładowania z gniazdka? Nie, klasyczna hybryda ładuje akumulator podczas jazdy i hamowania. Nie wymaga podłączania do zewnętrznego źródła energii.",
+          "diffs": []
+        },
+        "272648-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "numbers",
+          "asr": "Przegląd okresowy zaleca się wykonywać co 12 miesięcy lub po przejechaniu 15 000 km. Koszt wymiany oleju i filtrów może wynosić od 500 do 1200 zł.",
+          "diffs": []
+        },
+        "272648-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 93,
+          "category": "long",
+          "asr": "Wybór samochodu rodzinnego powinien uwzględniać nie tylko cenę zakupu, ale również zużycie paliwa, komfort podróżowania, pojemność bagażnika oraz koszty późniejszego serwisowania. Toyota Corolla może być dobrym rozwiązaniem dla osób poruszających się głównie po mieście, ponieważ jej napęd hybrydowy pozwala ograniczyć zużycie paliwa podczas jazdy w korkach. Z kolei Kia Sportage i Hyundai Tucson oferują większe nadwozia typu SUV, dzięki czemu zapewniają wyższą pozycję za kierownicą i więcej przestrzeni dla pasażerów. Należy jednak pamiętać, że większe samochody mogą generować wyższe koszty eksploatacyjne, szczególnie podczas częstej jazdy na krótkich dystansach i przy dużym obciążeniu pojazdu.",
+          "diffs": []
+        },
+        "272648-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 36,
+          "category": "unique-foreign",
+          "asr": "Podczas tegorocznych targów motoryzacyjnych Geneva International Motor Show zaprezentowano wiele interesujących rozwiązań technologicznych. Szczególną uwagę zwróciły modele Toyota Prius, Hyundai Ioniq 5 oraz Kia EV6, które wykorzystują nowoczesne układy napędowe i zaawansowane systemy wspomagania kierowcy.",
+          "diffs": []
+        },
+        "266853-1": {
+          "wer": 0.21212121212121213,
+          "cer": 0.07303370786516854,
+          "errors": 7,
+          "words": 33,
+          "category": "info",
+          "asr": "Nowe akwarium potrzebuje około od 4 do 6 tygodni na tak zwanemu dojrzewanie. W tym czasie rozwijają się bakterie nitryfikacyjne, między innymi z rodzaju Nitrosomonas, które przetwarzają NH w NO, a potem w NO.",
+          "diffs": [
+            [
+              "∅",
+              "od 4 do"
+            ],
+            [
+              "46",
+              "6"
+            ],
+            [
+              "3",
+              "∅"
+            ],
+            [
+              "2",
+              "∅"
+            ],
+            [
+              "3",
+              "∅"
+            ]
+          ]
+        },
+        "266853-2": {
+          "wer": 0.06666666666666667,
+          "cer": 0.05188679245283019,
+          "errors": 3,
+          "words": 45,
+          "category": "qna",
+          "asr": "Woda jest już gotowa na ryby? Jeszcze nie. Woda jest już czysta, ale NO wynosi 0,5 mg/l. Masz w domu test kropelkowy JBL lub paskowy Tetra 6 w 1? Jeśli tak, zrób go ponownie w podtytule 20:11 albo najpóźniej w sobotę.",
+          "diffs": [
+            [
+              "2",
+              "∅"
+            ],
+            [
+              "in",
+              "w"
+            ],
+            [
+              "pt",
+              "podtytule"
+            ]
+          ]
+        },
+        "266853-3": {
+          "wer": 0.2830188679245283,
+          "cer": 0.13,
+          "errors": 15,
+          "words": 53,
+          "category": "numbers",
+          "asr": "Polecam sklep Aqua Świat przy ulicy Legnickiej 58/3 we Wrocławiu, czynny od poniedziałku do piątku od 10:00 do 19:00, sobota od 9:00 do 14:00. Telefon 71 345 67 89 lub +48 601 234 567. Zestaw startowy 54 l kosztuje 349,99 zł, a przy przedpłacie na konto nr 12 10 20 30 40 00 00 12 34 56 78 90 12 dostaniesz 5% rabatu. Wysyłka 24/7, więcej na www.aqua-świat.pl.",
+          "diffs": [
+            [
+              "akwa",
+              "aqua"
+            ],
+            [
+              "∅",
+              "od poniedziałku do piątku od"
+            ],
+            [
+              "pn pt 1019",
+              "10 do 19"
+            ],
+            [
+              "∅",
+              "od 9 do"
+            ],
+            [
+              "914",
+              "14"
+            ],
+            [
+              "akwa swiat",
+              "aqua świat"
+            ]
+          ]
+        },
+        "266853-4": {
+          "wer": 0.21212121212121213,
+          "cer": 0.0778816199376947,
+          "errors": 14,
+          "words": 66,
+          "category": "long",
+          "asr": "Uwaga, przy wyniku NO powyżej 0,3 mg/l nie dokupuj ryb. W pierwszym tygodniu podmieniaj codziennie około 20% wody, w drugim tygodniu co od 2 do 3 dni, a od trzeciego tygodnia już tylko raz w tygodniu, ok. 1/3 objętości. Ustaw grzałkę na od 24 do 25 stopni Celsjusza, a oświetlenie LED na maksimum 8 H dziennie, bo w 21. Glony to wciąż problem numer jeden początkujących.",
+          "diffs": [
+            [
+              "2",
+              "∅"
+            ],
+            [
+              "∅",
+              "od 2 do"
+            ],
+            [
+              "23",
+              "3"
+            ],
+            [
+              "∅",
+              "1 na"
+            ],
+            [
+              "13",
+              "3"
+            ],
+            [
+              "∅",
+              "od 24 do"
+            ],
+            [
+              "2425",
+              "25"
+            ],
+            [
+              "xxi",
+              "21"
+            ],
+            [
+              "w",
+              "∅"
+            ]
+          ]
+        },
+        "266853-5": {
+          "wer": 0.14285714285714285,
+          "cer": 0.0847457627118644,
+          "errors": 9,
+          "words": 63,
+          "category": "unique-foreign",
+          "asr": "Moje top 3 akwaria dla początkujących. 1. Aquael LEDDY 60 D&N Night, 54 l, 60 x 30 x 30 cm. 2. Juwel Lido 120, 120 l. 3. Dennerle Nano Cube 30 l. Do obsady polecam 10 sztuk neonków Innesa, 6 kirysków korydorasa paleatus i krewetki Neocaridina davidi var. Red Cherry. Filtr Aquael Unimax 150, podłoże JBL Manado, nawóz Tropica Specialized Nutrition.",
+          "diffs": [
+            [
+              "∅",
+              "d"
+            ],
+            [
+              "day",
+              "n"
+            ],
+            [
+              "ok",
+              "∅"
+            ],
+            [
+              "∅",
+              "nano"
+            ],
+            [
+              "nanocube",
+              "cube"
+            ],
+            [
+              "paracheirodon innesi",
+              "∅"
+            ],
+            [
+              "corydoras",
+              "korydorasa"
+            ],
+            [
+              "specialised",
+              "specialized"
+            ]
+          ]
+        },
+        "272663-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "info",
+          "asr": "Twoje zamówienie to: cztery duże hamburgery, cztery razy średnie frytki oraz dwa duże kubki coli.",
+          "diffs": []
+        },
+        "272663-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "qna",
+          "asr": "Dostępne dodatki to bekon oraz dodatkowy ser. Czy do zamówienia dodać któryś z nich? Czy może dodać oba?",
+          "diffs": []
+        },
+        "272663-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 21,
+          "category": "numbers",
+          "asr": "Razem to będzie 67 zł i 54 gr. Proszę przyłożyć kartę do terminala poniżej, a następnie podjechać do okienka nr 4.",
+          "diffs": []
+        },
+        "272663-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 30,
+          "category": "long",
+          "asr": "W menu znajdują się burgery, kebaby, dodatki, które są tańsze w zestawie z daniem głównym oraz napoje. Burgery mogą być z mięsem lub wegetariańskie, natomiast wszystkie dostępne kebaby są mięsne.",
+          "diffs": []
+        },
+        "272663-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "unique-foreign",
+          "asr": "Dostępne sosy to: sos czosnkowy, musztarda, ketchup, sos tysiąca wysp, jalapeno oraz tzatziki.",
+          "diffs": []
+        },
+        "272636-1": {
+          "wer": 0.04,
+          "cer": 0.011627906976744186,
+          "errors": 1,
+          "words": 25,
+          "category": "info",
+          "asr": "Dzień dobry, z tej strony automatyczny asystent restauracji McDonald. Obowiązuje dzisiaj u nas specjalna oferta, jeden cheeseburger gratis w zestawie powiększonym. W czym mogę służyć?",
+          "diffs": [
+            [
+              "resuracji",
+              "restauracji"
+            ]
+          ]
+        },
+        "272636-2": {
+          "wer": 0.02702702702702703,
+          "cer": 0.004464285714285714,
+          "errors": 1,
+          "words": 37,
+          "category": "qna",
+          "asr": "Tak, jak najbardziej. Dostępne są u nas cztery smaki lodów: truskawkowe, śmietanowe, czekoladowe oraz karmelowe. Proszę o wybranie jednej z tej opcji, jeśli ma pani takie życzenie. Czy chciałaby pani również do loda bitą śmietanę albo posypkę?",
+          "diffs": [
+            [
+              "opcje",
+              "opcji"
+            ]
+          ]
+        },
+        "272636-3": {
+          "wer": 0.041666666666666664,
+          "cer": 0.003663003663003663,
+          "errors": 2,
+          "words": 48,
+          "category": "numbers",
+          "asr": "Jest obecnie 21 października 2028 roku. Godzina to 5:30 rano. W naszej restauracji oferowane są usługi 24/7 w trybie ASAP. Wasza wygoda i komfort są dla nas zawsze najważniejsze, oferując najlepsze oferty o każdej porze dnia. 1 2 3 najlepsze u nas przepisy. 4 5 6 dobre żarcie, dobra wieść.",
+          "diffs": [
+            [
+              "przepi",
+              "przepisy"
+            ],
+            [
+              "sy",
+              "∅"
+            ]
+          ]
+        },
+        "272636-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 119,
+          "category": "long",
+          "asr": "Oto historia naszej sieci. KFC Corporation, dawniej Kentucky Fried Chicken, to amerykańska sieć barów szybkiej obsługi z siedzibą w Louisville w stanie Kentucky, założona 20 marca 1930 roku przez pułkownika Harlanda Sandersa, który opracował także zestaw przypraw wykorzystywany do pieczonych kurczaków serwowanych w KFC. Przedsiębiorstwo wchodziło w skład koncernu PepsiCo, które wydzieliło swój dział restauracyjny jako Tricon Global Restaurants, który później zmienił nazwę na Yum! Brands. W logotypie firmy znajduje się portret założyciela. W Polsce pierwszy bar sieci powstał w 1993 roku w Warszawie, lecz czasami uznaje się, że pierwsza restauracja została otwarta 17 listopada 1995 roku w Szczecinie. Obecnie funkcjonuje 210 barów Kentucky Fried Chicken, KFC, będących samodzielnymi jednostkami. Funkcjonują także lokale dwa w jednym, zazwyczaj w połączeniu z Pizza Hut.",
+          "diffs": []
+        },
+        "272636-5": {
+          "wer": 0.20588235294117646,
+          "cer": 0.0707070707070707,
+          "errors": 7,
+          "words": 34,
+          "category": "unique-foreign",
+          "asr": "Podsumowując, dwa wrapy El Curchaco, jeden dodatkowo sosem barbecue, drugi z creme brulee. A co to? Jedna rolada francuska ala Ui Ui. Do tego napój Coca-Cola oraz szatańsko dobra piña colada. Czy pańskie zamówienie się zgadza?",
+          "diffs": [
+            [
+              "kurczako",
+              "curchaco"
+            ],
+            [
+              "barbeque",
+              "barbecue"
+            ],
+            [
+              "∅",
+              "a co to"
+            ],
+            [
+              "oui oui",
+              "ui ui"
+            ]
+          ]
+        },
+        "272650-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twój bilet na seans został pomyślnie zarezerwowany. Kod odbioru wysłaliśmy w wiadomości SMS.",
+          "diffs": []
+        },
+        "272650-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "qna",
+          "asr": "Czy chcesz anulować tę subskrypcję i powrócić do menu głównego, czy potrzebujesz pomocy konsultanta?",
+          "diffs": []
+        },
+        "272650-3": {
+          "wer": 0.13333333333333333,
+          "cer": 0.10810810810810811,
+          "errors": 2,
+          "words": 15,
+          "category": "numbers",
+          "asr": "Spotkanie z dr. Kowalskim przełożono na 15 marca 2026 roku o godz. 14:30 w ESPN 204.",
+          "diffs": [
+            [
+              "drem",
+              "doktor"
+            ],
+            [
+              "s",
+              "espn"
+            ]
+          ]
+        },
+        "272650-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 26,
+          "category": "long",
+          "asr": "Przed rozpoczęciem procedury upewnij się, że urządzenie jest podłączone do zasilania, a następnie przytrzymaj przycisk uruchamiania przez 5 sekund, aż wskaźnik LED zacznie migać na niebiesko.",
+          "diffs": []
+        },
+        "272650-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "unique-foreign",
+          "asr": "Nowy update aplikacji Spotify jest już dostępny w App Store i Google Play.",
+          "diffs": []
+        },
+        "276263-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 8,
+          "category": "info",
+          "asr": "Operacja zakończona sukcesem. Twoje ustawienia prywatności zostały zaktualizowane.",
+          "diffs": []
+        },
+        "276263-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 10,
+          "category": "qna",
+          "asr": "Czy chcesz zapisać zmiany przed wyjściem, czy odrzucić wprowadzane modyfikacje?",
+          "diffs": []
+        },
+        "276263-3": {
+          "wer": 0.043478260869565216,
+          "cer": 0.019230769230769232,
+          "errors": 1,
+          "words": 23,
+          "category": "numbers",
+          "asr": "Od 1 grudnia 2026 roku wpłata w wysokości 350,50 zł musi wpłynąć do godz. 12:00 pod numer konta podanym w sekcji FAQ.",
+          "diffs": [
+            [
+              "∅",
+              "i"
+            ]
+          ]
+        },
+        "276263-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "long",
+          "asr": "Gdy połączenie z serwerem zostanie zerwane, system automatycznie podejmie próbę ponownej synchronizacji danych. Pamiętaj jednak, że niestabilne łącze może wydłużyć ten proces.",
+          "diffs": []
+        },
+        "276263-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "unique-foreign",
+          "asr": "Włącz tryb Bluetooth i sparuj słuchawki z urządzeniem MacBook Pro lub iPad.",
+          "diffs": []
+        },
+        "266877-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twój bilet został zwrócony. Pieniądze wrócą na konto w ciągu kilku dni roboczych.",
+          "diffs": []
+        },
+        "266877-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 22,
+          "category": "qna",
+          "asr": "Na którym peronie stoi pociąg do Gdyni Głównej? Pociąg stoi przy peronie drugim, przy torze czwartym. Czy mam przypomnieć ci o odjeździe?",
+          "diffs": []
+        },
+        "266877-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 35,
+          "category": "numbers",
+          "asr": "Pociąg TLK nr 123 relacji Kędzierzyn-Koźle - Rzeszów Główny odjedzie 28 października 2026 roku o godzinie 23:15 z peronu 2 tor 4. Opłata manipulacyjna wynosi 15% ceny biletu, to jest 9 zł i 45 gr.",
+          "diffs": []
+        },
+        "266877-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 43,
+          "category": "long",
+          "asr": "Jeśli pierwszy pociąg spóźni się o więcej niż 20 minut, nie zdążysz na przesiadkę w Łodzi Fabrycznej, dlatego proponuję wcześniejsze połączenie, które dojeżdża pół godziny przed planowanym odjazdem, albo bezpłatną zmianę biletu na późniejszy pociąg, o ile zrobisz to przed odjazdem pierwszego pociągu.",
+          "diffs": []
+        },
+        "266877-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "unique-foreign",
+          "asr": "Bilet na Pendolino z Katowic do Jeleniej Góry zapłacisz w aplikacji przez Google Pay albo BLIK, a potwierdzenie wyślę na twój e-mail. Uwaga, w wagonie numer 6 nie działa Wi-Fi.",
+          "diffs": []
+        },
+        "272974-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Twoja karta została tymczasowo zablokowana. Odblokujesz ją w aplikacji mobilnej w zakładce karty.",
+          "diffs": []
+        },
+        "272974-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "qna",
+          "asr": "Czy na pewno chcesz anulować to zlecenie stałe? Tej operacji nie da się cofnąć. Odpowiedz tak albo nie.",
+          "diffs": []
+        },
+        "272974-3": {
+          "wer": 0.03333333333333333,
+          "cer": 0.00641025641025641,
+          "errors": 1,
+          "words": 30,
+          "category": "numbers",
+          "asr": "Rata kredytu wynosi 1287,34 zł, a RRSO to 9,87%. Najbliższa spłata przypada 10 stycznia 2027 roku. Twój kod Belik 482913 jest ważny przez 2 minuty.",
+          "diffs": [
+            [
+              "blik",
+              "belik"
+            ]
+          ]
+        },
+        "272974-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 37,
+          "category": "long",
+          "asr": "Aby zwiększyć limit transakcji internetowych, zaloguj się do bankowości elektronicznej, przejdź do ustawień karty i wpisz nową kwotę, a potem potwierdź zmianę w aplikacji, ponieważ ze względów bezpieczeństwa nie możemy zrobić tego za ciebie podczas tej rozmowy.",
+          "diffs": []
+        },
+        "272974-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 30,
+          "category": "unique-foreign",
+          "asr": "Do karty możesz dodać Apple Pay lub Google Pay, a płatności zbliżeniowe działają też w zegarkach Garmin i Fitbit. Przelew do Revoluta albo na PayPala wyślesz jako SEPA lub SWIFT.",
+          "diffs": []
+        },
+        "273185-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Państwa rezerwacja na 19 listopada została przyjęta. Proszę przybyć przed godziną 12:00.",
+          "diffs": []
+        },
+        "273185-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "qna",
+          "asr": "Przepraszam najmocniej, nie usłyszałem. Chcą państwo pokój czteroosobowy na tydzień zaczynając od 18 listopada? Niestety takowych już nie mamy, ale mogę zaoferować dwa pokojowe dwuosobowe obok siebie. Będzie to państwu odpowiadać?",
+          "diffs": []
+        },
+        "273185-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "numbers",
+          "asr": "Dzień dobry, czy państwa hotel obsługuje zameldowanie w godzinach popołudniowych? Bylibyśmy w stanie dotrzeć dopiero w okolicach 16:30 plus minus te 15 minut.",
+          "diffs": []
+        },
+        "273185-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 54,
+          "category": "long",
+          "asr": "Droga pani, pełna karta alergenów jest dostępna na stronie naszej restauracji, jak i dostępna bezpośrednio kelnerów. Powinna być dostępna bezpośrednio z zakładki restauracja na stronie hotelu. Jeżeli chodzi o zamienniki, to w miarę możliwości kucharze po konsultacji z klientami starają się dostosować danie pod ich potrzeby, czy to poprzez wyciągnięcie składników, czy zamianę właśnie.",
+          "diffs": []
+        },
+        "273185-5": {
+          "wer": 0.10526315789473684,
+          "cer": 0.046875,
+          "errors": 4,
+          "words": 38,
+          "category": "unique-foreign",
+          "asr": "Jeżeli chodzi o dojazd z lotniska, to możemy państwu zaproponować szatę bezpośrednio do hotelu. Monitorujemy na bieżąco loty Ryanair i podstawimy transport tak, żeby państwo nie musieli czekać na pickup. Pokój prezydencki będzie gotowy na państwa przybycie.",
+          "diffs": [
+            [
+              "shuttle",
+              "szatę"
+            ],
+            [
+              "pick",
+              "pickup"
+            ],
+            [
+              "up",
+              "∅"
+            ],
+            [
+              "presidential",
+              "prezydencki"
+            ]
+          ]
+        },
+        "272691-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 11,
+          "category": "info",
+          "asr": "Witamy w hotelu Gwiazda Morza. Śniadanie serwujemy od 7:00 do 10:00.",
+          "diffs": []
+        },
+        "272691-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 18,
+          "category": "qna",
+          "asr": "Czy w pakiecie all inclusive są napoje alkoholowe? Tak, są dostępne w barze głównym od 10:00 do 23:00.",
+          "diffs": []
+        },
+        "272691-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 36,
+          "category": "numbers",
+          "asr": "Państwa pobyt potrwa od 15 lipca 2026 roku do 22 lipca 2026 roku, a w pokoju nr 214 można się zameldować już od godziny 14:00. Całkowity koszt wynosi 3450 zł i cieszymy się, że wybrali państwo właśnie nas.",
+          "diffs": []
+        },
+        "272691-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 71,
+          "category": "long",
+          "asr": "Jeśli chcą państwo skorzystać z pakietu All Inclusive, wystarczy odebrać opaskę w recepcji, a wtedy posiłki i napoje będą dostępne przez cały dzień. Śniadania, obiady i kolacje podajemy w restauracji głównej, natomiast przekąski i lody czekają przy basenie. Napoje bezalkoholowe są dostępne bez ograniczeń, a alkohol serwujemy od 10:00 do 23:00. Gdyby opaska została zgubiona, prosimy o kontakt z recepcją, aby wydać nową. Życzymy państwu udanego wypoczynku w hotelu Gwiazda Morza.",
+          "diffs": []
+        },
+        "272691-5": {
+          "wer": 0.023255813953488372,
+          "cer": 0.015625,
+          "errors": 1,
+          "words": 43,
+          "category": "unique-foreign",
+          "asr": "Zapraszamy do beach baru na drinka, a po nim do strefy SPA and wellness w hotelu Gwiazda Morza. Wieczorem polecamy muzykę na żywo przy basenie oraz kolację w restauracji à la carte. Wszystkie atrakcje są w cenie pakietu all inclusive, więc wystarczy pokazać opaskę.",
+          "diffs": [
+            [
+              "∅",
+              "and"
+            ]
+          ]
+        },
+        "264463-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 20,
+          "category": "info",
+          "asr": "Znalazłem cztery zamienniki filtra kabinowego pasujące do twojego samochodu. Dwa z nich są dostępne od ręki w magazynie we Wrocławiu.",
+          "diffs": []
+        },
+        "264463-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 29,
+          "category": "qna",
+          "asr": "Czy szukasz klocków hamulcowych na przednią czy na tylną oś? Na przednią? W takim razie podaj jeszcze rok produkcji, bo w Toyocie Corolli średnica tarcz zależy od wersji silnika.",
+          "diffs": []
+        },
+        "264463-3": {
+          "wer": 0.023255813953488372,
+          "cer": 0.02830188679245283,
+          "errors": 1,
+          "words": 43,
+          "category": "numbers",
+          "asr": "Filtr kabinowy numer katolicki 8713950100 kosztuje 89 zł i 90 gr netto, czyli 110 zł i 58 gr z VAT. Na stanie jest 14 sztuki, a zamówienie złożone do godz. 15:30 wyślemy jeszcze dziś, 13 listopada 2026 roku, z dostawą w ciągu 24 godzin.",
+          "diffs": [
+            [
+              "kat",
+              "katolicki"
+            ]
+          ]
+        },
+        "264463-4": {
+          "wer": 0.018518518518518517,
+          "cer": 0.0027472527472527475,
+          "errors": 1,
+          "words": 54,
+          "category": "long",
+          "asr": "Ponieważ oryginalne tarcze hamulcowe do Lexusa LX 450h są chwilowo niedostępne w magazynie centralnym, mogę zaproponować zamiennik renomowanego producenta, który spełnia te same normy, albo zamówić część oryginalną z dostawą w ciągu 5 dni roboczych, przy czym w obu przypadkach warto od razu wymienić także klocki, żeby cały układ hamulcowy zużywał się równomiernie.",
+          "diffs": [
+            [
+              "rx",
+              "lx"
+            ]
+          ]
+        },
+        "264463-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 42,
+          "category": "unique-foreign",
+          "asr": "Do Toyoty RAV4 Hybrid mamy oryginalne części Toyota Genuine Parts, a z zamienników klocki Brembo Xtra i tarcze ATE PowerDisc. Filtry do Lexusa UX 250h znajdziesz w ofercie MANN-FILTER, Bosch i Denso, a paczkę odbierzesz w punkcie DPD Pickup.",
+          "diffs": []
+        },
+        "272642-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 20,
+          "category": "info",
+          "asr": "Znalazłem 12 przepisów na szarlotkę. Najwyżej oceniany z nich wymaga godziny pieczenia i dziewięciu składników. Przeczytam teraz nazwy pierwszych trzech wyników.",
+          "diffs": []
+        },
+        "272642-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "qna",
+          "asr": "Ile potrzeba cukru do tego ciasta? Do ciasta potrzebujesz 150 g cukru, a do kruszonki dodatkowo 50 g. Czy mam przeczytać jeszcze raz pozostałe składniki?",
+          "diffs": []
+        },
+        "272642-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 44,
+          "category": "numbers",
+          "asr": "Ciasto piecz około 50 minut w temp. 175 stopni Celsjusza, a po wyjęciu z piekarnika zostaw je w formie na około 15 minut. Do wykonania potrzebujesz tortownicy o średnicy 26 cm, 4 jaj, 250 g mąki i 1,5 łyżeczki proszku do pieczenia.",
+          "diffs": []
+        },
+        "272642-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 39,
+          "category": "long",
+          "asr": "Znalazłem kilka przepisów, które pasują do składników, jakie masz w lodówce, ale tylko dwa z nich można przygotować w mniej niż 30 minut, więc jeśli zależy ci na czasie, zacznijmy od zapiekanki ze szpinakiem, a pozostałe zachowam na później.",
+          "diffs": []
+        },
+        "272642-5": {
+          "wer": 0.06060606060606061,
+          "cer": 0.0045871559633027525,
+          "errors": 2,
+          "words": 33,
+          "category": "unique-foreign",
+          "asr": "Znalazłem przepis na ciasto Sacher-Torte z Wiednia oraz na tiramisu z mascarpone z Wenecji. Wiedeńska wersja wymaga czekolady Callebaut i dżemu morelowego, a włoski deser kawy espresso i likieru Marsala. Który mam otworzyć?",
+          "diffs": [
+            [
+              "∅",
+              "sacher"
+            ],
+            [
+              "sachertorte",
+              "torte"
+            ]
+          ]
+        },
+        "272674-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "info",
+          "asr": "Usmaż placki na złoto i podaj ze śmietaną lub ulubionym sosem na pyszny obiad.",
+          "diffs": []
+        },
+        "272674-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "qna",
+          "asr": "Czy danie, które chcesz przyrządzić może zawierać mięso? Czy interesuje cię wersja wegetariańska?",
+          "diffs": []
+        },
+        "272674-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 46,
+          "category": "numbers",
+          "asr": "Brytfannę z gęsią wstaw do dobrze nagrzanego piekarnika. Piecz ją przez 25 minut w 220 stopniach Celsjusza. Następnie, bez wyjmowania naczynia, zmniejsz temperaturę do 150 stopni Celsjusza i piecz przez 3 godziny. Na koniec obniż temperaturę do 130 stopni Celsjusza i piecz jeszcze przez 40 minut.",
+          "diffs": []
+        },
+        "272674-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 133,
+          "category": "long",
+          "asr": "Rozpocznij od starannego opłukania świeżych warzyw pod bieżącą wodą, a następnie osusz je delikatnie papierowym ręcznikiem, aby podczas smażenia nie pryskały rozgrzanym tłuszczem. Kiedy na szerokiej patelni o grubym dnie rozgrzeje się aromatyczny olej, wrzuć drobno posiekaną cebulę i smaż ją powoli na niewielkim ogniu, dopóki nie stanie się całkowicie szklista i nie uwolni swojego naturalnego słodkiego aromatu. Do tak przygotowanej bazy dodaj pokrojone w równą kostkę warzywa korzeniowe, pamiętając nieustannie o tym, by regularnie mieszać całość drewnianą łyżką, co pozwoli uniknąć przywierania składników do dna i zapewni ich równomierne podsmażenie. Następnie, gdy wszystkie elementy zaczną delikatnie mięknąć i puszczać soki, oprósz je świeżo rozgniecionym w moździerzu pieprzem oraz hojną szczyptą suszonych ziół, po czym zalej wszystko jasnym bulionem, przykrywając naczynie dopasowaną pokrywką, by zapachy mogły się dokładnie przeniknąć w trakcie niespiesznego duszenia.",
+          "diffs": []
+        },
+        "272674-5": {
+          "wer": 0.016129032258064516,
+          "cer": 0.0049261083743842365,
+          "errors": 1,
+          "words": 62,
+          "category": "unique-foreign",
+          "asr": "Marynowane jajka, ajitsuke tamago, ajitama, najczęściej podaje się jako dodatek do ramenu, gdzie ich kremowe żółtko i umami z marynaty wzbogacają smak zupy. Oprócz ramenu, często są wykorzystywane w japońskich donburi, miski ryżowe z mięsem lub warzywami, oraz jako przekąska do piwa lub do sake. Mogą być również składnikiem bento, japońskich lunchboksów, lub dodatkiem do sałatek i onigiri, ryżowych kulek czy stożków.",
+          "diffs": [
+            [
+              "lunchboxów",
+              "lunchboksów"
+            ]
+          ]
+        },
+        "272688-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 10,
+          "category": "info",
+          "asr": "Uwaga, wybrana płyta główna nie jest zgodna z tym procesorem.",
+          "diffs": []
+        },
+        "272688-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "qna",
+          "asr": "Czy na pewno chcesz usunąć kartę graficzną z koszyka? Produkt został usunięty z twojego koszyka.",
+          "diffs": []
+        },
+        "272688-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 6,
+          "category": "numbers",
+          "asr": "Cena tego zestawu wynosi 4999 zł.",
+          "diffs": []
+        },
+        "272688-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 26,
+          "category": "long",
+          "asr": "Wybrana przez ciebie płyta główna obsługuje tylko pamięci DDR4, dlatego wybrane moduły DDR5 nie będą z nią kompatybilne, w konsekwencji czego nie będą działać.",
+          "diffs": []
+        },
+        "272688-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "unique-foreign",
+          "asr": "Płyta główna GIGABYTE X570 AORUS ELITE obsługuje standard PCI Express 4 generacji.",
+          "diffs": []
+        },
+        "294863-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "info",
+          "asr": "Winda w budynku C13 jest dziś nieczynna. Skorzystaj z podjazdu od strony parkingu.",
+          "diffs": []
+        },
+        "294863-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "qna",
+          "asr": "Czy w budynku D20 działa winda? Tak, winda działa, a wejście bez progów znajduje się od strony głównej.",
+          "diffs": []
+        },
+        "294863-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "numbers",
+          "asr": "Zgłoszenie numer 1245 przyjęto 12 listopada 2026 roku o godzinie 14:30. Naprawa potrwa około 3 dni.",
+          "diffs": []
+        },
+        "294863-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "long",
+          "asr": "Jeżeli poruszasz się na wózku i chcesz dostać się do biblioteki, wybierz wejście od ulicy Wybrzeże Wyspiańskiego, ponieważ przy głównym wejściu trwa remont.",
+          "diffs": []
+        },
+        "294863-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 24,
+          "category": "unique-foreign",
+          "asr": "Połącz się z siecią eduroam, otwórz Google Maps i sprawdź trasę do budynku Politechniki Wrocławskiej przy placu Grunwaldzkim. Swój feedback możesz wysłać przez chatbota.",
+          "diffs": []
+        },
+        "272669-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 11,
+          "category": "info",
+          "asr": "Wizyta została zapisana. Sprawdź podsumowanie przed dodaniem go do dokumentacji pacjenta.",
+          "diffs": []
+        },
+        "272669-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 10,
+          "category": "qna",
+          "asr": "Od kiedy pojawia się kaszel? Od ubiegłego piątku, głównie wieczorem.",
+          "diffs": []
+        },
+        "272669-3": {
+          "wer": 0.14285714285714285,
+          "cer": 0.1282051282051282,
+          "errors": 2,
+          "words": 14,
+          "category": "numbers",
+          "asr": "Temperatura wynosi 38,2 stopnia. Objawy zaczęły się 12 listopada o godzinie 6:30.",
+          "diffs": [
+            [
+              "i 210",
+              "przecinek 2"
+            ]
+          ]
+        },
+        "272669-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 30,
+          "category": "long",
+          "asr": "Pacjentka zgłasza okresowe zawroty głowy, które pojawiają się po szybkim wstaniu z łóżka, trwają zwykle kilkanaście sekund i ustępują samoistnie. Lekarz uzupełnia wywiad o przyjmowane leki oraz okoliczności występowania objawów.",
+          "diffs": []
+        },
+        "272669-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "unique-foreign",
+          "asr": "W systemie MedNote zapisano, że pacjentka wykonała badanie USG w Centrum Diagnostyka Plus. Do dokumentacji dołączono plik PDF z wynikiem oraz notatkę dotyczącą konsultacji online.",
+          "diffs": []
+        },
+        "272683-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "info",
+          "asr": "Bateria we wkrętarce jest w pełni naładowana i gotowa do pracy. Uwaga, lutownica osiągnęła już maksymalną temperaturę. Oświetlenie nad stołem warsztatowym zostało włączone.",
+          "diffs": []
+        },
+        "272683-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy na pewno odłączyłeś zasilanie w skrzynce bezpieczników przed demontażem gniazdka? Tak, obwód jest całkowicie odcięty, ale dla pewności sprawdź jeszcze napięcie próbnikiem.",
+          "diffs": []
+        },
+        "272683-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 35,
+          "category": "numbers",
+          "asr": "Do montażu półki potrzebujesz dokładnie 12 wkrętów o wymiarach 4,5 x 60 mm oraz wiertła nr 8. Przegląd gwarancyjny szlifierki zaplanowano na 15 maja 2026 roku o godzinie 14:30 w autoryzowanym serwisie przy ulicy Przemysłowej.",
+          "diffs": []
+        },
+        "272683-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 32,
+          "category": "long",
+          "asr": "Zanim przystąpisz do nakładania drugiej warstwy lakieru bezbarwnego, upewnij się, że poprzednia powłoka całkowicie wyschła, a następnie delikatnie zmatuj powierzchnię drobnoziarnistym papierem ściernym, co zapewni znacznie lepszą przyczepność i gładkie wykończenie drewna.",
+          "diffs": []
+        },
+        "272683-5": {
+          "wer": 0.03225806451612903,
+          "cer": 0.004651162790697674,
+          "errors": 1,
+          "words": 31,
+          "category": "unique-foreign",
+          "asr": "Wyszukałem w bazie instrukcję obsługi wyrzynarki Bosch PST 900 PL oraz zamiennik akumulatora do wkrętarki Makita. Pamiętaj, aby przed cięciem płyty MDF założyć okulary ochronne i włączyć system odpylania Dust Control.",
+          "diffs": [
+            [
+              "pel",
+              "pl"
+            ]
+          ]
+        },
+        "294696-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 26,
+          "category": "info",
+          "asr": "Dziękuję za dołączenie do rozmowy. Nasze spotkanie potrwa około 20 minut. Na początku zadam kilka pytań dotyczących twojego doświadczenia, a następnie przejdziemy do krótkiego zadania praktycznego.",
+          "diffs": []
+        },
+        "294696-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "qna",
+          "asr": "Co skłoniło cię do aplikowania na to stanowisko? Czy jest coś szczególnego w naszej firmie, co zwróciło twoją uwagę?",
+          "diffs": []
+        },
+        "294696-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 34,
+          "category": "numbers",
+          "asr": "W ogłoszeniu o pracę wskazaliśmy wynagrodzenie w przedziale od 6500 do 8500 zł brutto. Praca odbywa się od poniedziałku do piątku w godzinach od 8:00 do 16:00. Czy takie warunki są dla ciebie odpowiednie?",
+          "diffs": []
+        },
+        "294696-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "long",
+          "asr": "Na tym stanowisku szczególnie ważna jest umiejętność pracy zespołowej, samodzielnego rozwiązywania problemów oraz dobrej organizacji czasu. Wyobraźmy sobie sytuację, w której otrzymuje pani kilka pilnych zadań jednocześnie, a termin realizacji jednego z nich upływa już następnego dnia. Jak ustaliłaby pani priorytety i poradziła sobie z taką sytuacją?",
+          "diffs": []
+        },
+        "294696-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "unique-foreign",
+          "asr": "Wspomniała pani o znajomości języka angielskiego na poziomie B2 oraz doświadczeniu w pracy z technologiami Flutter, Dart i GitHub. To bardzo interesujące! Proszę sobie wyobrazić, że podczas rozmowy rekrutacyjnej otrzymuje pani pytanie w języku angielskim: \"Why should we hire you?\". Jak odpowiedziałaby pani na to pytanie?",
+          "diffs": []
+        },
+        "272753-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 13,
+          "category": "info",
+          "asr": "Uwaga, pijalnia wód mineralnych będzie jutro nieczynna ze względu na trwające prace remontowe.",
+          "diffs": []
+        },
+        "272753-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "qna",
+          "asr": "Jakie interesują pana sporty zimowe? Rozumiem. W okolicy znajduje się sześć tras narciarskich o różnych długościach i poziomach trudności.",
+          "diffs": []
+        },
+        "272753-3": {
+          "wer": 0.045454545454545456,
+          "cer": 0.006756756756756757,
+          "errors": 1,
+          "words": 22,
+          "category": "numbers",
+          "asr": "W piątek 13 listopada o godzinie 19:00 odbędzie się koncert relaksacyjny, na który zapraszamy wszystkich gości. Rezerwacje można złożyć pod numerem 799 267 267.",
+          "diffs": [
+            [
+              "rezerwację",
+              "rezerwacje"
+            ]
+          ]
+        },
+        "272753-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 34,
+          "category": "long",
+          "asr": "Szlak jest obecnie remontowany, przez co jest wyłączony z ruchu, natomiast kolejka gondolowa obecnie nie działa ze względu na trudne warunki pogodowe, dlatego dotarcie na szczyt nie jest obecnie możliwe w tak krótkim czasie.",
+          "diffs": []
+        },
+        "272753-5": {
+          "wer": 0.05,
+          "cer": 0.0070921985815602835,
+          "errors": 1,
+          "words": 20,
+          "category": "unique-foreign",
+          "asr": "W restauracji Lingua Franca odbędzie się dzisiaj wieczór włoski. Serwowane będzie penne all'arrabiata, lasagne bolognese i gnocchi alla romana.",
+          "diffs": [
+            [
+              "arrabbiata",
+              "arrabiata"
+            ]
+          ]
+        },
+        "272995-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 21,
+          "category": "info",
+          "asr": "Pociąg InterCity Sobieski do Krakowa Głównego odjedzie z peronu 3 przy torze 5. Uwaga, pociąg jest opóźniony o około 20 minut.",
+          "diffs": []
+        },
+        "272995-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy chcesz kupić bilet w obie strony? W drodze powrotnej zostały wolne miejsca tylko w wagonie z przedziałami. Czy taka opcja ci odpowiada?",
+          "diffs": []
+        },
+        "272995-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 31,
+          "category": "numbers",
+          "asr": "Bilet normalny na trasie Wrocław Główny Gdańsk Główny kosztuje 189,50 zł. Odjazd 23 grudnia 2026 roku o godzinie 6:47, przyjazd o 13:05, czas podróży około 6 h 18 min.",
+          "diffs": []
+        },
+        "272995-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "long",
+          "asr": "Jeżeli przesiadka w Poznaniu okaże się za krótka, bo pierwszy pociąg przyjedzie z opóźnieniem, twój bilet zachowa ważność na następne połączenie tego samego przewoźnika, ale musisz zgłosić to konduktorowi zanim wsiądziesz do pociągu.",
+          "diffs": []
+        },
+        "272995-5": {
+          "wer": 0.06896551724137931,
+          "cer": 0.020512820512820513,
+          "errors": 2,
+          "words": 29,
+          "category": "unique-foreign",
+          "asr": "Na Lotnisko Chopina dojedziesz linią S2 Szybkiej Kolei Miejskiej. Jeśli lecisz Ryanair-em albo Wizz Air-em z Modlina, wybierz shuttle bus spod dworca Warszawa Zachodnia lub pociąg Kolei Mazowieckich.",
+          "diffs": [
+            [
+              "ryanairem",
+              "ryanair"
+            ],
+            [
+              "airem",
+              "air"
+            ]
+          ]
+        },
+        "266539-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 14,
+          "category": "info",
+          "asr": "Pociąg do Opola Głównego odjedzie zgodnie z rozkładem. Prosimy o zachowanie ostrożności przy wsiadaniu.",
+          "diffs": []
+        },
+        "266539-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 23,
+          "category": "qna",
+          "asr": "Czy pociąg do Krakowa o 16:20 jest opóźniony? Tak, opóźnienie wynosi około 10 minut. Czy chcesz dostać powiadomienie, gdy pociąg wjedzie na stację?",
+          "diffs": []
+        },
+        "266539-3": {
+          "wer": 0.1111111111111111,
+          "cer": 0.1836734693877551,
+          "errors": 4,
+          "words": 36,
+          "category": "numbers",
+          "asr": "bilety ulgowe 37% na IC 148 Wrocław Główny Warszawa Centralny 15 listopada 2026 roku od 7:55 wag 3m 42,43 do zapłaty 2 iloczyn kartezjański 64,26 zł = 128,52 zł",
+          "diffs": [
+            [
+              "odj",
+              "od"
+            ],
+            [
+              "i",
+              "przecinek"
+            ],
+            [
+              "∅",
+              "iloczyn"
+            ],
+            [
+              "na",
+              "kartezjański"
+            ]
+          ]
+        },
+        "266539-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 47,
+          "category": "long",
+          "asr": "Najbliższy pociąg z Wrocławia Głównego do Poznania Głównego odjeżdża za kwadrans, ale ponieważ jest już prawie pełny, a kolejne połączenie jedzie tylko 12 minut dłużej i ma jeszcze wolne miejsca przy oknie, proponuję wybrać ten drugi pociąg, chyba że zależy ci na jak najszybszym dotarciu na miejsce.",
+          "diffs": []
+        },
+        "266539-5": {
+          "wer": 0.13793103448275862,
+          "cer": 0.06666666666666667,
+          "errors": 4,
+          "words": 29,
+          "category": "unique-foreign",
+          "asr": "Ekspres InterCity Premium do Gdańska Głównego ma wagon WARS z menu à la carte, a w Sopocie czeka na ciebie szat el do hotelu. Nie zapomnij o check-in online.",
+          "diffs": [
+            [
+              "express",
+              "ekspres"
+            ],
+            [
+              "∅",
+              "szat"
+            ],
+            [
+              "shuttle",
+              "el"
+            ],
+            [
+              "inie",
+              "in"
+            ]
+          ]
+        },
+        "272726-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "info",
+          "asr": "Znalazłem trzy modele, które spełniają twoje kryteria. Wyniki posortowałem od najtańszego. Uwaga, jeden z nich jest dostępny od ręki.",
+          "diffs": []
+        },
+        "272726-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 28,
+          "category": "qna",
+          "asr": "Czy wolisz napęd hybrydowy czy w pełni elektryczny? Jeśli jeździsz głównie po mieście, polecam hybrydę, bo nie musisz jej ładować z gniazdka. A może planujesz też dłuższe trasy?",
+          "diffs": []
+        },
+        "272726-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "numbers",
+          "asr": "Toyota Corolla 1.8 Hybrid z 2024 roku kosztuje 129 900 zł i spala średnio 4,5 l/100 km. Jazdę próbną możesz umówić na 15.12 o godzinie 10:30 w salonie przy ulicy Legnickiej 52.",
+          "diffs": []
+        },
+        "272726-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 53,
+          "category": "long",
+          "asr": "Biorąc pod uwagę twój budżet, to, że często wozisz dzieci oraz to, że w weekendy wyjeżdżasz poza miasto, najlepszym wyborem wydaje się kompaktowy SUV z automatyczną skrzynią biegów, który ma pojemny bagażnik, niskie spalanie i dobre wyniki w testach bezpieczeństwa, choć warto też porównać go z kombi, które zwykle jest tańsze w utrzymaniu.",
+          "diffs": []
+        },
+        "272726-5": {
+          "wer": 0.02857142857142857,
+          "cer": 0.0330188679245283,
+          "errors": 1,
+          "words": 35,
+          "category": "unique-foreign",
+          "asr": "Peugeot 3008 ma i-Cockpit, a Hyundai Tucson obsługuje Apple CarPlay i Android Auto. Jeśli zależy ci na komforcie, sprawdź też Volkswagena Tiguana z pakietem R-Line albo Skodę Kodiaq w wersji Laurin & Klement.",
+          "diffs": [
+            [
+              "kokpit",
+              "∅"
+            ]
+          ]
+        },
+        "276264-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 9,
+          "category": "info",
+          "asr": "Rozpoczynamy nagrywanie wizyty. Możesz teraz opisać główny problem pacjenta.",
+          "diffs": []
+        },
+        "276264-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "qna",
+          "asr": "Czy odczuwa pan ból podczas chodzenia? Tak, najbardziej boli mnie prawe kolano.",
+          "diffs": []
+        },
+        "276264-3": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 19,
+          "category": "numbers",
+          "asr": "Pacjent przyjmuje lek dwa razy dziennie o 8:00 rano i o 20:00. Kontrola została zaplanowana na 24 listopada 2026 roku.",
+          "diffs": []
+        },
+        "276264-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 33,
+          "category": "long",
+          "asr": "Od około 3 tygodni pacjent odczuwa narastające zmęczenie, które nasila się po południu, a ponieważ ostatnio zmienił godziny pracy i śpi krócej niż zwykle, lekarz dopytuje o sen, dietę oraz inne objawy towarzyszące.",
+          "diffs": []
+        },
+        "276264-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 24,
+          "category": "unique-foreign",
+          "asr": "Pacjent przyniósł wynik badania z placówki Medicover przy ulicy Grunwaldzkiej. W dokumentacji zapisano nazwę leku Xarelto oraz skrót EKG, a lekarz otworzył system e-recepta.",
+          "diffs": []
+        },
+        "294861-1": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 12,
+          "category": "info",
+          "asr": "Uwaga, podjazd przy wejściu do budynku B4 jest oblodzony. Zachowaj ostrożność.",
+          "diffs": []
+        },
+        "294861-2": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 15,
+          "category": "qna",
+          "asr": "Czy mogę zgłosić problem anonimowo? Oczywiście. Wystarczy, że nie podasz swojego imienia ani numeru indeksu.",
+          "diffs": []
+        },
+        "294861-3": {
+          "wer": 0.1724137931034483,
+          "cer": 0.056338028169014086,
+          "errors": 5,
+          "words": 29,
+          "category": "numbers",
+          "asr": "Od 1 grudnia do 6 stycznia winda w budynku C6 będzie czynna tylko w godzinach od 8:00 do 16:00, to jest przez 8 godzin dziennie. Awarię zgłaszaj pod numer wewnętrzny 4521.",
+          "diffs": [
+            [
+              "∅",
+              "od 8 do"
+            ],
+            [
+              "816",
+              "16"
+            ],
+            [
+              "awarie",
+              "awarię"
+            ]
+          ]
+        },
+        "294861-4": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 36,
+          "category": "long",
+          "asr": "Gdy powiesz \"Zgłoś problem\", asystent zapyta, w którym budynku się znajdujesz, czego dotyczy usterka i czy jest pilna, a następnie po twoim potwierdzeniu przekaże zgłoszenie do działu technicznego, który zwykle odpowiada w ciągu dwóch dni roboczych.",
+          "diffs": []
+        },
+        "294861-5": {
+          "wer": 0.0,
+          "cer": 0.0,
+          "errors": 0,
+          "words": 25,
+          "category": "unique-foreign",
+          "asr": "Przy wejściu do Geocentrum stoi food truck, a obok jest parking dla hulajnóg Bolt i Lime. Dojazd tramwajem z dworca głównego zajmuje około 20 minut.",
+          "diffs": []
+        }
+      },
+      "top_diffs": [
+        [
+          [
+            "2",
+            "∅"
+          ],
+          3
+        ],
+        [
+          [
+            "3",
+            "∅"
+          ],
+          2
+        ],
+        [
+          [
+            "technologie",
+            "technologię"
+          ],
+          1
+        ],
+        [
+          [
+            "0930",
+            "930"
+          ],
+          1
+        ],
+        [
+          [
+            "podgrzewane",
+            "podgrzewany"
+          ],
+          1
+        ],
+        [
+          [
+            "wyposażone",
+            "wyposażony"
+          ],
+          1
+        ],
+        [
+          [
+            "witaj",
+            "witamy"
+          ],
+          1
+        ],
+        [
+          [
+            "bookuś",
+            "bukus"
+          ],
+          1
+        ],
+        [
+          [
+            "∅",
+            "harper"
+          ],
+          1
+        ],
+        [
+          [
+            "harpercollins",
+            "collins"
+          ],
+          1
+        ],
+        [
+          [
+            "w",
+            "we"
+          ],
+          1
+        ],
+        [
+          [
+            "∅",
+            "od 4 do"
+          ],
+          1
+        ],
+        [
+          [
+            "46",
+            "6"
+          ],
+          1
+        ],
+        [
+          [
+            "in",
+            "w"
+          ],
+          1
+        ],
+        [
+          [
+            "pt",
+            "podtytule"
+          ],
+          1
+        ],
+        [
+          [
+            "akwa",
+            "aqua"
+          ],
+          1
+        ],
+        [
+          [
+            "∅",
+            "od poniedziałku do piątku od"
+          ],
+          1
+        ],
+        [
+          [
+            "pn pt 1019",
+            "10 do 19"
+          ],
+          1
+        ],
+        [
+          [
+            "∅",
+            "od 9 do"
+          ],
+          1
+        ],
+        [
+          [
+            "914",
+            "14"
+          ],
+          1
+        ]
+      ]
+    }
+  },
+  "tempo": {
+    "pair": [
+      "piper",
+      "google"
+    ],
+    "ratio_median": 0.9926026281108334,
+    "ratio_p10": 0.9194656940063092,
+    "ratio_p90": 1.0890278060640806
+  },
+  "ratings": {
+    "raters": [
+      "Igor",
+      "Mateusz"
+    ],
+    "n_ratings": 120,
+    "unknown_codes": [],
+    "systems": {
+      "piper": {
+        "criteria": {
+          "k2": {
+            "mean": 4.033333333333333,
+            "ci": [
+              3.683333333333333,
+              4.366666666666666
+            ],
+            "n": 60
+          },
+          "k3": {
+            "mean": 3.216666666666667,
+            "ci": [
+              2.933333333333333,
+              3.4833333333333334
+            ],
+            "n": 60
+          },
+          "k4": {
+            "mean": 3.5833333333333335,
+            "ci": [
+              3.4166666666666665,
+              3.75
+            ],
+            "n": 60
+          },
+          "k5": {
+            "mean": 3.8333333333333335,
+            "ci": [
+              3.6166666666666667,
+              4.033333333333333
+            ],
+            "n": 60
+          },
+          "k8": {
+            "mean": 3.7666666666666666,
+            "ci": [
+              3.3833333333333333,
+              4.1
+            ],
+            "n": 60
+          }
+        },
+        "per_category": {
+          "info": {
+            "k2": 4.75,
+            "k3": 3.75,
+            "k4": 3.6666666666666665,
+            "k5": 4.083333333333333,
+            "k8": 4.333333333333333,
+            "mean": 4.116666666666666,
+            "errors": 0.08333333333333333
+          },
+          "qna": {
+            "k2": 4.5,
+            "k3": 3.5833333333333335,
+            "k4": 3.8333333333333335,
+            "k5": 4.25,
+            "k8": 4.416666666666667,
+            "mean": 4.116666666666666,
+            "errors": 0.25
+          },
+          "numbers": {
+            "k2": 3.0,
+            "k3": 2.5,
+            "k4": 3.3333333333333335,
+            "k5": 3.1666666666666665,
+            "k8": 2.5833333333333335,
+            "mean": 2.9166666666666665,
+            "errors": 5.583333333333333
+          },
+          "long": {
+            "k2": 4.333333333333333,
+            "k3": 3.1666666666666665,
+            "k4": 3.6666666666666665,
+            "k5": 3.9166666666666665,
+            "k8": 4.0,
+            "mean": 3.8166666666666664,
+            "errors": 0.5833333333333334
+          },
+          "unique-foreign": {
+            "k2": 3.5833333333333335,
+            "k3": 3.0833333333333335,
+            "k4": 3.4166666666666665,
+            "k5": 3.75,
+            "k8": 3.5,
+            "mean": 3.466666666666667,
+            "errors": 3.6666666666666665
+          }
+        },
+        "own_vs_common": {
+          "own": 3.27,
+          "common": 3.895
+        },
+        "errors": {
+          "e_liczby": 31,
+          "e_skroty": 32,
+          "e_nazwy": 38,
+          "e_obce": 17,
+          "e_akcent": 4
+        },
+        "errors_total": 122,
+        "errors_per_clip": 2.033333333333333,
+        "clips_with_errors": 0.5,
+        "stability_likert": 3.0,
+        "stability_n": 1,
+        "stability_raters": [
+          "Igor"
+        ],
+        "stability_spread": 1.1999999999999997
+      },
+      "google": {
+        "criteria": {
+          "k2": {
+            "mean": 4.916666666666667,
+            "ci": [
+              4.85,
+              4.983333333333333
+            ],
+            "n": 60
+          },
+          "k3": {
+            "mean": 4.133333333333334,
+            "ci": [
+              3.95,
+              4.3
+            ],
+            "n": 60
+          },
+          "k4": {
+            "mean": 4.666666666666667,
+            "ci": [
+              4.4,
+              4.883333333333334
+            ],
+            "n": 60
+          },
+          "k5": {
+            "mean": 4.766666666666667,
+            "ci": [
+              4.633333333333334,
+              4.883333333333334
+            ],
+            "n": 60
+          },
+          "k8": {
+            "mean": 4.85,
+            "ci": [
+              4.716666666666667,
+              4.950416666666661
+            ],
+            "n": 60
+          }
+        },
+        "per_category": {
+          "info": {
+            "k2": 5.0,
+            "k3": 3.9166666666666665,
+            "k4": 4.083333333333333,
+            "k5": 4.5,
+            "k8": 4.583333333333333,
+            "mean": 4.416666666666667,
+            "errors": 0.0
+          },
+          "qna": {
+            "k2": 5.0,
+            "k3": 4.25,
+            "k4": 4.75,
+            "k5": 5.0,
+            "k8": 5.0,
+            "mean": 4.8,
+            "errors": 0.0
+          },
+          "numbers": {
+            "k2": 4.75,
+            "k3": 3.8333333333333335,
+            "k4": 4.666666666666667,
+            "k5": 4.583333333333333,
+            "k8": 4.833333333333333,
+            "mean": 4.533333333333333,
+            "errors": 1.75
+          },
+          "long": {
+            "k2": 5.0,
+            "k3": 4.5,
+            "k4": 4.916666666666667,
+            "k5": 5.0,
+            "k8": 5.0,
+            "mean": 4.883333333333333,
+            "errors": 0.0
+          },
+          "unique-foreign": {
+            "k2": 4.833333333333333,
+            "k3": 4.166666666666667,
+            "k4": 4.916666666666667,
+            "k5": 4.75,
+            "k8": 4.833333333333333,
+            "mean": 4.7,
+            "errors": 0.5833333333333334
+          }
+        },
+        "own_vs_common": {
+          "own": 4.66,
+          "common": 4.67
+        },
+        "errors": {
+          "e_liczby": 8,
+          "e_skroty": 10,
+          "e_nazwy": 7,
+          "e_obce": 1,
+          "e_akcent": 2
+        },
+        "errors_total": 28,
+        "errors_per_clip": 0.4666666666666667,
+        "clips_with_errors": 0.16666666666666666,
+        "stability_likert": 5.0,
+        "stability_n": 1,
+        "stability_raters": [
+          "Igor"
+        ],
+        "stability_spread": 0.4666666666666659
+      }
+    },
+    "pairs": {
+      "k2": {
+        "n": 30,
+        "diff": -0.8833333333333333,
+        "ci": [
+          -1.2166666666666666,
+          -0.6
+        ],
+        "p": 3.3811473687029e-05,
+        "a_better": 0,
+        "b_better": 22,
+        "ties": 8
+      },
+      "k3": {
+        "n": 30,
+        "diff": -0.9166666666666666,
+        "ci": [
+          -1.2333333333333334,
+          -0.6
+        ],
+        "p": 9.64963881328094e-05,
+        "a_better": 3,
+        "b_better": 24,
+        "ties": 3
+      },
+      "k4": {
+        "n": 30,
+        "diff": -1.0833333333333333,
+        "ci": [
+          -1.3666666666666667,
+          -0.7662500000000061
+        ],
+        "p": 4.1597664303209977e-05,
+        "a_better": 2,
+        "b_better": 27,
+        "ties": 1
+      },
+      "k5": {
+        "n": 30,
+        "diff": -0.9333333333333333,
+        "ci": [
+          -1.1333333333333333,
+          -0.7333333333333333
+        ],
+        "p": 9.437829588992936e-06,
+        "a_better": 0,
+        "b_better": 25,
+        "ties": 5
+      },
+      "k8": {
+        "n": 30,
+        "diff": -1.0833333333333333,
+        "ci": [
+          -1.4833333333333334,
+          -0.7166666666666667
+        ],
+        "p": 2.8733545849610863e-05,
+        "a_better": 2,
+        "b_better": 25,
+        "ties": 3
+      },
+      "errors": {
+        "n": 30,
+        "diff": 1.5666666666666667,
+        "ci": [
+          0.8333333333333334,
+          2.433333333333333
+        ],
+        "p": 0.00028284055565700876,
+        "a_better": 17,
+        "b_better": 0,
+        "ties": 13
+      }
+    },
+    "comments": {
+      "piper": [
+        {
+          "text_id": "273185-5",
+          "rater": "Igor",
+          "comment": "shuttle, Ryanair, pick-up"
+        },
+        {
+          "text_id": "272652-2",
+          "rater": "Igor",
+          "comment": "C-HR"
+        },
+        {
+          "text_id": "264463-3",
+          "rater": "Igor",
+          "comment": "W sumie każda liczba/data/skrót"
+        },
+        {
+          "text_id": "272652-5",
+          "rater": "Igor",
+          "comment": "Nietypowo czyta \"AISIN\", \"KYB\", \"GR\", \"Michelin\""
+        },
+        {
+          "text_id": "272650-1",
+          "rater": "Igor",
+          "comment": "Wydaje się ignorować wykrzyknik"
+        },
+        {
+          "text_id": "272726-3",
+          "rater": "Igor",
+          "comment": "W sumie każda liczba/data/skrót"
+        },
+        {
+          "text_id": "272688-4",
+          "rater": "Igor",
+          "comment": "DDR"
+        },
+        {
+          "text_id": "272678-5",
+          "rater": "Igor",
+          "comment": "check-in, wykrzyknik"
+        },
+        {
+          "text_id": "294696-3",
+          "rater": "Igor",
+          "comment": "8:00,16:00"
+        },
+        {
+          "text_id": "272691-4",
+          "rater": "Igor",
+          "comment": "All Inclusive"
+        },
+        {
+          "text_id": "275748-5",
+          "rater": "Igor",
+          "comment": "ROG, ThinkPad, Apple MacBook Air"
+        },
+        {
+          "text_id": "264463-5",
+          "rater": "Igor",
+          "comment": "Genuine, Xtra, ATE PowerDisc, Bosch. Pickup"
+        },
+        {
+          "text_id": "276264-5",
+          "rater": "Igor",
+          "comment": "Medicover"
+        },
+        {
+          "text_id": "264463-2",
+          "rater": "Igor",
+          "comment": "Toyocie Corolli"
+        },
+        {
+          "text_id": "272652-3",
+          "rater": "Igor",
+          "comment": "nr; 48216; szt.; r. ;godz. ; 18.11.2026; r. ;14:45"
+        },
+        {
+          "text_id": "272652-4",
+          "rater": "Igor",
+          "comment": "VIN; podzespoły"
+        }
+      ],
+      "google": [
+        {
+          "text_id": "264463-1",
+          "rater": "Igor",
+          "comment": "Lekko zbyt długa przerwa po pierwszym zdaniu"
+        },
+        {
+          "text_id": "272688-1",
+          "rater": "Igor",
+          "comment": "Wydaje się ignorować wykrzykniki"
+        },
+        {
+          "text_id": "273185-5",
+          "rater": "Igor",
+          "comment": "Jedna lekko zbyt długa przerwa po \"hotelu\" i \"Ryanair\""
+        },
+        {
+          "text_id": "272691-4",
+          "rater": "Igor",
+          "comment": "Pierwsze zdanie brzmi jakby było na jednym oddechu robione. Nienaturalny brak przerw"
+        },
+        {
+          "text_id": "264463-3",
+          "rater": "Igor",
+          "comment": "\"kat. \" jako \"katolicki\" \n\"szt.\" jako \"sztuki\" (zamiast \"sztuk\")\n \"godz.\" jako \"godzina\" (zamiast \"godziny\")\n15:30 jako \"piętnasta trzydzieści\" zamiast\" piętnastej trzydzieści\"\nLekko zbyt długie przerwy w cenach"
+        },
+        {
+          "text_id": "272652-3",
+          "rater": "Igor",
+          "comment": "Źle odmienione:\nszt.\n18.11\ngodz."
+        },
+        {
+          "text_id": "272726-3",
+          "rater": "Igor",
+          "comment": "1.8; Hybrid; \"/\"; 15.12; 52"
+        },
+        {
+          "text_id": "272652-2",
+          "rater": "Igor",
+          "comment": "Zignorowany jeden znak zapytania"
+        },
+        {
+          "text_id": "294696-2",
+          "rater": "Igor",
+          "comment": "Pierwszy znak zapytania zignorowany"
+        },
+        {
+          "text_id": "272652-5",
+          "rater": "Igor",
+          "comment": "350h; GR"
+        },
+        {
+          "text_id": "264463-5",
+          "rater": "Igor",
+          "comment": "RAV4"
+        }
+      ]
+    },
+    "per_rater": {
+      "Igor": {
+        "systems": {
+          "piper": {
+            "k2": 4.633333333333334,
+            "k3": 4.5,
+            "k4": 4.933333333333334,
+            "k5": 4.933333333333334,
+            "k8": 4.6,
+            "mean": 4.72,
+            "errors_per_clip": 1.8333333333333333,
+            "stability": 3.0
+          },
+          "google": {
+            "k2": 5.0,
+            "k3": 4.8,
+            "k4": 4.8,
+            "k5": 4.9,
+            "k8": 5.0,
+            "mean": 4.9,
+            "errors_per_clip": 0.5,
+            "stability": 5.0
+          }
+        },
+        "wins": {
+          "a": 4,
+          "b": 9,
+          "ties": 17,
+          "diff": -0.17999999999999997,
+          "p": 0.092529296875
+        }
+      },
+      "Mateusz": {
+        "systems": {
+          "piper": {
+            "k2": 3.433333333333333,
+            "k3": 1.9333333333333333,
+            "k4": 2.2333333333333334,
+            "k5": 2.7333333333333334,
+            "k8": 2.933333333333333,
+            "mean": 2.6533333333333333,
+            "errors_per_clip": 2.2333333333333334,
+            "stability": null
+          },
+          "google": {
+            "k2": 4.833333333333333,
+            "k3": 3.466666666666667,
+            "k4": 4.533333333333333,
+            "k5": 4.633333333333334,
+            "k8": 4.7,
+            "mean": 4.433333333333334,
+            "errors_per_clip": 0.43333333333333335,
+            "stability": null
+          }
+        },
+        "wins": {
+          "a": 2,
+          "b": 28,
+          "ties": 0,
+          "diff": -1.78,
+          "p": 7.19571852784381e-06
+        }
+      }
+    },
+    "agreement": {
+      "k2": {
+        "spearman": 0.5495727826172974,
+        "within_1": 0.8166666666666667,
+        "mad": 0.6833333333333333
+      },
+      "k3": {
+        "spearman": 0.3726491463663658,
+        "within_1": 0.43333333333333335,
+        "mad": 1.95
+      },
+      "k4": {
+        "spearman": 0.10482824448593527,
+        "within_1": 0.5166666666666667,
+        "mad": 1.55
+      },
+      "k5": {
+        "spearman": 0.12867630351248568,
+        "within_1": 0.5666666666666667,
+        "mad": 1.2666666666666666
+      },
+      "k8": {
+        "spearman": 0.34724316197557054,
+        "within_1": 0.7,
+        "mad": 0.9833333333333333
+      }
+    }
+  }
+}

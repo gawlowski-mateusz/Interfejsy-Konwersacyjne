@@ -1,0 +1,71 @@
+﻿oceniajacy;nagranie;k2;k3;k4;k5;k8;e_liczby;e_skroty;e_nazwy;e_obce;e_akcent;k6;uwagi
+Igor;Q4YW;5;4;4;5;5;0;0;0;0;0;;
+Igor;YFJ7;4;4;5;5;4;0;0;0;3;0;;shuttle, Ryanair, pick-up
+Igor;N7U6;5;5;5;5;5;0;0;0;0;0;;
+Igor;TKXD;5;5;5;4;5;0;0;0;0;0;;Lekko zbyt długa przerwa po pierwszym zdaniu
+Igor;NH59;5;5;5;5;5;0;0;0;0;0;;
+Igor;NPE3;5;5;5;5;5;0;0;0;0;0;;
+Igor;RQ2D;5;5;3;5;5;0;0;0;0;0;;Wydaje się ignorować wykrzykniki
+Igor;6R6Z;5;5;5;4;5;0;0;0;0;0;;"Jedna lekko zbyt długa przerwa po ""hotelu"" i ""Ryanair"""
+Igor;QH6T;5;5;5;5;5;0;0;0;0;0;;
+Igor;BADL;5;5;5;5;5;0;0;0;0;0;;
+Igor;DZPY;4;5;5;5;5;0;0;1;0;0;;C-HR
+Igor;3WQK;3;1;5;4;1;5;5;0;0;0;;W sumie każda liczba/data/skrót
+Igor;G8T4;5;5;5;5;5;0;0;0;0;0;;
+Igor;MLDP;5;5;5;5;5;0;0;0;0;0;;
+Igor;VTVJ;4;4;5;5;5;0;0;3;1;0;;"Nietypowo czyta ""AISIN"", ""KYB"", ""GR"", ""Michelin"""
+Igor;78ZW;5;5;4;5;5;0;0;0;0;0;;Wydaje się ignorować wykrzyknik
+Igor;RFVG;5;5;4;5;5;0;0;0;0;0;;Pierwsze zdanie brzmi jakby było na jednym oddechu robione. Nienaturalny brak przerw
+Igor;T9SB;3;4;5;4;1;3;5;2;1;0;;W sumie każda liczba/data/skrót
+Igor;4HTD;5;5;5;5;5;0;0;0;0;0;;
+Igor;2TFY;5;5;5;5;5;0;0;0;0;0;;
+Igor;Q92D;5;5;5;5;5;0;0;0;0;0;;
+Igor;5BY3;5;5;5;5;5;0;0;0;0;0;;
+Igor;XZNN;5;4;5;4;5;1;3;0;0;0;;"""kat. "" jako ""katolicki"" 
+""szt."" jako ""sztuki"" (zamiast ""sztuk"")
+ ""godz."" jako ""godzina"" (zamiast ""godziny"")
+15:30 jako ""piętnasta trzydzieści"" zamiast"" piętnastej trzydzieści""
+Lekko zbyt długie przerwy w cenach"
+Igor;CHZE;5;4;5;5;5;1;2;0;0;0;;"Źle odmienione:
+szt.
+18.11
+godz."
+Igor;4HSX;5;4;5;5;5;0;1;0;0;0;;DDR
+Igor;6S2C;5;5;5;5;5;0;0;0;0;0;;
+Igor;E99C;5;4;5;5;5;3;1;0;1;0;;"1.8; Hybrid; ""/""; 15.12; 52"
+Igor;8ADX;4;4;4;5;5;0;0;0;1;0;;check-in, wykrzyknik
+Igor;F8N3;5;4;5;5;5;2;0;0;0;0;;8:00,16:00
+Igor;T9WD;5;4;5;5;5;0;0;0;1;0;;All Inclusive
+Igor;BMUZ;5;5;5;5;5;0;0;0;0;0;;
+Igor;VP7L;5;5;5;5;5;0;0;0;0;0;;
+Igor;KVME;5;5;4;5;5;0;0;0;0;0;;Zignorowany jeden znak zapytania
+Igor;FPTG;5;5;5;5;5;0;0;0;0;0;;
+Igor;64QQ;5;5;5;5;5;0;0;0;0;0;;
+Igor;JHRZ;5;5;5;5;5;0;0;0;0;0;;
+Igor;KABC;5;5;5;5;5;0;0;0;0;0;;
+Igor;75ZX;5;5;5;5;5;0;0;3;0;0;;ROG, ThinkPad, Apple MacBook Air
+Igor;JLJL;5;4;5;5;5;0;1;3;2;0;;Genuine, Xtra, ATE PowerDisc, Bosch. Pickup
+Igor;3DQT;5;5;4;5;5;0;0;0;0;0;;Pierwszy znak zapytania zignorowany
+Igor;ZBNG;5;5;5;5;5;0;0;0;1;0;;Medicover
+Igor;WTVD;5;5;5;5;5;0;0;1;0;0;;Toyocie Corolli
+Igor;WPAQ;5;5;5;5;5;0;0;0;0;0;;
+Igor;Q3M5;5;5;5;5;5;0;0;0;0;0;;
+Igor;6QAX;5;5;5;5;5;0;0;0;0;0;;
+Igor;WDEJ;5;5;5;5;5;0;0;0;0;0;;
+Igor;QTJY;5;5;5;5;5;0;0;0;0;0;;
+Igor;7Q3B;5;4;5;5;5;0;0;2;0;0;;"350h; GR"
+Igor;Y69L;5;5;5;5;5;0;0;0;0;0;;
+Igor;J2XM;5;5;5;5;5;0;0;0;0;0;;
+Igor;KGWC;5;5;5;5;5;0;0;0;0;0;;
+Igor;RMSY;5;5;5;5;5;0;0;0;0;0;;
+Igor;RS4M;5;5;5;5;5;0;0;0;0;0;;
+Igor;BM5T;2;3;5;5;2;4;5;0;0;0;;"nr; 48216; szt.; r. ;godz. ; 18.11.2026; r. ;14:45
+"
+Igor;C2GW;5;4;5;5;5;0;1;0;0;0;;"VIN; podzespoły "
+Igor;PNGF;5;5;5;5;5;0;0;0;0;0;;
+Igor;XJGQ;5;5;5;5;5;0;0;0;0;0;;
+Igor;66BD;5;5;5;5;5;0;0;0;0;0;;
+Igor;THJR;5;4;5;5;5;0;0;1;0;0;;RAV4 
+Igor;2H7B;5;5;5;5;5;0;0;0;0;0;;
+Igor;STABILNOSC-A;;;;;;;;;;;5;
+Igor;STABILNOSC-B;;;;;;;;;;;3;

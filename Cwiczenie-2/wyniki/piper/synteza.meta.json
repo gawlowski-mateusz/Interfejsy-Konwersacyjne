@@ -1,0 +1,25 @@
+{
+  "system": "piper",
+  "config": {
+    "adapter": "piper",
+    "voice": "pl_PL-gosia-medium",
+    "models_dir": "modele/piper",
+    "length_scale": 1.0,
+    "cpu_threads": 4,
+    "sample_rate_native": 22050
+  },
+  "sample_rate": 22050,
+  "model_load_s": 0.6427668000105768,
+  "started": "2026-11-18T11:04:01.346708+00:00",
+  "finished": "2026-11-18T11:05:08.589758+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.2",
+    "processor": "AMD Ryzen 7 7700 8-Core Processor",
+    "libraries": {
+      "piper-tts": "1.8.0",
+      "onnxruntime": "1.32.0",
+      "google-cloud-texttospeech": "2.38.0"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "system": "google",
+  "config": {
+    "adapter": "google",
+    "voice": "pl-PL-Chirp3-HD-Kore",
+    "language": "pl-PL",
+    "speaking_rate": 1.0,
+    "streaming": true
+  },
+  "sample_rate": 22050,
+  "model_load_s": 1.0348539999686182,
+  "started": "2026-11-18T11:05:10.676527+00:00",
+  "finished": "2026-11-18T11:10:21.042911+00:00",
+  "hardware": {
+    "platform": "Windows-11-10.0.26300-SP0",
+    "python": "3.12.2",
+    "processor": "AMD Ryzen 7 7700 8-Core Processor",
+    "libraries": {
+      "piper-tts": "1.8.0",
+      "onnxruntime": "1.32.0",
+      "google-cloud-texttospeech": "2.38.0"
+    }
+  }
+}

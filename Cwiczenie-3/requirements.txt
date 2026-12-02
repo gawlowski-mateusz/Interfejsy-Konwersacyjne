@@ -1,0 +1,14 @@
+# Rdzeń: zbiór, analiza, raport
+numpy>=1.26
+scipy>=1.11
+
+# Bielik 11B v2.3 (lokalnie, llama.cpp na CPU) — gotowe koło dla Windows:
+#   pip install llama-cpp-python==0.3.19 --extra-index-url https://abetlen.github.io/llama-cpp-python/whl/cpu --only-binary llama-cpp-python
+llama-cpp-python==0.3.19
+
+# Gemini (Gemini API, Google AI Studio)
+google-genai>=1.0
+
+# Testy
+pytest>=8
+pyflakes>=3

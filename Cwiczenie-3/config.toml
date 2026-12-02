@@ -1,0 +1,39 @@
+# Ćwiczenie 3 — ocena narzędzi do rozpoznawania sentymentu i emocji (język polski)
+# Ścieżki względne liczone od katalogu tego pliku.
+
+[dataset]
+texts_dir = "../teksty-sentyment"        # wspólny zbiór roku (folder „Imię Nazwisko”, 5 plików)
+# Grupa projektowa: Mateusz Gawłowski (264463), Igor Wojtun (272652) — asystent hurtowni Toyota/Lexus
+group_indices = ["264463", "272652"]
+# Pliki wyłączone z oceny (z uzasadnieniem w sprawozdaniu):
+#   272688-positive-surprise — ten sam tekst co 272688-positive-joy, etykieta spoza schematu readme.txt
+exclude = ["272688-positive-surprise"]
+short_words = 10                         # wypowiedź krótka: ≤ 10 słów
+long_words = 30                          # wypowiedź rozbudowana: ≥ 30 słów
+seed = 2026                              # bootstrap
+
+[output]
+dir = "wyniki"
+pdf_name = "Gawlowski_Wojtun_Interfejsy_Konwersacyjne_Cwiczenie_3_Sprawozdanie.pdf"
+
+# ---------------------------------------------------------------------------
+# Narzędzia. Oba dostają to samo polecenie (sent_bench/prompt.py): definicje etykiet
+# z readme.txt zbioru, bez przykładów ze zbioru (zero-shot), odpowiedź w JSON wg schematu.
+
+[systems.bielik]
+adapter = "bielik"
+model = "modele/bielik/Bielik-11B-v2.3-Instruct.Q6_K.gguf"   # SpeakLeash, Apache 2.0, lokalnie (llama.cpp, CPU)
+n_ctx = 4096
+threads = 8                              # 8 rdzeni fizycznych (Ryzen 7 7700)
+temperature = 0.0
+seed = 2026
+
+[systems.gemini]
+adapter = "gemini"
+model = "gemini-3.5-flash-lite"          # Gemini API (Google AI Studio), plan bezpłatny; wersja zapisywana w wynikach
+api_key_env = "GEMINI_API_KEY"
+temperature = 0.0
+min_interval_s = 4.5                     # limit zapytań planu bezpłatnego (ok. 15/min)
+
+[evaluation]
+bootstrap_samples = 10000

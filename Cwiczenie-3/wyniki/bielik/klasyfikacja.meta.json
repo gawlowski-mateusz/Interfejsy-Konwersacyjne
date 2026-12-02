@@ -1,0 +1,18 @@
+{
+  "system": "bielik",
+  "info": {
+    "model": "Bielik-11B-v2.3-Instruct.Q6_K.gguf",
+    "threads": 8,
+    "n_ctx": 4096,
+    "temperature": 0.0
+  },
+  "model_load_s": 1.6164913999382406,
+  "warmup_s": 30.9919552000938,
+  "hardware": {
+    "processor": "AMD Ryzen 7 7700 8-Core Processor",
+    "system": "Windows 11",
+    "python": "3.12.2"
+  },
+  "started": "2026-12-02T13:53:18",
+  "prompt_chars": 868
+}

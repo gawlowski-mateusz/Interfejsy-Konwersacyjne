@@ -1,0 +1,268 @@
+% Kompilacja (w folderze prezentacja/):  latexmk -pdf prezentacja.tex   (lub 2× pdflatex)
+% Liczby pochodzą z ../wyniki/latex/makra.tex — po `python -m sent_bench evaluate` wystarczy
+% ponownie skompilować prezentację.
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{pifont}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18,
+  mn bar legend/.style={legend image code/.code={\fill[#1] (0cm,-0.08cm) rectangle (0.3cm,0.08cm);}},
+  mn xbar/.style={
+    xbar=1pt, bar width=5.5pt,
+    axis line style={mnFaint}, tick style={draw=none},
+    xmajorgrids, grid style={mnFaint!60},
+    tick label style={font=\scriptsize,text=mnMuted},
+    yticklabel style={font=\footnotesize,text=mnText},
+    legend style={font=\scriptsize,draw=none,fill=none,at={(0.5,1.02)},anchor=south,legend columns=2,
+      /tikz/every even column/.append style={column sep=0.4cm}},
+    legend cell align=left,
+    mn bar legend,
+    nodes near coords={\pgfmathprintnumber[fixed,fixed zerofill,precision=0]{\pgfplotspointmeta}},
+    nodes near coords style={font=\tiny,text=mnText},
+    xlabel style={text=mnMuted,font=\scriptsize},
+  }}
+\usetheme{minimal}
+\pgfplotsset{bielik/.style={fill=mnMuted!55,draw=none}, gemini/.style={fill=mnAccent,draw=none}}
+
+\input{../wyniki/latex/makra.tex}
+\newcommand{\val}[2]{\csname wynik/#1/#2raw\endcsname}
+\newcommand{\tak}{\acc{\ding{51}}}
+\newcommand{\nie}{\muted{\ding{55}}}
+\newcommand{\kod}[1]{\texttt{#1}}
+
+\title[Sentyment i emocje dla asystenta hurtowni Toyota/Lexus]{Rozpoznawanie sentymentu i emocji dla asystenta hurtowni części samochodowych Toyota/Lexus}
+\subtitle{Interfejsy konwersacyjne \,·\, Ćwiczenie 3}
+\author{Mateusz Gawłowski, Igor Wojtun}
+\institute{Informatyka Stosowana, studia II stopnia \,·\, Politechnika Wrocławska}
+\date{grudzień 2026}
+
+\begin{document}
+
+% ---------------------------------------------------------------------
+\begin{frame}[plain,noframenumbering]
+  \titlepage
+\end{frame}
+
+% =====================================================================
+\section{Cel i dane}
+% ---------------------------------------------------------------------
+\begin{frame}{Po co asystentowi hurtowni emocje klienta?}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.55\textwidth}
+      \keybox{\small „Brawo, trzeci raz zamawiam prawe lusterko do C-HR i~trzeci raz dostaję lewe. Może za czwartym razem chociaż kolor się zgodzi''\\[-1pt]{\scriptsize\muted{tekst 264463 --- ironia, nie pochwała}}}
+      \begin{itemize}\setlength{\itemsep}{0.15em}\small
+        \item \textbf{złość} --- rzeczowa odpowiedź, konkret zamiast formułek
+        \item \textbf{frustracja} --- propozycja konsultanta
+        \item \textbf{niepokój} --- dodatkowe wyjaśnienie (dopasowanie, zwrot)
+        \item \textbf{ironia} --- skarga, nie zadowolenie
+      \end{itemize}
+    \column{0.39\textwidth}
+      {\small\muted{Zbiór --- wspólna baza roku}}\par\vskip0.15cm
+      {\Huge\acc{\zbior{teksty}}}\;{\small wypowiedzi}\par\vskip0.05cm
+      {\large \zbior{autorzy}}\;\muted{\small autorów} \quad {\large 3 + 6}\;\muted{\small etykiet}\par
+      \vskip0.2cm
+      {\footnotesize
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lr@{}}
+        \toprule
+        neg. / neutr. / poz. & \zbior{Snegative} / \zbior{Sneutral} / \zbior{Spositive} \\
+        radość / brak emocji & \zbior{Ejoy} / \zbior{Enone} \\
+        złość / strach & \zbior{Eanger} / \zbior{Efear} \\
+        ironia / smutek & \zbior{Eirony} / \zbior{Esadness} \\
+        \midrule
+        z negacją / emotikonami & \zbior{Tnegacja} / \zbior{Temotikony} \\
+        \acc{mieszane, niejednoznaczne} & \acc{\zbior{Tmieszane}} \\
+        \bottomrule
+      \end{tabular*}}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Dwa modele językowe, to samo polecenie}
+  \centering
+  \begin{tikzpicture}[node distance=0.5cm]
+    \node[mn box,minimum width=2.0cm,minimum height=1.0cm] (txt) {Wypowiedź\\[-1pt]\scriptsize\color{mnMuted}\zbior{teksty} tekstów};
+    \node[mn box,text width=3.6cm,right=0.5cm of txt,yshift=0.36cm] (b) {Bielik 11B v2.3 \;\scriptsize\color{mnMuted}lokalnie, CPU};
+    \node[mn accent box,text width=3.6cm,below=0.15cm of b] (g) {Gemini 3.5 Flash-Lite \;\scriptsize API};
+    \node[mn box,text width=3.0cm,right=0.5cm of b,yshift=-0.36cm] (j) {JSON\\[-1pt]\scriptsize\color{mnMuted}sentyment, emocja,\\[-2pt]pewność, uzasadnienie};
+    \node[mn box,minimum width=2.1cm,minimum height=1.0cm,right=0.5cm of j] (m) {Miary\\[-1pt]\scriptsize\color{mnMuted}vs ocena autora};
+    \foreach \x in {b,g} {
+      \draw[mn arrow] (txt.east) -- ++(0.3,0) |- (\x.west);
+      \draw[mn arrow] (\x.east) -| ($(j.west)+(-0.3,0)$) -- (j.west);
+    }
+    \draw[mn arrow] (j) -- (m);
+  \end{tikzpicture}
+
+  \vskip0.25cm
+  \raggedright\small
+  \begin{itemize}\setlength{\itemsep}{0.15em}
+    \item \textbf{Polecenie zero-shot:} definicje etykiet z \kod{readme.txt}, bez przykładów ze zbioru; temperatura 0, format JSON wymuszony schematem
+    \item \textbf{Miary:} accuracy, precision, recall, F1 (makro), macierze pomyłek, kappa Cohena; bootstrap 95\,\% CI, test McNemara
+    \item \textbf{Odporność:} wyniki w podzbiorach --- negacja, emotikony, ironia, wypowiedzi mieszane
+  \end{itemize}
+  \vskip0.05cm
+  {\scriptsize\muted{Klasyczne klasyfikatory i usługi Google NL / Amazon Comprehend odpadły: brak polskiego albo brak ironii w etykietach.}}
+\end{frame}
+
+% =====================================================================
+\section{Wyniki}
+% ---------------------------------------------------------------------
+\begin{frame}{Sentyment: remis. Emocje: wyraźnie Gemini}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.88\linewidth, height=5.6cm,
+          xmin=50, xmax=104, xtick={50,60,70,80,90,100}, enlarge y limits=0.18, bar width=7pt,
+          symbolic y coords={ef1,eacc,sf1,sacc}, ytick=data,
+          yticklabels={{emocja: F1},{emocja: acc.},{sentyment: F1},{sentyment: acc.}},
+          xlabel={\% (makro F1, accuracy)}]
+          \addplot[bielik] coordinates {(\val{bielik}{F1E},ef1) (\val{bielik}{ACCE},eacc) (\val{bielik}{F1S},sf1) (\val{bielik}{ACCS},sacc)};
+          \addplot[gemini] coordinates {(\val{gemini}{F1E},ef1) (\val{gemini}{ACCE},eacc) (\val{gemini}{F1S},sf1) (\val{gemini}{ACCS},sacc)};
+          \legend{Bielik 11B, Gemini}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.41\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.45em}
+        \item \textbf{sentyment:} \wynik{bielik}{ACCS} vs \wynik{gemini}{ACCS}, $p$~=~\zbior{pS} --- bez istotnej różnicy
+        \item \textbf{emocja:} \wynik{bielik}{ACCE} vs \acc{\wynik{gemini}{ACCE}}, $p$~=~\zbior{pE}; kappa \wynik{bielik}{KE} vs \wynik{gemini}{KE}
+        \item 0 odpowiedzi spoza schematu --- JSON ze schematem działa
+        \item żadna wypowiedź negatywna nie została uznana za pozytywną
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Różnica to ironia}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.88\linewidth, height=6.0cm,
+          xmin=40, xmax=106, xtick={40,60,80,100}, enlarge y limits=0.11,
+          symbolic y coords={none,irony,fear,anger,sadness,joy}, ytick=data,
+          yticklabels={brak emocji,ironia,strach,złość,smutek,radość},
+          xlabel={F1 dla klasy [\%]}]
+          \addplot[bielik] coordinates {(\val{bielik}{EnoneF},none) (\val{bielik}{EironyF},irony) (\val{bielik}{EfearF},fear) (\val{bielik}{EangerF},anger) (\val{bielik}{EsadnessF},sadness) (\val{bielik}{EjoyF},joy)};
+          \addplot[gemini] coordinates {(\val{gemini}{EnoneF},none) (\val{gemini}{EironyF},irony) (\val{gemini}{EfearF},fear) (\val{gemini}{EangerF},anger) (\val{gemini}{EsadnessF},sadness) (\val{gemini}{EjoyF},joy)};
+          \legend{Bielik 11B, Gemini}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.41\textwidth}
+      {\small\muted{ironia rozpoznana (z \zbior{Eirony})}}\par\vskip0.05cm
+      {\Huge\acc{\wynik{gemini}{IROirony}}}\;\muted{\small Gemini}\quad{\Large \wynik{bielik}{IROirony}}\;\muted{\small Bielik}\par
+      \vskip0.25cm
+      \begin{itemize}\setlength{\itemsep}{0.3em}\small
+        \item Bielik \wynik{bielik}{IROanger}× ironia $\rightarrow$ \textbf{złość}, choć w uzasadnieniu pisze „ironia i złość''
+        \item stąd precyzja złości u Bielika \wynik{bielik}{EangerP} (Gemini \wynik{gemini}{EangerP})
+        \item pozostałe emocje: oba narzędzia F1 $\geq$ 0,79
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Odporność: negacja tak, wieloznaczność nie}
+  \begin{columns}[c,onlytextwidth]
+    \column{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}
+        \begin{axis}[mn xbar, width=0.76\linewidth, height=5.8cm,
+          xmin=40, xmax=106, xtick={40,60,80,100}, enlarge y limits=0.13,
+          symbolic y coords={mixS,mixE,iroE,emoE,negE}, ytick=data,
+          yticklabels={{mieszane: sentyment},{mieszane: emocja},{ironia: emocja},{emotikony: emocja},{negacja: emocja}},
+          xlabel={accuracy w podzbiorze [\%]}]
+          \addplot[bielik] coordinates {(\val{bielik}{TAGmieszaneS},mixS) (\val{bielik}{TAGmieszaneE},mixE) (\val{bielik}{TAGironiaE},iroE) (\val{bielik}{TAGemotikonyE},emoE) (\val{bielik}{TAGnegacjaE},negE)};
+          \addplot[gemini] coordinates {(\val{gemini}{TAGmieszaneS},mixS) (\val{gemini}{TAGmieszaneE},mixE) (\val{gemini}{TAGironiaE},iroE) (\val{gemini}{TAGemotikonyE},emoE) (\val{gemini}{TAGnegacjaE},negE)};
+          \legend{Bielik 11B, Gemini}
+        \end{axis}
+      \end{tikzpicture}
+    \column{0.41\textwidth}
+      \begin{itemize}\setlength{\itemsep}{0.35em}\small
+        \item \textbf{negacja} bez wpływu --- także litoty: „Nie powiem, żeby obsługa była niemiła'' $\rightarrow$ pochwała
+        \item \textbf{mieszane}: sentyment spada do \wynik{bielik}{TAGmieszaneS} / \wynik{gemini}{TAGmieszaneS} (reszta $\geq$ 97\,\%)
+        \item „Fajnie, że…, ale boję się…'' --- autor: \emph{negative}, narzędzia: \emph{neutral}; niepokój rozpoznany
+      \end{itemize}
+      \keybox{\small Część „błędów'' to dyskusyjna ocena referencyjna: \emph{positive-none} vs radość, ironia bez kontekstu („oh, jaki piękny dziś dzień'').}
+  \end{columns}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Czas, pewność, integracja}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.31\textwidth}
+      {\small\muted{czas na wypowiedź (mediana)}}\par\vskip0.1cm
+      {\Huge\acc{\wynik{gemini}{TMED}}}\par{\small Gemini, przez internet}\par\vskip0.2cm
+      {\Huge \wynik{bielik}{TMED}}\par{\small Bielik, CPU \muted{(Ryzen 7 7700)}}
+    \column{0.31\textwidth}
+      {\small\muted{trafność obu etykiet wg pewności}}\par\vskip0.15cm
+      {\footnotesize
+      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
+        \toprule
+        pewność & Bielik & Gemini \\
+        \midrule
+        $\geq 90$ & \wynik{bielik}{CAL2} & \acc{\wynik{gemini}{CAL2}} \\
+        70--89 & \wynik{bielik}{CAL1} & \wynik{gemini}{CAL1} \\
+        \bottomrule
+      \end{tabular*}}
+      \vskip0.15cm
+      {\scriptsize\muted{Pewność $<$ 90 to sygnał ostrożności --- próg dla decyzji kosztownych.}}
+    \column{0.31\textwidth}
+      {\small\muted{integracja}}\par\vskip0.1cm
+      \begin{itemize}\setlength{\itemsep}{0.25em}\footnotesize
+        \item oba: JSON, dowolny schemat etykiet, uzasadnienie
+        \item \textbf{Bielik}: 9,2\,GB, $\sim$10\,GB RAM, bez internetu, dane zostają w firmie
+        \item \textbf{Gemini}: klucz API; plan bezpłatny --- limity i dane u Google
+      \end{itemize}
+  \end{columns}
+\end{frame}
+
+% =====================================================================
+\section{Wnioski}
+% ---------------------------------------------------------------------
+\begin{frame}{Emocje w dialogu: jak reagować?}
+  \centering
+  {\footnotesize
+  \renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
+  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccl@{}}
+    \toprule
+    \textbf{Sygnał} & \textbf{Gemini P / R} & \textbf{Bielik P / R} & \textbf{Reakcja asystenta} \\
+    \midrule
+    złość & \wynik{gemini}{ANGP} / \wynik{gemini}{ANGR} & \wynik{bielik}{ANGP} / \wynik{bielik}{ANGR} & \tak{} ton: krótko, konkretnie \\
+    frustracja {\scriptsize\muted{(złość, ironia)}} & \wynik{gemini}{FRUP} / \wynik{gemini}{FRUR} & \wynik{bielik}{FRUP} / \wynik{bielik}{FRUR} & konsultant, gdy się powtarza \\
+    niepokój & \wynik{gemini}{FEARP} / \wynik{gemini}{FEARR} & \wynik{bielik}{FEARP} / \wynik{bielik}{FEARR} & \tak{} dodatkowe wyjaśnienie \\
+    \bottomrule
+  \end{tabular*}}
+  \vskip0.25cm
+  \raggedright
+  \begin{itemize}\setlength{\itemsep}{0.3em}\small
+    \item \textbf{Kontekst rozmowy}: tak --- wieloznaczne „Hmm, ciekawy ten konfigurator…'' rozstrzyga dopiero historia
+    \item \textbf{Błąd najgroźniejszy}: skarga wzięta za zadowolenie --- reakcje łagodne i odwracalne, emocji nie nazywać wprost
+  \end{itemize}
+\end{frame}
+
+% ---------------------------------------------------------------------
+\begin{frame}{Rekomendacja dla asystenta hurtowni}
+  \begin{columns}[T,onlytextwidth]
+    \column{0.52\textwidth}
+      {\small\muted{Rozmowa na żywo}}\par\vskip0.1cm
+      \begin{enumerate}\setlength{\itemsep}{0.2em}
+        \item \textbf{Gemini} (Flash-Lite) --- najlepszy w emocjach, ironia, $<$\,1\,s
+        \item wdrożenie: plan płatny / Vertex AI z umową powierzenia danych
+        \item analiza z kilkoma poprzednimi wypowiedziami
+        \item decyzje kosztowne tylko przy pewności $\geq 90$
+      \end{enumerate}
+    \column{0.42\textwidth}
+      {\small\muted{Wariant lokalny}}\par\vskip0.1cm
+      \begin{itemize}\setlength{\itemsep}{0.25em}
+        \item \textbf{Bielik 11B} --- dane nie opuszczają firmy, równie dobry w sentymencie
+        \item na CPU za wolny do dialogu $\rightarrow$ analiza rozmów po fakcie albo GPU
+      \end{itemize}
+  \end{columns}
+  \vskip0.15cm
+  {\scriptsize\muted{Ograniczenia: jedna ocena referencyjna na wypowiedź, pojedyncze wypowiedzi bez kontekstu, badany wariant Gemini Flash-Lite.}}
+  \vfill
+  \centering{\Large\acc{Dziękujemy za uwagę}}
+  \vskip0.2cm
+\end{frame}
+
+\end{document}

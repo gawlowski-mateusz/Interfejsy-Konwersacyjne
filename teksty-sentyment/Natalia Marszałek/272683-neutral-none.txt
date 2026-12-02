@@ -1,0 +1,1 @@
+Niby funkcja działa poprawnie, ale w sumie trudno powiedzieć, czy w tej wersji jest lepiej niż wcześniej.

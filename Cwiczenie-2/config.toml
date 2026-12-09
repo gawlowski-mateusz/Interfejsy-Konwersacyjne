@@ -2,7 +2,7 @@
 # Ścieżki względne liczone od katalogu tego pliku.
 
 [dataset]
-texts_dir = "../teksty-testowe"          # wspólny zbiór tekstów roku (folder „Imię Nazwisko”, 5 plików)
+texts_dir = "teksty-testowe"             # wspólny zbiór tekstów roku (folder „Imię Nazwisko”, 5 plików)
 # Grupa projektowa: Mateusz Gawłowski (264463), Igor Wojtun (272652) — asystent hurtowni Toyota/Lexus
 group_indices = ["264463", "272652"]
 common_per_category = 4                  # 5 kategorii × 4 = 20 tekstów ze wspólnej bazy (bez tekstów grupy)

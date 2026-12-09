@@ -17,7 +17,7 @@ który jest modelem rozpoznawania mowy, a nie syntezy.
 Wspólne parametry: język polski, głos żeński, tempo domyślne (1,0), cały tekst w jednym wywołaniu
 (bez SSML), wynik WAV PCM 16 bit mono 22,05 kHz.
 
-Zbiór tekstów: wspólna baza roku `../teksty-testowe` (164 teksty od 33 osób, 5 kategorii) —
+Zbiór tekstów: wspólna baza roku `teksty-testowe/` (164 teksty od 33 osób, 5 kategorii) —
 bez dodatkowych tekstów. Do odsłuchu: 10 tekstów grupy + 20 tekstów wspólnej bazy (po 4 z każdej
 kategorii, losowanie deterministyczne), każdy w wersji obu systemów = 60 nagrań.
 

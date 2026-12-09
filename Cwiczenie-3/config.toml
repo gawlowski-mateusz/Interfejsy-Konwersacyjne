@@ -2,7 +2,7 @@
 # Ścieżki względne liczone od katalogu tego pliku.
 
 [dataset]
-texts_dir = "../teksty-sentyment"        # wspólny zbiór roku (folder „Imię Nazwisko”, 5 plików)
+texts_dir = "teksty-sentyment"           # wspólny zbiór roku (folder „Imię Nazwisko”, 5 plików)
 # Grupa projektowa: Mateusz Gawłowski (264463), Igor Wojtun (272652) — asystent hurtowni Toyota/Lexus
 group_indices = ["264463", "272652"]
 # Pliki wyłączone z oceny (z uzasadnieniem w sprawozdaniu):

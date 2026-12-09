@@ -1,0 +1,7 @@
+torch>=2.6
+transformers>=4.51,<5
+sentencepiece
+openpyxl>=3.1
+numpy>=1.26
+scipy>=1.11
+lpmn-client-biz==2.1.7

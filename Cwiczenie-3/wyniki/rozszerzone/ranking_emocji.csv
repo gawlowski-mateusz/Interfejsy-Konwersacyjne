@@ -1,0 +1,5 @@
+﻿scope;system;eligible;unsupported;eligible_correct;eligible_wrong_reference_class;eligible_outside_reference_class;top1;top2;threshold_05;multi;zero
+175;tabularis;147;28;94;21;32;94;132;106;35;7
+175;emotagger;109;66;62;38;9;62;85;92;126;19
+50;tabularis;48;2;25;10;13;25;40;31;12;1
+50;emotagger;36;14;18;16;2;18;23;27;36;6

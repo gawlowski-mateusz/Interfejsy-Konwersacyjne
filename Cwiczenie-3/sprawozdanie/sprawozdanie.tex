@@ -1,7 +1,3 @@
-% Sprawozdanie z Ćwiczenia 3 — kompilacja: `python -m sent_bench pdf` (LuaLaTeX ×2)
-% Liczby z pomiarów pochodzą z ../wyniki/latex/ (generuje je `python -m sent_bench evaluate`):
-%   \wynik{system}{klucz}, \zbior{klucz} oraz tabele tab_*.tex.
-% Przełączniki: \ifgemini — są wyniki Gemini, \ifpary — porównanie dwóch narzędzi.
 \documentclass[11pt,a4paper]{article}
 
 \usepackage{fontspec}
@@ -31,324 +27,442 @@
 \newcommand{\emo}{\textcolor{black!50}{\textsc{[emotikon]}}}
 \newcommand{\pkt}{\,pp}
 
-% wyniki pomiarów (generowane automatycznie)
-\input{../wyniki/latex/makra.tex}
-\newcommand{\tabela}[1]{\IfFileExists{../wyniki/latex/tab_#1.tex}{\input{../wyniki/latex/tab_#1.tex}}{\emph{brak danych}}}
-
 \title{Interfejsy konwersacyjne\\[4pt]
   \Large Ćwiczenie 3. Ocena narzędzi do rozpoznawania sentymentu i emocji\\[2pt]
   \large na potrzeby asystenta hurtowni części samochodowych Toyota/Lexus}
 \author{Mateusz Gawłowski, Igor Wojtun}
-\date{\today}
+\date{3 grudnia 2026}
 
 \begin{document}
 \maketitle
 
+
 \begin{abstract}
-Porównano dwa bezpłatne narzędzia rozpoznające sentyment i emocje w języku polskim: lokalny model \textbf{Bielik 11B v2.3} (SpeakLeash, \kod{llama.cpp} na CPU) i \textbf{Gemini} (\kod{\wynik{gemini}{WERSJA}}, Gemini API w planie bezpłatnym). Oba dostały to samo polecenie bez przykładów ze zbioru i sklasyfikowały wszystkie \zbior{teksty} wypowiedzi wspólnej bazy roku (3 sentymenty, 6 emocji z ironią).
-W \textbf{sentymencie} narzędzia są równorzędne: accuracy \wynik{bielik}{ACCS} i \wynik{gemini}{ACCS}, różnica nieistotna ($p$~=~\zbior{pS}). W \textbf{emocjach} Gemini jest wyraźnie lepszy: \wynik{gemini}{ACCE} wobec \wynik{bielik}{ACCE} (F1 makro \wynik{gemini}{F1E} wobec \wynik{bielik}{F1E}, $p$~=~\zbior{pE}), prawie wyłącznie dzięki \textbf{ironii} --- Gemini rozpoznał \wynik{gemini}{IROirony} z \zbior{Eirony} wypowiedzi ironicznych, Bielik \wynik{bielik}{IROirony}, a \wynik{bielik}{IROanger} uznał za złość. Negacja nie pogarsza wyników żadnego narzędzia; oba mylą się głównie na wypowiedziach mieszanych i niejednoznacznych, w których także ocena referencyjna jest dyskusyjna. Gemini odpowiada w \wynik{gemini}{TMED} (mediana), Bielik na CPU w \wynik{bielik}{TMED}.
-Dla asystenta hurtowni rekomendujemy Gemini jako moduł analizy emocji w rozmowie (z warunkami dotyczącymi danych klientów), a Bielika --- jako wariant lokalny do analizy rozmów po fakcie lub po uruchomieniu na GPU.
+Porównano dwa narzędzia przeznaczone do analizy sentymentu i emocji w języku polskim: TabularisAI (lokalnie) oraz Emotagger (usługa CLARIN-PL). Jako punkt odniesienia wykorzystano modele językowe Bielik 11B v2.3 Instruct i Gemini 3.5 Flash-Lite. Wszystkie narzędzia oceniono na 175 wypowiedziach wspólnej bazy roku, a 50 z nich niezależnie ocenili także obaj członkowie zespołu. Za ocenę referencyjną przyjęto etykiety nadane przez autorów wypowiedzi.
+W sentymencie najwyższą zgodność uzyskał Gemini (91,4\%), następnie Bielik (89,7\%), Emotagger (76,0\%) i TabularisAI (71,4\%). Po zaliczeniu frustracji do złości zgodność w rozpoznawaniu emocji wyniosła odpowiednio 89,7\%, 81,1\%, 35,4\% i 63,4\%. Różnice wynikają częściowo z odmiennego zakresu etykiet, lecz modele językowe pozostają skuteczniejsze także dla czterech wspólnych emocji. TabularisAI klasyfikuje wypowiedź na CPU średnio w 0,078 s, Gemini przez API w 0,753 s. Do rozmowy na żywo rekomendujemy Gemini, natomiast TabularisAI może służyć jako szybki lokalny sygnał pomocniczy. W asystencie hurtowni priorytetem jest poprawne rozpoznanie sentymentu, a emocje służą do dopasowania reakcji.
 \end{abstract}
-
-\tableofcontents
-
-% =====================================================================
+{\small\tableofcontents}
 \section{Cel i zakres}
+\subsection{Projektowany interfejs}
+Asystent hurtowni części Toyota/Lexus rozmawia z mechanikami i klientami indywidualnymi o zamiennikach, dostępności części i statusie zamówień. Rozpoznanie negatywnego wydźwięku wypowiedzi pozwala zmienić sposób prowadzenia rozmowy, np. zamiast ponownie podawać ogólne informacje, wyjaśnić przyczynę opóźnienia dostawy. Rozpoznanie emocji pozwala dodatkowo odróżnić złość od niepokoju o dopasowanie części.
 
-\subsection{Rola analizy emocji w asystencie hurtowni}
-
-Asystent hurtowni części Toyota/Lexus rozmawia z mechanikami i klientami indywidualnymi o~zamiennikach, dostępności i statusie zamówień. Rozpoznanie sentymentu i emocji wypowiedzi użytkownika może zmieniać zachowanie asystenta: przy złości --- krótsza, rzeczowa odpowiedź i propozycja kontaktu z konsultantem, przy niepokoju („boję się, że część nie będzie pasować'') --- dodatkowe wyjaśnienia, przy ironii („Brawo, trzeci raz dostaję lewe lusterko'') --- potraktowanie wypowiedzi jako skargi, a nie pochwały. Błędne rozpoznanie ma przy tym realne koszty: ironia wzięta za zadowolenie albo złość niezauważona przez asystenta pogarszają rozmowę bardziej niż brak analizy emocji.
-
+Za ważniejsze kryterium przyjęliśmy sentyment. Skarga odczytana jako pochwała może doprowadzić do odpowiedzi nieadekwatnej do sytuacji klienta. Pomylenie złości z frustracją ma mniejsze znaczenie, jeżeli w obu przypadkach asystent reaguje rzeczowo. Emocje są jednak potrzebne przy wyborze rodzaju pomocy, w szczególności przy niepokoju i powtarzających się problemach.
 \subsection{Badane narzędzia}
+Właściwe porównanie obejmuje dwa dedykowane rozwiązania. Dodatkowo sprawdziliśmy wyniki dwóch ogólnych modeli językowych, aby ustalić, czy specjalizacja w klasyfikacji tekstu przekłada się na większą trafność lub szybkość. LLM-y pozwalają zdefiniować własny zestaw etykiet, w tym ironię, której nie ma w słowniku obu dedykowanych narzędzi. Brak takiej etykiety nie wyklucza poprawnego rozpoznania wydźwięku ironicznej wypowiedzi.
+\begin{table}[H]\centering\small\caption{Charakterystyka badanych narzędzi}
+\begin{tabularx}{\textwidth}{l X c c X}\toprule
+Narzędzie & Typ & Sentyment & Emocje & Uruchomienie \\\midrule
+TabularisAI & dwa klasyfikatory wielojęzyczne & 5 & 11 & lokalnie, Transformers, CPU \\
+Emotagger & klasyfikator CLARIN-PL & 3 & 8 & zdalna usługa NLP, API \\
+Bielik 11B & LLM, Q6\_K & 3 & 6 & lokalnie, llama.cpp, CPU \\
+Gemini & LLM, Flash-Lite & 3 & 6 & Gemini API \\\bottomrule\end{tabularx}\end{table}
+TabularisAI wykorzystuje osobne modele \textit{multilingual-sentiment-analysis} i \textit{multilingual-emotion-classification} \cite{tabs,tabe}. Sentyment ma pięć stopni (od bardzo negatywnego do bardzo pozytywnego). Słownik emocji zawiera radość, smutek, złość, strach, zaskoczenie, wstręt, frustrację, wdzięczność, miłość, pogardę oraz klasę neutralną. Emotagger \cite{emo,clarinemo} zwraca trzy wartości wydźwięku i osiem wartości emocji: radość, smutek, złość, strach, zaskoczenie, wstręt, zaufanie i przeczuwanie. Oba rozwiązania zwracają wartości punktowe, a nie uzasadnienie tekstowe. Bielik i Gemini otrzymują listę klas w poleceniu, więc liczba etykiet w tabeli dotyczy konfiguracji badania, a nie ograniczeń architektury modeli.
 
-Opis ćwiczenia wymaga 2--3 bezpłatnych narzędzi działających dla języka polskiego. Wybraliśmy dwa duże modele językowe w dwóch wariantach wdrożenia --- lokalnym i w chmurze (tab.~\ref{tab:narzedzia}). Oba rozpoznają \emph{jednocześnie} sentyment i emocję w pełnym schemacie zbioru (także ironię) i podają uzasadnienie, czego nie zapewniają klasyczne klasyfikatory (zob.~p.~\ref{sec:wybor}).
-
-\begin{table}[H]
-\centering\small
-\caption{Badane narzędzia}\label{tab:narzedzia}
-\begin{tabularx}{\textwidth}{>{\raggedright}p{2.6cm} >{\raggedright}X >{\raggedright\arraybackslash}X}
-\toprule
- & \textbf{Bielik 11B v2.3 Instruct} & \textbf{Gemini}\ifgemini{} (\kod{\wynik{gemini}{WERSJA}})\fi \\
-\midrule
-Twórca, licencja & SpeakLeash (polski projekt otwarty), Apache 2.0 & Google, usługa Gemini API (Google AI Studio) \\
-Typ & model językowy 11\,mld parametrów, trenowany głównie na polskich tekstach & wielojęzyczny model językowy, wariant \emph{Flash-Lite} (lżejszy i szybszy niż Flash) \\
-Uruchomienie & lokalnie, \kod{llama.cpp} (\kod{llama-cpp-python}), CPU \wynik{bielik}{CPU}, 8 wątków; plik GGUF Q6\_K (9,2\,GB) & API w chmurze przez internet; plan bezpłatny (limit zapytań na minutę i dobę) \\
-Koszt i dane & bez opłat; dane nie opuszczają komputera & bez opłat w planie bezpłatnym; tekst wypowiedzi trafia do Google \\
-Zakres etykiet & dowolny --- zadany w poleceniu: 3 sentymenty, 6 emocji & jak Bielik \\
-Wynik & JSON: sentyment, emocja, pewność 0--100, uzasadnienie (gramatyka ze schematu JSON) & JSON wg tego samego schematu (\emph{structured output}) \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\paragraph{Wariant Gemini.} Badany był model \textbf{\kod{\wynik{gemini}{WERSJA}}} w planie bezpłatnym Gemini API --- wariant \emph{Flash-Lite}, przeznaczony do szybkich, krótkich zadań, takich jak klasyfikacja pojedynczych wypowiedzi. Wynik dotyczy tego wariantu; pełny model Flash może być dokładniejszy, ale jest wolniejszy.
-
-\subsection{Dlaczego nie klasyczne klasyfikatory ani usługi z ćwiczeń 1--2}\label{sec:wybor}
-
-Modele z poprzednich ćwiczeń przetwarzają mowę (ASR, TTS), a nie klasyfikują tekstu. Usługi tekstowe dostawców, z których korzystaliśmy, nie spełniają warunków: Google Cloud Natural Language API nie obsługuje analizy sentymentu dla języka polskiego (lista języków, stan z listopada 2026), Amazon Comprehend również nie. Dostępne bezpłatne polskie klasyfikatory (np. \kod{Voicelab/herbert-base-cased-sentiment} --- 3 klasy sentymentu, \kod{visegradmedia-emotion/Emotion\_RoBERTa\_polish6} --- 6 emocji bez ironii, z klasą \emph{disgust} spoza naszego schematu) obejmują tylko część etykiet zbioru, więc ironia --- \zbior{Eirony} z \zbior{teksty} wypowiedzi --- byłaby błędna z założenia. Modele językowe pozwalają ocenić oba zadania tym samym narzędziem i bez przeliczania etykiet.
-
-% =====================================================================
+TabularisAI i Bielik działają bez wysyłania tekstu do zewnętrznej usługi. Emotagger i Gemini wykorzystano przez API. W przypadku wdrożenia w hurtowni wymaga to sprawdzenia warunków przetwarzania danych klientów. W badaniu korzystano z lokalnych modeli i bezpłatnego dostępu do usług.
 \section{Zbiór testowy}
-
-Zbiorem jest wspólna baza roku z katalogu \kod{teksty-sentyment/}: każda osoba oddała 5 plików \kod{<nr indeksu>-<sentyment>-<emocja>.txt} z jedną wypowiedzią, a nazwa pliku jest jej oceną referencyjną. Do badania weszło \textbf{\zbior{teksty} wypowiedzi od \zbior{autorzy} osób} (\zbior{slowa} słów, mediana \zbior{slowaMed}, od \zbior{slowaMin} do \zbior{slowaMax} słów) --- więcej niż wymagane 50. Zbiór obejmuje wszystkie wypowiedzi oznaczone etykietami ze schematu z \kod{readme.txt}; wypowiedź z emocją \emph{surprise} spoza schematu (\kod{272688}) nie była oceniana.
-
+Wykorzystano 175 polskich wypowiedzi przygotowanych przez 35 studentów (po pięć tekstów). Etykiety zapisano w nazwach plików według schematu \kod{indeks-sentyment-emocja.txt}. Określają one zamierzony wydźwięk i emocję, nie zaś wynik niezależnego pomiaru stanu emocjonalnego autora. Wszystkie modele otrzymały identyczne teksty bez nazw plików i etykiet.
 \begin{table}[H]
 \centering\small
-\caption{Ocena referencyjna: liczba wypowiedzi według sentymentu i emocji}\label{tab:zbior}
-\tabela{zbior}
+\caption{Liczebność klas referencyjnych}
+\begin{tabular}{lrlr}
+\toprule
+Sentyment & Liczba & Emocja & Liczba \\
+\midrule
+pozytywny & 43 & radość & 36 \\
+negatywny & 91 & smutek & 16 \\
+neutralny & 41 & złość & 29 \\
+ &  & strach & 28 \\
+ &  & ironia & 28 \\
+ &  & brak dominującej emocji & 38 \\
+\bottomrule
+\end{tabular}
 \end{table}
 
-Zbiór jest niezrównoważony: wypowiedzi negatywnych jest \zbior{Snegative}, pozytywnych \zbior{Spositive}, neutralnych \zbior{Sneutral}; najmniej liczną emocją jest smutek (\zbior{Esadness}). Dlatego obok accuracy podajemy miary makro (średnia po klasach, każda klasa waży tyle samo) i kappę Cohena. \zbior{niekanoniczne} wypowiedzi ma połączenia nietypowe w ocenie samego autora (np. \emph{neutral-anger}, \emph{positive-sadness}, \emph{neutral-irony}) --- to naturalny zbiór wypowiedzi mieszanych i niejednoznacznych.
-
-\paragraph{Zestaw naszej grupy.} Podzbiorem wspólnego zbioru jest 10 wypowiedzi naszej grupy (264463, 272652) z dziedziny projektu --- klient hurtowni i sklepu internetowego: radość z dostępnej części, neutralne zapytanie o filtry do Lexusa z VIN, złość mechanika czekającego na amortyzatory, ironia przy trzecim błędnym lusterku do C-HR, smutek po rezygnacji z naprawy auta po ojcu, niepokój o adres dostawy. Wyniki dla nich --- tab.~\ref{tab:grupa}.
-
-\paragraph{Cechy wypowiedzi.} Opis ćwiczenia wymaga wypowiedzi krótkich i rozbudowanych, z negacją, emotikonami, językiem potocznym, ironią i emocjami mieszanymi. Każdą wypowiedź oznaczono automatycznie (tab.~\ref{tab:cechy-zbior}): negacja --- słowa przeczące (\emph{nie, nic, nikt, nigdy, żaden, ani}); emotikony --- znaki emoji i emotikony tekstowe (\kod{:)}, \kod{:D}, \kod{xD}, \kod{;p}); język potoczny --- robocza lista słów ze zbioru (\emph{serio, sztos, spoko, mega, ogarnąć…}); mieszane lub niejednoznaczne --- nietypowe połączenie etykiet albo spójnik kontrastu (\emph{ale, niby, chociaż, mimo}); ironia --- według oceny referencyjnej.
-
+Zbiór jest niezrównoważony, dlatego obok accuracy podajemy miary makro. Wypowiedzi oznaczono również według cech: negacji, emotikonów (emoji i znakowych), języka potocznego, długości, ironii i wieloznaczności. Oznaczenia są pomocnicze, oparte m.in. na słowach przeczących, spójnikach kontrastu i etykiecie ironii; grupy mogą się nakładać. W zbiorze znajduje się 10 wypowiedzi naszej grupy związanych z tematyką hurtowni i sklepu.
 \begin{table}[H]
 \centering\small
-\caption{Cechy wypowiedzi w zbiorze (wypowiedź może mieć kilka cech)}\label{tab:cechy-zbior}
-\tabela{cechy_zbior}
+\caption{Cechy wypowiedzi (grupy nie są rozłączne)}
+\begin{tabular}{lr}
+\toprule
+Cecha & Liczba \\
+\midrule
+negacja & 70 \\
+emotikony & 58 \\
+ironia & 28 \\
+mieszane lub niejednoznaczne & 42 \\
+potoczne & 28 \\
+krótkie & 39 \\
+rozbudowane & 24 \\
+\bottomrule
+\end{tabular}
 \end{table}
 
-% =====================================================================
+\subsection{Ocena ręczna}
+Obaj członkowie zespołu niezależnie ocenili ten sam podzbiór 50 wypowiedzi, bez wglądu w etykiety autorów i odpowiedzi modeli. Formularz wymagał wskazania jednego sentymentu i jednej dominującej emocji. Oprócz trzech podstawowych sentymentów dopuszczał sentyment mieszany i niejednoznaczny. Lista 14 emocji obejmowała m.in. frustrację, wdzięczność i brak emocji, lecz nie zawierała osobnej ironii. Jest to ograniczenie porównania z LLM-ami. Podzbiór obejmuje 12 wypowiedzi z radością, 12 bez dominującej emocji, po 8 ze smutkiem, złością i strachem oraz 2 ironiczne. Wyników ludzi nie porównujemy bezpośrednio z wynikami modeli z pełnego zbioru; dla wszystkich sześciu oceniających przeliczono miary na tych samych 50 tekstach.
 \section{Protokół badania}
+\subsection{Klasyfikacja i pomiar czasu}
+Bielik i Gemini otrzymały to samo polecenie zero-shot z definicjami etykiet, bez przykładów ze zbioru. Odpowiedź w formacie JSON zawierała uzasadnienie, sentyment, emocję i deklarowaną pewność. Temperatura wynosiła 0; format wymuszono gramatyką w Bieliku i mechanizmem structured output w Gemini. Bielika uruchomiono na procesorze AMD Ryzen 7 7700, z ośmioma wątkami i kwantyzacją Q6\_K. Czas rozgrzewki nie został wliczony do pomiaru.
 
-\subsection{Polecenie i klasyfikacja}
+TabularisAI uruchomiono lokalnie na CPU (PyTorch, Transformers). Każdy tekst analizowano oddzielnie przez oba modele, a czas obejmuje obie klasyfikacje po załadowaniu i rozgrzaniu modeli. Emotagger uruchomiono przez bibliotekę \kod{lpmn\_client\_biz} 2.1.7, z potokiem \kod{any2txt} i \kod{emotagger} w domyślnym trybie analizy całego tekstu. Czas obejmuje wykonanie zadania i pobranie odpowiedzi, w tym komunikację sieciową i kolejkę. Próba zbiorcza przez interfejs WWW na 50 tekstach dała takie same wartości punktowe jak API. W trakcie pomiarów wystąpiło ograniczenie liczby zapytań (HTTP 429); przerwy związane z limitem nie są wliczone do czasów udanych klasyfikacji.
 
-Oba modele dostają \textbf{to samo polecenie} (\kod{sent\_bench/prompt.py}): rolę („moduł analizy sentymentu i emocji w asystencie konwersacyjnym''), listę etykiet z definicjami z \kod{readme.txt} zbioru i prośbę o uwzględnienie negacji, emotikonów, języka potocznego, ironii i emocji mieszanych. Polecenie \textbf{nie zawiera przykładów ze zbioru} (\emph{zero-shot}) ani wskazówek, jak autorzy łączyli etykiety --- żeby nie dostrajać narzędzi do testu. Odpowiedź to obiekt JSON: krótkie uzasadnienie, sentyment, emocja i deklarowana pewność 0--100; w Bieliku format wymusza gramatyka wygenerowana ze schematu JSON, w Gemini --- tryb \emph{structured output}. Obie konfiguracje mają temperaturę 0.
+W obu klasyfikatorach zachowano wartości wszystkich kategorii, a jako dominującą przyjęto tę o najwyższym wyniku. Nie stosowano wymuszonego wyboru tylko spośród klas referencyjnych. Każde narzędzie zwróciło wyniki dla wszystkich 175 wypowiedzi.
+\subsection{Ujednolicenie etykiet}
+W sentymencie przyjęto trzy klasy referencyjne: pozytywny, neutralny i negatywny. Skrajne stopnie TabularisAI zaliczono do odpowiedniego znaku. Oceny mieszane i niejednoznaczne z formularza zaliczono do kategorii „niestwierdzono'', która nie występuje w referencji; nie utożsamiano ich z neutralnością i liczono jako nietrafione.
 
-Każda wypowiedź jest wysyłana \textbf{osobno}, tak jak w działającym asystencie (polecenie \kod{classify}); wynik, czas i liczba tokenów są zapisywane od razu (\kod{wyniki/\allowbreak<narzędzie>/\allowbreak klasyfikacja.jsonl}). Pierwsze wywołanie (rozgrzewka, tekst spoza zbioru) nie wlicza się do pomiaru: w Bieliku liczy wtedy wspólną część polecenia, którą \kod{llama.cpp} później używa ponownie z pamięci podręcznej. Czas Gemini obejmuje przesłanie przez internet; między zapytaniami zachowany jest odstęp wymagany przez limit planu bezpłatnego (nie wlicza się do czasu klasyfikacji).
+Dla emocji przyjęto sześć klas zbioru: radość, smutek, złość, strach, ironię i brak dominującej emocji. W głównym porównaniu frustrację zaliczono do złości ze względu na podobny sposób reakcji asystenta. Jest to uproszczenie na potrzeby projektu, nie twierdzenie o tożsamości obu emocji. Pozostałe dodatkowe kategorie pozostawiono jako „inna'' i liczono jako nietrafione. Neutralną emocję TabularisAI utożsamiono z brakiem dominującej emocji. Dodatkowo zachowano ocenę ścisłą przed mapowaniem frustracji, aby pokazać wpływ tej decyzji na wyniki. Ironia i brak emocji nie występują w słowniku Emotaggera, a ironia nie występuje w słowniku TabularisAI ani formularza.
+\subsection{Kryteria i miary oceny}
+Dla każdej klasy obliczono precyzję $P=TP/(TP+FP)$, czułość $R=TP/(TP+FN)$ i $F_1=2PR/(P+R)$, gdzie $TP$ oznacza liczbę trafień, $FP$ fałszywych wskazań, a $FN$ pominiętych przypadków. Accuracy to udział wszystkich trafnych klasyfikacji w zbiorze. Średnie makro liczymy po klasach występujących w referencji, z jednakową wagą każdej klasy; przy braku przewidywań danej klasy w średniej przyjmujemy precyzję równą zero. Odpowiedzi spoza schematu nie są wyłączane z mianownika accuracy. Macierze pomyłek mają w wierszach etykietę autora, w kolumnach wynik oceniającego. Kappa Cohena uwzględnia zgodność oczekiwaną przypadkowo.
 
-\subsection{Miary}\label{sec:miary}
-
-Wyniki porównujemy z oceną referencyjną osobno dla sentymentu (3 klasy) i emocji (6 klas):
-\begin{itemize}
-\item \textbf{accuracy}, \textbf{precision}, \textbf{recall} i \textbf{F1} dla każdej klasy oraz ich średnie makro (każda klasa waży tak samo) i F1 ważone liczebnością klas; brak poprawnej odpowiedzi liczy się jako błąd;
-\item \textbf{macierze pomyłek} (wiersze --- ocena referencyjna, kolumny --- wynik narzędzia);
-\item \textbf{kappa Cohena} --- zgodność z oceną referencyjną poprawiona o zgodność przypadkową;
-\item 95-procentowe \textbf{przedziały ufności} accuracy i F1 makro z bootstrapu po wypowiedziach (10\,000 losowań), dla podzbiorów --- przedziały Wilsona;
-\item porównanie narzędzi na \emph{tych samych} wypowiedziach: zgodność i kappa między narzędziami oraz dokładny \textbf{test McNemara} (czy liczba wypowiedzi, które dobrze sklasyfikowało tylko jedno narzędzie, różni się istotnie);
-\item \textbf{odporność} na negację, ironię i wieloznaczność: accuracy w podzbiorach według cech wypowiedzi w porównaniu z resztą zbioru.
-\end{itemize}
-
-Pozostałe kryteria z opisu ćwiczenia określiliśmy tak:
-\begin{itemize}
-\item \textbf{czas klasyfikacji} --- mediana i 90.~percentyl czasu od wysłania wypowiedzi do otrzymania całej odpowiedzi, przepustowość (wypowiedzi na minutę);
-\item \textbf{zakres kategorii} --- liczba rozpoznawanych sentymentów i emocji w stosunku do schematu zbioru;
-\item \textbf{analiza pojedynczych wypowiedzi i większych zbiorów} --- czy narzędzie przyjmuje jedną wypowiedź i całą listę, ile trwa cały zbiór, czy są limity;
-\item \textbf{czytelność i interpretowalność} --- czy wynik ma uzasadnienie i miarę pewności oraz czy deklarowana pewność odpowiada trafności (kalibracja);
-\item \textbf{integracja z interfejsem} --- forma wyniku (JSON), sposób wdrożenia (lokalnie / API), zależności, koszt, prywatność danych;
-\item \textbf{przydatność sygnałów dla dialogu} --- precyzja i czułość wykrywania złości, frustracji (złość lub ironia), niepokoju i smutku jako zadań binarnych oraz liczba odwróceń wydźwięku (negatywna uznana za pozytywną).
-\end{itemize}
-
-% =====================================================================
+Pozostałe kryteria oceniono przez porównanie wyników w podzbiorach cech tekstu, zakresu dostępnych kategorii, czasu odpowiedzi (średnia, mediana, 90. percentyl), formatu wyników, możliwości analizy pojedynczej i zbiorczej oraz integracji lokalnej lub zdalnej. Punktacja modeli wieloetykietowych nie jest bezpośrednio porównywalna z deklarowaną pewnością LLM-ów.
 \section{Wyniki}
-
 \subsection{Wyniki ogólne}
-
 \begin{table}[H]
 \centering\small
-\caption{Zgodność z oceną referencyjną (\zbior{teksty} wypowiedzi); w nawiasach 95-procentowy przedział ufności z bootstrapu}\label{tab:wyniki}
-\tabela{wyniki}
+\caption{Sentyment: wyniki na 175 wypowiedziach (miary poza kappą w procentach)}
+\begin{tabular}{lrrrrr}
+\toprule
+Oceniający & Accuracy & Precision & Recall & F1 & Kappa \\
+\midrule
+Bielik & 89,7 & 88,0 & 89,4 & 88,7 & 0,83 \\
+Gemini & 91,4 & 90,5 & 90,5 & 90,5 & 0,86 \\
+TabularisAI & 71,4 & 73,4 & 71,3 & 70,6 & 0,55 \\
+Emotagger & 76,0 & 76,9 & 74,9 & 73,9 & 0,62 \\
+\bottomrule
+\end{tabular}
 \end{table}
-
-Oba narzędzia zwróciły poprawną odpowiedź dla każdej wypowiedzi (\wynik{bielik}{INVALID} i \wynik{gemini}{INVALID} odpowiedzi niepoprawnych) --- wymuszenie formatu JSON skutecznie eliminuje problem odpowiedzi „obok'' schematu. W \textbf{sentymencie} wyniki są bardzo zbliżone: accuracy \wynik{bielik}{ACCS} (Bielik) i \wynik{gemini}{ACCS} (Gemini), kappa \wynik{bielik}{KS} i \wynik{gemini}{KS}, a przedziały ufności się pokrywają. W \textbf{emocjach} Gemini jest lepszy o kilka--kilkanaście punktów we wszystkich miarach: accuracy \wynik{gemini}{ACCE} wobec \wynik{bielik}{ACCE}, F1 makro \wynik{gemini}{F1E} wobec \wynik{bielik}{F1E}, kappa \wynik{gemini}{KE} wobec \wynik{bielik}{KE}. Obie etykiety naraz poprawnie określił w \wynik{gemini}{JOINT} wypowiedzi Gemini i w \wynik{bielik}{JOINT} Bielik.
-
+\begin{table}[H]
+\centering\small
+\caption{Emocje: wyniki na 175 wypowiedziach po mapowaniu frustracji (miary poza kappą w procentach)}
+\begin{tabular}{lrrrrr}
+\toprule
+Oceniający & Accuracy & Precision & Recall & F1 & Kappa \\
+\midrule
+Bielik & 81,1 & 84,1 & 81,0 & 79,8 & 0,77 \\
+Gemini & 89,7 & 91,2 & 90,3 & 90,1 & 0,88 \\
+TabularisAI & 63,4 & 68,5 & 60,2 & 61,1 & 0,56 \\
+Emotagger & 35,4 & 35,9 & 37,2 & 30,8 & 0,27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Gemini uzyskał najwyższą zgodność w obu zadaniach. Różnice opisujemy jako wyniki tego zbioru, nie jako dowód przewagi w każdej populacji wypowiedzi. W sentymencie przewaga nad Bielikiem wynosi tylko 1,7 pp, a nad Emotaggerem 15,4 pp. Emotagger wyprzedza TabularisAI o 4,6 pp. W emocjach kolejność dwóch dedykowanych narzędzi jest odwrotna. Bez mapowania frustracji TabularisAI uzyskał 53,7\% accuracy i 54,1\% F1 makro; po mapowaniu 63,4\% i 61,1\%. Obie etykiety jednocześnie po mapowaniu poprawnie przypisał Gemini w 146, Bielik w 131, TabularisAI w 88, a Emotagger w 57 wypowiedziach.
 \subsection{Sentyment}
-
 \begin{table}[H]
 \centering\small
-\caption{Sentyment: precyzja (P), czułość (R) i F1 dla klas}\label{tab:klasy-s}
-\tabela{klasy_sentiment}
+\caption{Czułość poszczególnych klas sentymentu}
+\input{../wyniki/rozszerzone/latex/tab_175_sentiment_mapped_recall.tex}
 \end{table}
-
 \begin{table}[H]
 \centering\small
-\caption{Macierze pomyłek dla sentymentu (wiersze --- ocena referencyjna, kolumny --- wynik narzędzia; kolor --- udział w wierszu)}\label{tab:cm-s}
-\textbf{Bielik 11B}\\[2pt]\tabela{cm_bielik_sentiment}\\[6pt]
-\textbf{Gemini}\\[2pt]\tabela{cm_gemini_sentiment}
+\caption{Precyzja poszczególnych klas sentymentu}
+\input{../wyniki/rozszerzone/latex/tab_175_sentiment_mapped_precision.tex}
 \end{table}
-
-Wypowiedzi pozytywne oba narzędzia rozpoznają niemal bezbłędnie (czułość \wynik{bielik}{SpositiveR} i \wynik{gemini}{SpositiveR}). Prawie wszystkie błędy dotyczą granicy z klasą \emph{neutralną}: część wypowiedzi negatywnych narzędzia uznają za neutralne, a część neutralnych --- za nacechowane. \textbf{Odwrócenie wydźwięku} (pozytywna $\leftrightarrow$ negatywna) zdarzyło się każdemu narzędziu tylko \wynik{gemini}{FLIPS} raz, i nigdy wypowiedź negatywna nie została uznana za pozytywną (\wynik{bielik}{NEGPOS} i \wynik{gemini}{NEGPOS}) --- to najważniejsza własność z punktu widzenia dialogu (p.~\ref{sec:interfejs}).
-
+\begin{table}[H]
+\centering\small
+\caption{F1 poszczególnych klas sentymentu}
+\input{../wyniki/rozszerzone/latex/tab_175_sentiment_mapped_f1.tex}
+\end{table}
+Wszystkie modele najlepiej rozpoznają wypowiedzi pozytywne, a najgorzej neutralne (według czułości). Z punktu widzenia hurtowni ważny jest również kierunek błędu: TabularisAI uznał 22 z 91 negatywnych wypowiedzi za pozytywne, a Emotagger 18. Żaden z dwóch LLM-ów nie popełnił takiego błędu. Wypowiedź pozytywną jako negatywną oznaczył Bielik raz, Gemini raz, TabularisAI osiem razy, a Emotagger dwa razy. Wyniki te uzasadniają ostrożność przy wykorzystaniu samego klasyfikatora do automatycznego wyboru tonu odpowiedzi.
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek sentymentu --- Bielik}
+\begin{tabular}{lrrrrr}
+\toprule
+Autor / wynik & poz. & neg. & neutr. & niestw. & Razem \\
+\midrule
+poz. & \cmcell{cmok!63}{42} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 43 \\
+neg. & \cmcell{cmerr!0}{0} & \cmcell{cmok!59}{82} & \cmcell{cmerr!6}{9} & \cmcell{cmerr!0}{0} & 91 \\
+neutr. & \cmcell{cmerr!6}{4} & \cmcell{cmerr!6}{4} & \cmcell{cmok!52}{33} & \cmcell{cmerr!0}{0} & 41 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek sentymentu --- Gemini}
+\begin{tabular}{lrrrrr}
+\toprule
+Autor / wynik & poz. & neg. & neutr. & niestw. & Razem \\
+\midrule
+poz. & \cmcell{cmok!63}{42} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 43 \\
+neg. & \cmcell{cmerr!0}{0} & \cmcell{cmok!61}{85} & \cmcell{cmerr!4}{6} & \cmcell{cmerr!0}{0} & 91 \\
+neutr. & \cmcell{cmerr!5}{3} & \cmcell{cmerr!8}{5} & \cmcell{cmok!52}{33} & \cmcell{cmerr!0}{0} & 41 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek sentymentu --- TabularisAI}
+\begin{tabular}{lrrrrr}
+\toprule
+Autor / wynik & poz. & neg. & neutr. & niestw. & Razem \\
+\midrule
+poz. & \cmcell{cmok!53}{35} & \cmcell{cmerr!12}{8} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 43 \\
+neg. & \cmcell{cmerr!16}{22} & \cmcell{cmok!46}{65} & \cmcell{cmerr!3}{4} & \cmcell{cmerr!0}{0} & 91 \\
+neutr. & \cmcell{cmerr!13}{8} & \cmcell{cmerr!13}{8} & \cmcell{cmok!40}{25} & \cmcell{cmerr!0}{0} & 41 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek sentymentu --- Emotagger}
+\begin{tabular}{lrrrrr}
+\toprule
+Autor / wynik & poz. & neg. & neutr. & niestw. & Razem \\
+\midrule
+poz. & \cmcell{cmok!59}{39} & \cmcell{cmerr!3}{2} & \cmcell{cmerr!3}{2} & \cmcell{cmerr!0}{0} & 43 \\
+neg. & \cmcell{cmerr!13}{18} & \cmcell{cmok!51}{71} & \cmcell{cmerr!1}{2} & \cmcell{cmerr!0}{0} & 91 \\
+neutr. & \cmcell{cmerr!11}{7} & \cmcell{cmerr!17}{11} & \cmcell{cmok!36}{23} & \cmcell{cmerr!0}{0} & 41 \\
+\bottomrule
+\end{tabular}
+\end{table}
 \subsection{Emocje}
-
 \begin{table}[H]
 \centering\small
-\caption{Emocje: precyzja (P), czułość (R) i F1 dla klas}\label{tab:klasy-e}
-\tabela{klasy_emotion}
+\caption{Czułość poszczególnych emocji po mapowaniu frustracji}
+\input{../wyniki/rozszerzone/latex/tab_175_emotion_mapped_recall.tex}
 \end{table}
-
 \begin{table}[H]
 \centering\small
-\caption{Macierz pomyłek dla emocji --- Bielik 11B}\label{tab:cm-e-b}
-\tabela{cm_bielik_emotion}
+\caption{Precyzja poszczególnych emocji po mapowaniu frustracji}
+\input{../wyniki/rozszerzone/latex/tab_175_emotion_mapped_precision.tex}
 \end{table}
-
 \begin{table}[H]
 \centering\small
-\caption{Macierz pomyłek dla emocji --- Gemini (\kod{\wynik{gemini}{WERSJA}})}\label{tab:cm-e-g}
-\tabela{cm_gemini_emotion}
+\caption{F1 poszczególnych emocji po mapowaniu frustracji}
+\input{../wyniki/rozszerzone/latex/tab_175_emotion_mapped_f1.tex}
+\end{table}
+Bielik najlepiej rozpoznaje złość (29/29), najsłabiej ironię (12/28). Gemini najlepiej rozpoznaje radość (35/36), a najsłabiej brak dominującej emocji (27/38). TabularisAI najlepiej rozpoznaje brak emocji (35/38); spośród obsługiwanych klas referencyjnych po mapowaniu najsłabszy jest smutek (7/16). Emotagger najlepiej rozpoznaje radość (33/36), a najsłabiej strach (4/28). Brak obsługiwanej klasy oznacza zero trafień dla tej klasy, lecz nie przesądza o zdolności rozpoznania jej wydźwięku.
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek emocji po mapowaniu --- Bielik}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Autor / wynik & radość & smutek & złość & strach & ironia & brak em. & inna & Razem \\
+\midrule
+radość & \cmcell{cmok!63}{35} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 36 \\
+smutek & \cmcell{cmerr!8}{2} & \cmcell{cmok!57}{14} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 16 \\
+złość & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!65}{29} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 29 \\
+strach & \cmcell{cmerr!0}{0} & \cmcell{cmerr!7}{3} & \cmcell{cmerr!0}{0} & \cmcell{cmok!53}{23} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & 28 \\
+ironia & \cmcell{cmerr!5}{2} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!32}{14} & \cmcell{cmerr!0}{0} & \cmcell{cmok!28}{12} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 28 \\
+brak em. & \cmcell{cmerr!12}{7} & \cmcell{cmerr!3}{2} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!50}{29} & \cmcell{cmerr!0}{0} & 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek emocji po mapowaniu --- Gemini}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Autor / wynik & radość & smutek & złość & strach & ironia & brak em. & inna & Razem \\
+\midrule
+radość & \cmcell{cmok!63}{35} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 36 \\
+smutek & \cmcell{cmerr!4}{1} & \cmcell{cmok!57}{14} & \cmcell{cmerr!4}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 16 \\
+złość & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!63}{28} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 29 \\
+strach & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmok!60}{26} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & 28 \\
+ironia & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!63}{27} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & 28 \\
+brak em. & \cmcell{cmerr!12}{7} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!7}{4} & \cmcell{cmok!46}{27} & \cmcell{cmerr!0}{0} & 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek emocji po mapowaniu --- TabularisAI}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Autor / wynik & radość & smutek & złość & strach & ironia & brak em. & inna & Razem \\
+\midrule
+radość & \cmcell{cmok!42}{23} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!9}{5} & \cmcell{cmerr!14}{8} & 36 \\
+smutek & \cmcell{cmerr!4}{1} & \cmcell{cmok!28}{7} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!24}{6} & \cmcell{cmerr!8}{2} & 16 \\
+złość & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!52}{23} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!9}{4} & \cmcell{cmerr!2}{1} & 29 \\
+strach & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!53}{23} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!7}{3} & \cmcell{cmerr!5}{2} & 28 \\
+ironia & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!19}{8} & \cmcell{cmerr!0}{0} & \cmcell{cmok!0}{0} & \cmcell{cmerr!32}{14} & \cmcell{cmerr!12}{5} & 28 \\
+brak em. & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmok!60}{35} & \cmcell{cmerr!3}{2} & 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Macierz pomyłek emocji po mapowaniu --- Emotagger}
+\begin{tabular}{lrrrrrrrr}
+\toprule
+Autor / wynik & radość & smutek & złość & strach & ironia & brak em. & inna & Razem \\
+\midrule
+radość & \cmcell{cmok!60}{33} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!4}{2} & 36 \\
+smutek & \cmcell{cmerr!12}{3} & \cmcell{cmok!45}{11} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!8}{2} & 16 \\
+złość & \cmcell{cmerr!0}{0} & \cmcell{cmerr!31}{14} & \cmcell{cmok!31}{14} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!2}{1} & 29 \\
+strach & \cmcell{cmerr!5}{2} & \cmcell{cmerr!42}{18} & \cmcell{cmerr!0}{0} & \cmcell{cmok!9}{4} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!9}{4} & 28 \\
+ironia & \cmcell{cmerr!26}{11} & \cmcell{cmerr!16}{7} & \cmcell{cmerr!9}{4} & \cmcell{cmerr!0}{0} & \cmcell{cmok!0}{0} & \cmcell{cmerr!0}{0} & \cmcell{cmerr!14}{6} & 28 \\
+brak em. & \cmcell{cmerr!9}{5} & \cmcell{cmerr!5}{3} & \cmcell{cmerr!3}{2} & \cmcell{cmerr!3}{2} & \cmcell{cmerr!0}{0} & \cmcell{cmok!0}{0} & \cmcell{cmerr!44}{26} & 38 \\
+\bottomrule
+\end{tabular}
+\end{table}
+\subsection{Wpływ zakresu etykiet na klasyfikację}
+W ocenie ścisłej TabularisAI wybrał kategorię spoza sześciu klas 45 razy, a Emotagger 41 razy. Nie wszystkie takie przypadki mają jednak tę samą przyczynę. Jeżeli narzędzie nie posiada klasy autora, nie może jej wskazać niezależnie od jakości rozumienia wypowiedzi. Dlatego rozdzieliliśmy wyniki według tego, czy klasa autora była dostępna w słowniku.
+\begin{table}[H]
+\centering\small
+\caption{Rodzaje wyników emocji przed mapowaniem (175 tekstów)}
+\begin{tabular}{lrr}
+\toprule
+Rodzaj wyniku & TabularisAI & Emotagger \\
+\midrule
+Trafienie & 94 & 62 \\
+Inna klasa referencyjna, klasa autora dostępna & 21 & 38 \\
+Dodatkowa emocja, klasa autora dostępna & 32 & 9 \\
+Klasa autora niedostępna & 28 & 66 \\
+Razem & 175 & 175 \\
+\bottomrule
+\end{tabular}
 \end{table}
 
-Różnica między narzędziami skupia się w jednym miejscu macierzy pomyłek: \textbf{ironia}. Gemini rozpoznał ją w \wynik{gemini}{IROirony} z \zbior{Eirony} wypowiedzi (czułość \wynik{gemini}{EironyR}), Bielik tylko w \wynik{bielik}{IROirony} (czułość \wynik{bielik}{EironyR}) --- \wynik{bielik}{IROanger} wypowiedzi ironicznych zaklasyfikował jako \emph{złość}. Uzasadnienia Bielika pokazują, że ironię zwykle \emph{zauważa} („Wypowiedź zawiera ironię i złość z powodu braku ładowarki…''), ale jako dominującą emocję wybiera złość. Z tego wynika też niska precyzja złości u Bielika (\wynik{bielik}{EangerP} wobec \wynik{gemini}{EangerP} u Gemini): \wynik{bielik}{ANGFP} fałszywych wskazań złości, w większości wypowiedzi ironiczne.
+Przykładem dodatkowej emocji jest wdzięczność zamiast radości. Przykładem pomyłki w obrębie dostępnych klas jest smutek zamiast strachu. TabularisAI rozpoznał frustrację w 17 z 29 wypowiedzi oznaczonych jako złość, co po mapowaniu podniosło czułość złości z 20,7\% do 79,3\%. Nie mapowano wdzięczności ani miłości na radość, ponieważ w tym zastosowaniu nie ma równie jednoznacznego uzasadnienia takiego połączenia.
 
-Pozostałe emocje oba narzędzia rozpoznają dobrze: strach z precyzją \wynik{bielik}{EfearP} i \wynik{gemini}{EfearP}, smutek z czułością \wynik{bielik}{EsadnessR} i \wynik{gemini}{EsadnessR}, radość z czułością \wynik{bielik}{EjoyR} i \wynik{gemini}{EjoyR}. Najsłabszą klasą Gemini jest \emph{brak emocji} (czułość \wynik{gemini}{EnoneR}): wypowiedzi pozytywne bez wyraźnej emocji („Obiad był bardzo dobry, dziękujemy za miłą obsługę…'') oba narzędzia oznaczają jako radość, a Gemini dodatkowo widzi ironię w krótkich, wieloznacznych komentarzach („Hmm, ciekawa ta nowa wyszukiwarka połączeń…'', „To dość odważny kolor jak na rodzinne auto…'').
+Aby sprawdzić, czy różnice wynikają tylko z zakresu etykiet, wybrano 109 wypowiedzi o emocjach wspólnych dla wszystkich modeli (radość, smutek, złość, strach). Ograniczono jedynie zbiór referencyjny, a nie odpowiedzi modeli. W tym porównaniu Gemini osiąga 94,5\%, Bielik 92,7\%, TabularisAI 54,1\% przed mapowaniem i 69,7\% po mapowaniu, a Emotagger 56,9\%. Zatem odmienne słowniki wyjaśniają część, lecz nie całość różnic.
 
+Dodatkowo sprawdzono, czy klasa autora występuje w dwóch najwyżej ocenionych emocjach (tylko gdy jest dostępna w słowniku). Dla TabularisAI liczba trafień wzrasta z 94 do 132 na 147 tekstów, dla Emotaggera z 62 do 85 na 109. Top-2 jest miarą pomocniczą, nie dokładnością pojedynczej klasyfikacji. Wysokie wartości kilku emocji mogą być uzasadnione, zwłaszcza w wypowiedziach mieszanych.
 \subsection{Odporność na negację, ironię i wieloznaczność}
-
 \begin{table}[H]
 \centering\small
-\caption{Accuracy w podzbiorach według cech wypowiedzi; w nawiasie --- accuracy dla wypowiedzi bez tej cechy}\label{tab:cechy}
-\tabela{cechy}
+\caption{Accuracy w podzbiorach (\%) --- sentyment}
+\begin{tabular}{lrrrrr}
+\toprule
+Cecha & $n$ & Bielik & Gemini & TabularisAI & Emotagger \\
+\midrule
+negacja & 70 & 88,6 & 90,0 & 84,3 & 78,6 \\
+emotikony & 58 & 94,8 & 91,4 & 72,4 & 77,6 \\
+ironia & 28 & 89,3 & 92,9 & 46,4 & 60,7 \\
+mieszane & 42 & 66,7 & 69,0 & 66,7 & 52,4 \\
+potoczne & 28 & 92,9 & 89,3 & 71,4 & 75,0 \\
+krótkie & 39 & 84,6 & 89,7 & 69,2 & 66,7 \\
+rozbudowane & 24 & 79,2 & 79,2 & 79,2 & 70,8 \\
+nasza grupa & 10 & 90,0 & 90,0 & 80,0 & 80,0 \\
+\bottomrule
+\end{tabular}
 \end{table}
-
-\begin{itemize}
-\item \textbf{Negacja nie pogarsza wyników} żadnego narzędzia: Gemini \wynik{gemini}{TAGnegacjaS} / \wynik{gemini}{TAGnegacjaE} (sentyment / emocja) dla \zbior{Tnegacja} wypowiedzi z negacją wobec \wynik{gemini}{TAGnegacjanieS} / \wynik{gemini}{TAGnegacjanieE} bez niej, Bielik \wynik{bielik}{TAGnegacjaS} / \wynik{bielik}{TAGnegacjaE}. Modele poprawnie interpretują litoty („Nie powiem, żeby obsługa w pociągu była niemiła'' --- Gemini: „podwójne przeczenie, co oznacza w rzeczywistości pochwałę'') i negację w wypowiedziach pozytywnych („Nie sądziłem, że pójdzie tak szybko…'').
-\item \textbf{Ironia} jest kryterium rozstrzygającym (tab.~\ref{tab:ironia}): sentyment wypowiedzi ironicznych oba narzędzia określają dobrze (\wynik{bielik}{TAGironiaS} i \wynik{gemini}{TAGironiaS}), ale emocję --- tylko Gemini (\wynik{gemini}{TAGironiaE} wobec \wynik{bielik}{TAGironiaE}). Emotikony typowe dla ironii (odwrócony uśmiech, oklaski) nie mylą Gemini --- na wypowiedziach z emotikonami ma \wynik{gemini}{TAGemotikonyE} trafnych emocji, Bielik \wynik{bielik}{TAGemotikonyE}.
-\item \textbf{Wypowiedzi mieszane i niejednoznaczne} są najtrudniejsze dla obu narzędzi: sentyment \wynik{bielik}{TAGmieszaneS} i \wynik{gemini}{TAGmieszaneS} wobec \wynik{bielik}{TAGmieszanenieS} i \wynik{gemini}{TAGmieszanenieS} dla pozostałych. Typowy przypadek: „Fajnie, że udało mi się złożyć zamówienie, ale trochę się boję, że podałem zły adres'' --- autor oznaczył \emph{negative-fear}, oba narzędzia \emph{neutral-fear}. Emocję rozpoznają tu poprawnie, różnią się z autorem co do ogólnego wydźwięku --- a w takich wypowiedziach także ludzie mogą się nie zgadzać.
-\item \textbf{Język potoczny} i \textbf{długość} wypowiedzi nie mają wyraźnego wpływu --- różnice mieszczą się w przedziałach ufności dla małych podzbiorów (\zbior{Tpotoczne}, \zbior{Tkrotkie} i \zbior{Trozbudowane} wypowiedzi).
-\end{itemize}
-
 \begin{table}[H]
 \centering\small
-\caption{Jak narzędzia klasyfikują \zbior{Eirony} wypowiedzi oznaczonych przez autorów jako ironia}\label{tab:ironia}
-\tabela{ironia}
+\caption{Accuracy w podzbiorach (\%) --- emocje po mapowaniu}
+\begin{tabular}{lrrrrr}
+\toprule
+Cecha & $n$ & Bielik & Gemini & TabularisAI & Emotagger \\
+\midrule
+negacja & 70 & 84,3 & 90,0 & 72,9 & 41,4 \\
+emotikony & 58 & 77,6 & 93,1 & 55,2 & 50,0 \\
+ironia & 28 & 42,9 & 96,4 & 0,0 & 0,0 \\
+mieszane & 42 & 73,8 & 85,7 & 54,8 & 31,0 \\
+potoczne & 28 & 92,9 & 85,7 & 78,6 & 60,7 \\
+krótkie & 39 & 79,5 & 82,1 & 64,1 & 25,6 \\
+rozbudowane & 24 & 79,2 & 91,7 & 70,8 & 33,3 \\
+nasza grupa & 10 & 90,0 & 100,0 & 80,0 & 40,0 \\
+\bottomrule
+\end{tabular}
 \end{table}
+Najtrudniejsze dla LLM-ów są wypowiedzi mieszane i wieloznaczne. W przypadku dedykowanych modeli dodatkowym problemem jest ironia. Sentyment 28 wypowiedzi ironicznych poprawnie rozpoznał Bielik w 25, Gemini w 26, TabularisAI w 13 i Emotagger w 17 przypadkach. Samą ironię Gemini rozpoznał w 27, a Bielik w 12 przypadkach. Pozostałe narzędzia nie mają tej kategorii. W podzbiorze z negacją wyniki sentymentu są zbliżone do wyników ogólnych lub od nich wyższe; grupy cech nie są jednak kontrolowanym eksperymentem przyczynowym.
 
-\subsection{Porównanie narzędzi między sobą}
+W 44 z 175 odpowiedzi Emotaggera stwierdzono zmiany tekstu zwracanego przez usługę (po pominięciu skrajnych białych znaków). Dotyczyły m.in. zastępowania emoji znakiem zapytania lub ich usuwania. Przykładowo końcowe emoji w wypowiedzi „Spoko, dzięki za info, lecę na zajęcia'' zostało zastąpione znakiem zapytania. Nie ustalono, czy zmiany następują przed klasyfikacją, czy dopiero podczas zapisu odpowiedzi; nie można więc przypisać im określonej liczby błędów klasyfikacji. Wdrożenie wymagałoby sprawdzenia zachowania usługi na kontrolowanych parach tekstów z emoji i bez nich.
+\subsection{Przypadki błędne i niejednoznaczne}
+Dwa przypadki z referencyjnym strachem pokazują odmienny charakter błędów Emotaggera:
+\begin{table}[H]\centering\small\caption{Przykłady klasyfikacji Emotaggera (wyniki punktowe w procentach)}
+\begin{tabularx}{\textwidth}{X rrr}\toprule
+Wypowiedź & Smutek & Strach & Wstręt \\\midrule
+Boję się, że utknę w windzie, bo ostatnio ciągle się psuje. & 100,00 & 22,72 & 86,87 \\
+Kurczę, system się zawiesił w trakcie zapisywania projektu i nie wiem, czy wszystko nie przepadło... Trochę się boję odświeżyć stronę [emoji] & 100,00 & 96,82 & 77,23 \\\bottomrule\end{tabularx}\end{table}
+W pierwszym przypadku strach jest wyrażony wprost, lecz ma znacznie niższy wynik od smutku. W drugim model wskazuje wysoki wynik strachu, ale jeszcze wyższy smutku; wybór jednej dominującej emocji powoduje zatem nietrafienie w ocenie ścisłej. Wartości nie sumują się do 100\% i nie należy ich traktować jako rozkładu wzajemnie wykluczających się klas.
 
+Wypowiedź „Ile razy mam wpisywać ten sam numer VIN?!'' (referencja: negatywny, złość) TabularisAI uznał za neutralną z frustracją, a Emotagger za negatywną ze złością. Przykład ten pokazuje, że poprawne wykrycie sygnału emocjonalnego może wystąpić przy błędnej ocenie sentymentu.
+\subsection{Porównanie z ocenami ludzkimi}
 \begin{table}[H]
 \centering\small
-\caption{Porównanie narzędzi na tych samych wypowiedziach: zgodność, kappa, wypowiedzi dobrze sklasyfikowane przez jedno, oba lub żadne narzędzie, test McNemara}\label{tab:pary}
-\footnotesize\setlength{\tabcolsep}{3.5pt}
-\tabela{pary}
+\caption{Sentyment na wspólnych 50 tekstach (miary poza kappą w procentach)}
+\begin{tabular}{lrrrrr}
+\toprule
+Oceniający & Accuracy & Precision & Recall & F1 & Kappa \\
+\midrule
+Bielik & 88,0 & 88,7 & 87,6 & 87,4 & 0,82 \\
+Gemini & 90,0 & 91,0 & 89,8 & 90,0 & 0,85 \\
+TabularisAI & 72,0 & 75,1 & 71,6 & 71,1 & 0,58 \\
+Emotagger & 70,0 & 70,1 & 69,5 & 68,4 & 0,55 \\
+Igor & 76,0 & 87,7 & 75,5 & 78,7 & 0,66 \\
+Mateusz & 76,0 & 92,4 & 75,5 & 81,1 & 0,67 \\
+\bottomrule
+\end{tabular}
 \end{table}
+\begin{table}[H]
+\centering\small
+\caption{Emocje na wspólnych 50 tekstach po mapowaniu (miary poza kappą w procentach)}
+\begin{tabular}{lrrrrr}
+\toprule
+Oceniający & Accuracy & Precision & Recall & F1 & Kappa \\
+\midrule
+Bielik & 76,0 & 76,2 & 72,9 & 72,8 & 0,70 \\
+Gemini & 84,0 & 84,2 & 86,8 & 84,2 & 0,80 \\
+TabularisAI & 62,0 & 69,2 & 52,8 & 56,8 & 0,54 \\
+Emotagger & 36,0 & 24,6 & 29,9 & 26,1 & 0,25 \\
+Igor & 64,0 & 73,1 & 56,9 & 62,0 & 0,58 \\
+Mateusz & 60,0 & 75,1 & 54,2 & 61,0 & 0,54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+Obaj oceniający uzyskali 76\% zgodności sentymentu z etykietami autorów. W emocjach przed mapowaniem Igor uzyskał 56\%, Mateusz 52\%, a po mapowaniu odpowiednio 64\% i 60\%. LLM-y częściej zgadzały się z etykietą autora niż obaj oceniający; nie jest to dowód, że rozumieją emocje lepiej od ludzi w ogólności. Formularz nie zawierał ironii, a dwa teksty ironiczne znalazły się w podzbiorze. Ponadto oceny autorów nie są niezależnie zweryfikowaną prawdą.
 
-W sentymencie narzędzia zgadzają się w \zbior{zgodnoscS} wypowiedzi ($\kappa$~=~\zbior{kappaS}), a liczby wypowiedzi dobrze sklasyfikowanych tylko przez jedno z nich są podobne (\zbior{aOnlyS} i \zbior{bOnlyS}, $p$~=~\zbior{pS}) --- różnicy nie da się wykazać. W emocjach Gemini ma \zbior{bOnlyE} wypowiedzi trafnych tylko u siebie, Bielik \zbior{aOnlyE}; różnica jest istotna ($p$~=~\zbior{pE}). \zbior{zadenE} wypowiedzi (emocja) i \zbior{zadenS} (sentyment) oba narzędzia sklasyfikowały źle tak samo lub różnie --- to w dużej mierze przypadki, w których dyskusyjna jest sama ocena referencyjna (p.~\ref{sec:trudne}).
+Igor i Mateusz zgodzili się w 38 z 50 ocen sentymentu (76\%) oraz w 26 z 50 ocen emocji w oryginalnym słowniku (52\%). Kappa wynosi odpowiednio około 0,66 i 0,46. Po sprowadzeniu emocji do wspólnego schematu wraz z kategorią „inna'' zgodność wzrasta do 68\%; część wzrostu wynika z połączenia różnych etykiet w tę samą kategorię. Przykładem rozbieżności jest wypowiedź o barszczu przypominającym zmarłą babcię: autor oznaczył ją jako pozytywną ze smutkiem, Igor jako pozytywną z miłością, a Mateusz jako mieszaną ze smutkiem. Każda z tych interpretacji ma uzasadnienie w treści.
+\begin{table}[H]
+\centering\small
+\caption{Wzajemna zgodność sentymentu na 50 tekstach po ujednoliceniu}
+\input{../wyniki/rozszerzone/latex/tab_zgodnosc_50_sentiment_mapped.tex}
+\end{table}
+\begin{table}[H]
+\centering\small
+\caption{Wzajemna zgodność emocji na 50 tekstach po mapowaniu}
+\input{../wyniki/rozszerzone/latex/tab_zgodnosc_50_emotion_mapped.tex}
+\end{table}
 
 \subsection{Czas, zakres, interpretowalność i integracja}
-
 \begin{table}[H]
 \centering\small
-\caption{Czas klasyfikacji jednej wypowiedzi (od wysłania do otrzymania całej odpowiedzi); Bielik --- CPU \wynik{bielik}{CPU}, Gemini --- przez internet}\label{tab:czas}
-\tabela{czas}
-\end{table}
-
-\textbf{Czas.} Gemini odpowiada w \wynik{gemini}{TMED} (90.~percentyl \wynik{gemini}{TP90}) --- niezauważalnie w rozmowie. Bielik na procesorze potrzebuje \wynik{bielik}{TMED} (90.~percentyl \wynik{bielik}{TP90}): model 11\,mld parametrów generuje na CPU kilka tokenów na sekundę, a odpowiedź z uzasadnieniem ma ich ok. \wynik{bielik}{TOKOUT}. Jest to nie do przyjęcia w dialogu na żywo; wymagałoby karty graficznej (nie badano) albo rezygnacji z uzasadnienia.
-
-\textbf{Pojedyncze wypowiedzi i większe zbiory.} Oba narzędzia przyjmują jedną wypowiedź i dowolną ich liczbę. Cały zbiór Bielik przetworzył w \wynik{bielik}{TTOTAL}\,min bez limitów (ograniczeniem jest tylko sprzęt); Gemini --- w \wynik{gemini}{TTOTAL}\,min czystego czasu odpowiedzi, ale plan bezpłatny ogranicza liczbę zapytań na minutę i dobę, więc dla dużych zbiorów potrzebny jest plan płatny lub tryb wsadowy (\emph{Batch API}).
-
-\textbf{Zakres kategorii.} Oba modele obsługują dowolny schemat etykiet zadany w poleceniu --- w badaniu pełny schemat zbioru (3 sentymenty, 6 emocji z ironią). Zmiana schematu (np. dodanie „pośpiechu'' istotnego w hurtowni) nie wymaga trenowania, tylko zmiany polecenia.
-
-\textbf{Czytelność i interpretowalność.} Każdy wynik ma krótkie uzasadnienie po polsku i deklarowaną pewność. Uzasadnienia są trafne i pozwalają zrozumieć błędy (np. „ironia i złość'' u Bielika). Deklarowana pewność \emph{niesie informację} (tab.~\ref{tab:pewnosc}): przy pewności $\geq 90$ obie etykiety są trafne w \wynik{bielik}{CAL2} (Bielik) i \wynik{gemini}{CAL2} (Gemini) przypadków, przy niższej --- tylko w \wynik{bielik}{CAL1} i \wynik{gemini}{CAL1}. Modele są jednak nadmiernie pewne siebie: Gemini przy błędnych emocjach deklaruje średnio \wynik{gemini}{CONFBAD}, przy trafnych \wynik{gemini}{CONFOK}.
-
-\begin{table}[H]
-\centering\small
-\caption{Deklarowana pewność a trafność obu etykiet (kalibracja)}\label{tab:pewnosc}
-\tabela{pewnosc}
-\end{table}
-
-\textbf{Integracja z interfejsem.} Wynik jest gotowym obiektem JSON o stałym schemacie, więc warstwa dialogu może go użyć bez dodatkowego przetwarzania. Gemini wymaga jedynie klucza API i biblioteki \kod{google-genai}; Bielik --- pliku modelu (9,2\,GB), ok.~10\,GB pamięci RAM i biblioteki \kod{llama-cpp-python}, ale działa bez internetu i bez przesyłania danych.
-
-\begin{table}[H]
-\centering\small
-\caption{Tabela porównawcza badanych narzędzi według kryteriów z opisu ćwiczenia}\label{tab:porownanie}
-\begin{tabularx}{\textwidth}{>{\raggedright}p{3.4cm} >{\raggedright}X >{\raggedright\arraybackslash}X}
+\caption{Czas klasyfikacji pojedynczej wypowiedzi na pełnym zbiorze [s]}
+\begin{tabular}{lrrrr}
 \toprule
-Kryterium & \textbf{Bielik 11B v2.3} & \textbf{Gemini (\kod{\wynik{gemini}{WERSJA}})} \\
+Model & Średnia & Mediana & P90 & Suma \\
 \midrule
-Poprawność --- sentyment & accuracy \wynik{bielik}{ACCS}, F1 \wynik{bielik}{F1S} & accuracy \wynik{gemini}{ACCS}, F1 \wynik{gemini}{F1S} (różnica nieistotna) \\
-Poprawność --- emocje & accuracy \wynik{bielik}{ACCE}, F1 \wynik{bielik}{F1E} & \textbf{accuracy \wynik{gemini}{ACCE}, F1 \wynik{gemini}{F1E}} \\
-Kategorie emocji & dobre poza ironią (czułość \wynik{bielik}{EironyR}); złość z precyzją \wynik{bielik}{EangerP} & wszystkie F1 $\geq$ 0,82; najsłabszy „brak emocji'' \\
-Negacja / ironia / wieloznaczność & negacja bez wpływu; ironia najczęściej jako złość; mieszane --- spadek sentymentu & negacja bez wpływu; ironia rozpoznana; mieszane --- spadek sentymentu \\
-Zgodność z oceną ref. ($\kappa$) & \wynik{bielik}{KS} / \wynik{bielik}{KE} & \wynik{gemini}{KS} / \wynik{gemini}{KE} \\
-Zakres kategorii & dowolny schemat z polecenia & dowolny schemat z polecenia \\
-Pojedyncze / zbiory & oba; zbiór \wynik{bielik}{TTOTAL}\,min, bez limitów & oba; limity planu bezpłatnego, Batch API \\
-Interpretowalność & uzasadnienie + pewność & uzasadnienie + pewność (lepiej skalibrowana) \\
-Integracja & lokalnie, JSON, 9,2\,GB, bez internetu, dane zostają w firmie & API, JSON, klucz; dane trafiają do Google \\
-Czas (mediana) & \wynik{bielik}{TMED} (CPU) & \textbf{\wynik{gemini}{TMED}} \\
+TabularisAI & 0,078 & 0,070 & 0,110 & 13,617 \\
+Gemini & 0,753 & 0,686 & 0,991 & 131,691 \\
+Emotagger & 1,977 & 1,719 & 1,969 & 345,903 \\
+Bielik & 19,569 & 18,768 & 25,747 & 3424,570 \\
 \bottomrule
-\end{tabularx}
+\end{tabular}
 \end{table}
-
-\subsection{Przypadki błędne i niejednoznaczne}\label{sec:trudne}
-
-\begin{table}[H]
-\centering\small
-\caption{Wypowiedzi, w których oba narzędzia błędnie określiły emocję (\zbior{trudneemotion} z \zbior{teksty})}\label{tab:trudne}
-\tabela{trudne}
-\end{table}
-
-Wypowiedzi błędnie sklasyfikowane przez oba narzędzia (tab.~\ref{tab:trudne}) dzielą się na trzy grupy:
-\begin{enumerate}
-\item \textbf{Pozytywne bez dominującej emocji} oznaczone przez narzędzia jako radość („Obiad był bardzo dobry…'', „Spoko, dzięki za info, lecę na zajęcia'') --- granica między \emph{positive-none} a \emph{positive-joy} jest subiektywna i autorzy zbioru też nie stosowali jej jednolicie.
-\item \textbf{Etykiety nietypowe w ocenie autora} --- np. \emph{neutral-joy} dla entuzjastycznego „Piękny mamy dzisiaj dzionek!'' czy \emph{neutral-fear} dla „Szybko, tam na zewnątrz chyba ktoś zasłabł!''; narzędzia wybierają tu odpowiedź, którą trudno uznać za błędną.
-\item \textbf{Ironia bez kontekstu} --- „oh, jaki piękny dziś dzień'' bez znajomości pogody i sytuacji jest dla obu narzędzi (i dla czytelnika) zwykłą radością.
-\end{enumerate}
-Rzeczywiste błędy narzędzi to przede wszystkim ironia uznana za złość (Bielik) i wieloznaczne komentarze uznane za ironię (Gemini). Część różnic z oceną referencyjną wynika więc z subiektywności samej oceny --- wynik około 90\,\% jest bliski temu, czego można oczekiwać przy jednym oceniającym na wypowiedź.
-
-\begin{table}[H]
-\centering\small
-\caption{Wypowiedzi naszej grupy (asystent hurtowni / sklepu): ocena referencyjna i wyniki narzędzi (sentyment/emocja)}\label{tab:grupa}
-\tabela{grupa}
-\end{table}
-
-Na dziesięciu wypowiedziach naszej grupy Gemini poprawnie określił wszystkie emocje, Bielik --- dziewięć (ironię „Brawo, trzeci raz zamawiam prawe lusterko do C-HR i trzeci raz dostaję lewe'' uznał za złość). Oba narzędzia oceniły jako neutralną wypowiedź mieszaną o obawie przed złym adresem dostawy, rozpoznając w niej jednak niepokój --- to zachowanie korzystne dla asystenta, który powinien zareagować wyjaśnieniem, a nie przeprosinami.
-
-% =====================================================================
-\section{Ocena przydatności w interfejsie konwersacyjnym}\label{sec:interfejs}
-
-Pytania z opisu ćwiczenia odnosimy do asystenta hurtowni i do zmierzonych sygnałów: wykrycia złości, frustracji (złość lub ironia), niepokoju i smutku traktowanych jako zadania binarne (tab.~\ref{tab:sygnaly}).
-
-\begin{table}[H]
-\centering\small
-\caption{Sygnały dla dialogu: precyzja (P), czułość (R) i liczba fałszywych alarmów („fałsz.'') wśród \zbior{teksty} wypowiedzi; $n$ --- liczba wypowiedzi z danym sygnałem w ocenie referencyjnej}\label{tab:sygnaly}
-\tabela{sygnaly}
-\end{table}
-
+TabularisAI jest najszybszy spośród badanych konfiguracji: średni czas wynosi około 78 ms, przy czym obejmuje klasyfikację sentymentu i emocji. Gemini odpowiada średnio w mniej niż sekundę, Emotagger około dwóch sekund, a Bielik na CPU prawie 20 sekund. Suma czasów nie obejmuje ładowania modeli ani przerw spowodowanych limitami zapytań. Pomiary lokalne i zdalne pochodzą z różnych środowisk, więc porównujemy czas uzyskania wyniku w danej konfiguracji, a nie wydajność samych architektur.
+\begin{table}[H]\centering\small\caption{Ocena integracji i interpretowalności}
+\begin{tabularx}{\textwidth}{l X X X}\toprule
+Model & Wynik & Analiza zbiorcza & Ograniczenia \\\midrule
+TabularisAI & punktacja wszystkich klas & lokalna pętla lub batch & pamięć, brak ironii \\
+Emotagger & punktacja, JSONL / Excel & korpus ZIP lub API & sieć, kolejka, HTTP 429, zmiany znaków \\
+Bielik & JSON i uzasadnienie & lokalna pętla & czas na CPU, pamięć \\
+Gemini & JSON i uzasadnienie & kolejne wywołania API & limity, sieć, dane klienta \\\bottomrule\end{tabularx}\end{table}
+Wyniki punktowe ułatwiają analizę kilku emocji naraz, a uzasadnienia LLM-ów pozwalają ustalić, na jakich elementach wypowiedzi oparto klasyfikację. Nie oznacza to, że uzasadnienie jest zawsze wiernym opisem procesu decyzyjnego. Nie badano wspólnej kalibracji punktacji, dlatego nie przyjmujemy jednego progu pewności jako gwarancji trafności dla wszystkich narzędzi.
+\section{Ocena przydatności w interfejsie konwersacyjnym}
 \begin{description}[style=nextline,leftmargin=1em]
-\item[Czy wykrycie złości powinno zmieniać sposób formułowania odpowiedzi?] \textbf{Tak.} Gemini wykrywa złość z precyzją \wynik{gemini}{ANGP} i czułością \wynik{gemini}{ANGR} (\wynik{gemini}{ANGFP} fałszywe alarmy), więc reakcja trafia niemal zawsze we właściwy moment. Zmiana tonu --- krótsza, rzeczowa odpowiedź, przyznanie problemu, konkret zamiast formułek („Amortyzatory KYB są w drodze, kurier dostarczy je jutro do 12'') --- jest przy tym działaniem tanim: jeśli wykrycie jest fałszywe, użytkownik dostaje po prostu konkretną odpowiedź. Asystent nie powinien natomiast nazywać emocji wprost („Widzę, że jest Pan zły'') --- przy błędzie to razi bardziej niż jej pominięcie.
-\item[Czy rozpoznanie frustracji powinno skutkować przekazaniem rozmowy konsultantowi?] \textbf{Nie automatycznie po jednej wypowiedzi.} Frustrację (złość lub ironię) oba narzędzia wykrywają z czułością \wynik{bielik}{FRUR}--\wynik{gemini}{FRUR}, ale przy precyzji \wynik{gemini}{FRUP} (Gemini) co dziesiąte przekazanie byłoby zbędne, a konsultant jest kosztowny. Zalecamy regułę: \emph{zaproponować} rozmowę z konsultantem, gdy frustracja utrzymuje się w kolejnych wypowiedziach albo dotyczy tego samego problemu po raz kolejny („trzeci raz dostaję lewe lusterko''), a przekazać od razu, gdy użytkownik o to prosi --- takie prośby występują w zbiorze kilkakrotnie („Czy naprawdę nie da się po prostu połączyć z człowiekiem?!'').
-\item[Czy wykrycie niepewności powinno powodować przedstawienie dodatkowych wyjaśnień?] \textbf{Tak.} Niepokój oba narzędzia wskazują bez fałszywych alarmów (precyzja \wynik{bielik}{FEARP} i \wynik{gemini}{FEARP}), z czułością \wynik{bielik}{FEARR} i \wynik{gemini}{FEARR}. W hurtowni to typowe sytuacje: „boję się, że zamiennik nie będzie pasował'', „nie wiem, czy dobrze podałem VIN''. Dodatkowe wyjaśnienie (jak sprawdzić dopasowanie, zasady zwrotu) ma niski koszt także przy fałszywym wykryciu. Sygnałem powinna być \emph{emocja}, a nie sentyment: wypowiedzi mieszane z niepokojem („Fajnie, że…, ale boję się…'') narzędzia często oceniają jako neutralne, choć niepokój rozpoznają poprawnie.
-\item[Czy system powinien uwzględniać emocje z poprzednich wypowiedzi?] \textbf{Tak.} Najczęstsze błędy w badaniu dotyczą wypowiedzi, które w izolacji są wieloznaczne: „Hmm, ciekawy ten nowy konfigurator…'', „To dość odważny kolor jak na rodzinne auto…'', „oh, jaki piękny dziś dzień''. Kontekst rozmowy (wcześniejsza skarga, powtarzający się problem) rozstrzyga, czy to ironia. Historia emocji pozwala też odróżnić jednorazową irytację od narastającej frustracji, która uzasadnia propozycję konsultanta. Model językowy przyjmie kilka ostatnich wypowiedzi w tym samym poleceniu bez zmian w integracji. Nasz zbiór zawiera pojedyncze wypowiedzi, więc wpływu kontekstu nie mierzyliśmy.
-\item[Jakie konsekwencje może mieć błędne rozpoznanie emocji?] Najgroźniejszy jest błąd \emph{w stronę pozytywną}: ironia albo skarga wzięta za zadowolenie („Cieszę się, że wszystko w porządku!'' w odpowiedzi na trzecie błędne zamówienie) --- w badaniu żadne narzędzie nie uznało wypowiedzi negatywnej za pozytywną, ale ironię jako radość oznaczył Gemini \wynik{gemini}{IROjoy} raz, Bielik \wynik{bielik}{IROjoy} razy. Błędy w drugą stronę (fałszywa złość --- \wynik{bielik}{ANGFP} razy u Bielika) prowadzą do zbędnych przeprosin lub niepotrzebnego przekazania rozmowy konsultantowi, co kosztuje czas pracowników hurtowni. Dlatego reakcje asystenta na emocje powinny być \emph{łagodne i odwracalne} (zmiana tonu, propozycja, dodatkowe wyjaśnienie), a decyzje kosztowne (przekazanie, rabat, priorytet zamówienia) --- oparte na kilku sygnałach i na wysokiej deklarowanej pewności ($\geq 90$; poniżej trafność spada do \wynik{gemini}{CAL1}--\wynik{bielik}{CAL1}).
+\item[Czy wykrycie złości powinno zmieniać sposób formułowania odpowiedzi?] Tak. Odpowiedź powinna być krótka, rzeczowa i odnosić się do problemu, np. statusu dostawy amortyzatorów. Nie należy jednak wprost przypisywać klientowi emocji („Widzę, że jest Pan zły''), ponieważ błędne rozpoznanie może pogorszyć rozmowę.
+\item[Czy frustracja powinna skutkować przekazaniem rozmowy konsultantowi?] Nie automatycznie po pojedynczej wypowiedzi. Powtarzająca się skarga lub brak rozwiązania uzasadnia propozycję kontaktu z człowiekiem. Jeżeli klient sam prosi o konsultanta, nie powinien być odsyłany do kolejnej automatycznej odpowiedzi. Wynik klasyfikacji ma wspierać, a nie zastępować taką regułę.
+\item[Czy niepewność powinna powodować dodatkowe wyjaśnienia?] Tak. W przypadku wątpliwości co do kompatybilności części asystent może wyjaśnić, jak sprawdzić VIN, rocznik lub numer katalogowy. Rozpoznanie niepokoju jest użyteczne także wtedy, gdy wypowiedź jako całość ma wydźwięk neutralny lub mieszany.
+\item[Czy uwzględniać wcześniejsze wypowiedzi?] Tak. Krótkie komentarze mogą mieć różny wydźwięk zależnie od przebiegu rozmowy. Historia pozwala też rozpoznać powtarzającą się frustrację. Badano jednak pojedyncze teksty, dlatego poprawa wyników przy użyciu kontekstu pozostaje hipotezą wdrożeniową.
+\item[Jakie są konsekwencje błędnego rozpoznania?] Skarga uznana za pochwałę może prowadzić do nieadekwatnej odpowiedzi, a fałszywy sygnał złości do zbędnego przekazania rozmowy konsultantowi. Reakcje powinny być łagodne i odwracalne; decyzje kosztowne wymagają potwierdzenia lub dodatkowych przesłanek.
 \end{description}
-
-% =====================================================================
 \section{Wnioski i rekomendacja}
-
 \subsection{Wnioski}
-
 \begin{enumerate}
-\item \textbf{Modele językowe dobrze rozpoznają sentyment i emocje po polsku bez trenowania na danych zadania.} Oba narzędzia osiągają ok.~90\,\% zgodności z oceną referencyjną w sentymencie ($\kappa$ \wynik{bielik}{KS}--\wynik{gemini}{KS}), a Gemini także w emocjach (\wynik{gemini}{ACCE}). Pozwalają przy tym użyć pełnego schematu etykiet --- z ironią, której nie mają dostępne klasyczne klasyfikatory.
-\item \textbf{O wyborze decyduje ironia i czas.} W sentymencie narzędzia są równorzędne; w emocjach Gemini jest istotnie lepszy, bo rozpoznaje ironię (\wynik{gemini}{IROirony} z \zbior{Eirony}), którą Bielik zwykle opisuje w uzasadnieniu, ale klasyfikuje jako złość. Gemini odpowiada w \wynik{gemini}{TMED}, Bielik na CPU w \wynik{bielik}{TMED}.
-\item \textbf{Negacja nie jest już problemem}, emotikony i język potoczny również; trudne pozostają wypowiedzi mieszane i krótkie, wieloznaczne komentarze --- w nich także ocena referencyjna jest niepewna.
-\item \textbf{Deklarowana pewność jest użyteczna}: przy pewności $\geq 90$ trafność obu etykiet wynosi \wynik{gemini}{CAL2} (Gemini), poniżej spada wyraźnie --- to naturalny próg dla decyzji kosztownych.
+\item W badanym zbiorze LLM-y częściej odtwarzają zamierzone etykiety autorów niż dedykowane klasyfikatory. Przewaga pozostaje widoczna po ograniczeniu porównania do wspólnych emocji.
+\item Zakres słownika ma znaczenie: zaliczenie frustracji do złości poprawia wynik TabularisAI o 9,7 pp w całym zbiorze. Brak ironii oraz brak klasy neutralnej emocji w Emotaggerze ograniczają możliwą zgodność z referencją.
+\item Największą zaletą TabularisAI jest krótki czas odpowiedzi i możliwość pracy lokalnej. Emotagger dostarcza bogate wyniki wieloetykietowe, lecz w badaniu słabo rozpoznawał strach i zwracał część tekstów ze zmienionymi znakami.
+\item Rozbieżności między ludźmi pokazują, że etykieta autora nie jest jedyną możliwą interpretacją tekstu. Wyniki należy odnosić do konkretnego zbioru i schematu klasyfikacji.
 \end{enumerate}
-
 \subsection{Rekomendacja dla asystenta hurtowni}
-
-\paragraph{Wybór narzędzia.} Do analizy emocji w rozmowie na żywo rekomendujemy \textbf{Gemini} (\kod{\wynik{gemini}{WERSJA}}): najlepsze wyniki w emocjach, rozpoznanie ironii, odpowiedź poniżej sekundy i lepiej skalibrowana pewność. Warunkiem jest kwestia danych: w planie bezpłatnym treść zapytań może być wykorzystywana przez Google, więc we wdrożeniu z danymi klientów hurtowni (zamówienia, VIN, dane kontaktowe) należy użyć planu płatnego lub Vertex AI z umową powierzenia danych --- koszt analizy krótkich wypowiedzi wariantem Flash-Lite jest pomijalny.
-
-\paragraph{Wariant lokalny.} \textbf{Bielik 11B} jest dobrym wyborem tam, gdzie dane nie mogą opuszczać firmy: równie dobry w sentymencie, wynik powtarzalny, bez opłat i limitów. Na CPU jest jednak za wolny do dialogu --- sprawdzi się w analizie rozmów po fakcie (np. dzienne zestawienie skarg i frustracji klientów) albo, po uruchomieniu na karcie graficznej, także na żywo. Jego słabość w ironii warto przy tym traktować łagodnie: jako sygnał \emph{frustracji} (złość lub ironia) Bielik jest skuteczny (precyzja \wynik{bielik}{FRUP}, czułość \wynik{bielik}{FRUR}).
-
-\paragraph{Sposób użycia w asystencie.}
-\begin{enumerate}
-\item Analizować każdą wypowiedź użytkownika razem z kilkoma poprzednimi i zapisywać historię emocji w stanie rozmowy.
-\item Złość i frustracja $\rightarrow$ zmiana tonu na rzeczowy i konkretny; frustracja powtarzająca się lub prośba o człowieka $\rightarrow$ propozycja / przekazanie konsultantowi.
-\item Niepokój $\rightarrow$ dodatkowe wyjaśnienie (dopasowanie części, zwrot, termin dostawy); jako sygnał stosować emocję, nie sentyment.
-\item Decyzje kosztowne tylko przy pewności $\geq 90$ i potwierdzone w kolejnej wypowiedzi; emocji nie nazywać wprost.
-\end{enumerate}
-
+Do analizy wypowiedzi w rozmowie na żywo rekomendujemy Gemini. Osiągnął najwyższą trafność sentymentu (91,4\%) i emocji (89,7\%), rozpoznał 27 z 28 wypowiedzi ironicznych, a mediana odpowiedzi wyniosła poniżej sekundy. Przed wykorzystaniem danych klientów należy zweryfikować warunki usługi, prywatność i limity. Wśród dedykowanych rozwiązań Emotagger uzyskał lepszy wynik sentymentu, jednak TabularisAI jest szybszy i ma wyższą trafność emocji po mapowaniu. TabularisAI można wykorzystać jako pomocniczy lokalny sygnał, a trudne przypadki analizować dokładniej. Takiego rozwiązania hybrydowego nie testowano. Bielik jest trafniejszą opcją lokalną, lecz badana konfiguracja CPU jest zbyt wolna do płynnego dialogu; użycie GPU wymaga odrębnego pomiaru.
 \subsection{Ograniczenia badania}
-
-\begin{itemize}
-\item \textbf{Ocena referencyjna} pochodzi od jednego autora na wypowiedź; granice \emph{positive-none} / \emph{positive-joy} i sentymentu wypowiedzi mieszanych są subiektywne, a część „błędów'' narzędzi to rozbieżności interpretacji.
-\item \textbf{Mały zbiór} w przekroju klas (np. smutek --- \zbior{Esadness} wypowiedzi) i podzbiorów cech --- szerokie przedziały ufności; cechy wypowiedzi oznaczono automatycznie (np. lista słów potocznych jest robocza).
-\item \textbf{Jedno polecenie, bez przykładów} --- inne sformułowanie polecenia (np. reguła pierwszeństwa ironii nad złością) mogłoby poprawić wynik Bielika; nie dostrajaliśmy polecenia na zbiorze testowym, żeby nie zawyżać wyników.
-\item \textbf{Gemini}: badano wariant Flash-Lite; usługa nie gwarantuje pełnej powtarzalności, a wersje modeli są wymieniane --- wynik dotyczy \kod{\wynik{gemini}{WERSJA}} w dniu badania; czas zależy od łącza i obciążenia usługi.
-\item \textbf{Bielik}: czas zmierzono wyłącznie na CPU (bez GPU).
-\item \textbf{Pojedyncze wypowiedzi} --- wpływu kontekstu rozmowy na rozpoznanie (np. ironii) nie mierzyliśmy.
-\end{itemize}
-
+Ocena referencyjna pochodzi od jednego autora na wypowiedź; tylko 50 tekstów oceniono dodatkowo przez dwie osoby. Klasy są nierównoliczne, a podzbiory cech częściowo się pokrywają. Różne słowniki i brak ironii w formularzu ograniczają porównywalność. Ujednolicenie frustracji i złości wynika z zastosowania, a nie z uniwersalnej definicji emocji. Wybór najwyżej ocenionej emocji upraszcza wyniki wieloetykietowe. Badano jedną konfigurację każdego narzędzia, bez dostrajania modeli i bez historii dialogu. Czasy zależą od sprzętu, sieci, kolejki i obciążenia usługi; nie obejmują całego czasu odpowiedzi asystenta. Nie ustalono etapu modyfikacji znaków w Emotaggerze. Wyniki nie przesądzają o skuteczności na rzeczywistych rozmowach klientów.
+\begin{thebibliography}{9}
+\bibitem{emo} CLARIN-PL, \emph{Emotagger}, dokumentacja narzędzia: \url{https://wiki.clarin-pl.eu/pl/nlpservices/list/emotagger}.
+\bibitem{tabs} TabularisAI, karta modelu multilingual-sentiment-analysis: \url{https://huggingface.co/tabularisai/multilingual-sentiment-analysis}.
+\bibitem{tabe} TabularisAI, karta modelu multilingual-emotion-classification: \url{https://huggingface.co/tabularisai/multilingual-emotion-classification}.
+\bibitem{clarinemo} B. Koptyra, A. Ngo, Ł. Radliński, J. Kocoń, \emph{CLARIN-Emo: Training Emotion Recognition Models Using Human Annotation and ChatGPT}, ICCS 2023, LNCS 14073, s. 365--379.
+\end{thebibliography}
 \end{document}

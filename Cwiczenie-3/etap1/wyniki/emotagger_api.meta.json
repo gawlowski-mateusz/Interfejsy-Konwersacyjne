@@ -1,0 +1,12 @@
+{
+  "dataset_id": "Z-dc6908fb5b73198f",
+  "pipeline": [
+    "any2txt",
+    "emotagger"
+  ],
+  "mode": "text (default)",
+  "library_version": "2.1.7",
+  "started": "2026-12-03T10:21:16.292830+00:00",
+  "timing": "Task.run plus download; includes network and queue; excludes connection and parsing",
+  "warmup": "none in this script; separate successful pilot already performed"
+}

@@ -1,0 +1,1052 @@
+[
+  {
+    "id": "T-00b0a33d8af225c5",
+    "original_id": "272995-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-0170286015a5c818",
+    "original_id": "272674-positive-sadness",
+    "sentiment": "positive",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-0291105069c94084",
+    "original_id": "275748-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-071b8cc3ba29b433",
+    "original_id": "264463-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-0cd14b5d81af022d",
+    "original_id": "264463-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-0e1c135e771718da",
+    "original_id": "273213-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-1c7bfc7ab5bdfbce",
+    "original_id": "294862-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-1ce9e0ef3637cadb",
+    "original_id": "266539-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-2cf9867f516bcd63",
+    "original_id": "273185-neutral-fear",
+    "sentiment": "neutral",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-2fb2f31c1665b97c",
+    "original_id": "272326-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-349eaf9cb8ed0580",
+    "original_id": "272650-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-3bc55da058dc1f24",
+    "original_id": "276263-neutral-joy",
+    "sentiment": "neutral",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-40111e79fc98a285",
+    "original_id": "266539-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-415d97c95cb01719",
+    "original_id": "272652-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-43b1b013d64bb857",
+    "original_id": "272649-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-4d0a750fb0bb012b",
+    "original_id": "272636-positive-sadness",
+    "sentiment": "positive",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-4f237789f63689ed",
+    "original_id": "273185-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-502e7952961186ba",
+    "original_id": "294863-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-5183db711fbfd135",
+    "original_id": "272646-neutral-fear",
+    "sentiment": "neutral",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-542d509905933c45",
+    "original_id": "294861-positive-none",
+    "sentiment": "positive",
+    "emotion": "none"
+  },
+  {
+    "id": "T-5dc219edef12c811",
+    "original_id": "264463-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-5e51fa656e06b509",
+    "original_id": "272652-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-663084676c40659b",
+    "original_id": "272722-positive-none",
+    "sentiment": "positive",
+    "emotion": "none"
+  },
+  {
+    "id": "T-704ccaa39f4cd857",
+    "original_id": "272678-neutral-fear",
+    "sentiment": "neutral",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-7e7ebf029452344a",
+    "original_id": "272722-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-894e71692d0567a9",
+    "original_id": "275748-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-8975db13064e54a3",
+    "original_id": "272642-positive-sadness",
+    "sentiment": "positive",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-93d0b4eb947f7b77",
+    "original_id": "272974-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-94f734a514748309",
+    "original_id": "272688-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-abdc0fc870d01c54",
+    "original_id": "272678-neutral-anger",
+    "sentiment": "neutral",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-ac4da9fce3f9107c",
+    "original_id": "272753-neutral-fear",
+    "sentiment": "neutral",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-ae2b7c9b9a83b113",
+    "original_id": "272644-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-b23601f48b332178",
+    "original_id": "272743-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-b88db62ef6e67112",
+    "original_id": "266853-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-b97f241c4e7de044",
+    "original_id": "276263-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-bc8a19bcb39f5178",
+    "original_id": "272652-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-c82ef2dd88538e15",
+    "original_id": "272663-positive-none",
+    "sentiment": "positive",
+    "emotion": "none"
+  },
+  {
+    "id": "T-d319bad81d8a111c",
+    "original_id": "294696-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-d44edafb019f8a37",
+    "original_id": "276264-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-d6dd56e1e1d5a3ad",
+    "original_id": "294692-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-d87ff90ae55290e6",
+    "original_id": "272636-neutral-fear",
+    "sentiment": "neutral",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-dd25a57be788f347",
+    "original_id": "272652-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-e2a9c325212dde09",
+    "original_id": "272652-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-e47eab720982fb4e",
+    "original_id": "272726-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-e7e10f5cbec5b5e8",
+    "original_id": "272648-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-ed89b88c8ad6e4fc",
+    "original_id": "272691-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-f3a140b4a829731c",
+    "original_id": "272683-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-f54cc3ba2747b846",
+    "original_id": "264463-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-f8a7f7f7a1f6043b",
+    "original_id": "266877-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-feb4808b223a2a37",
+    "original_id": "264463-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-f3db9deb9112f018",
+    "original_id": "272644-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-3810455c9916e6f6",
+    "original_id": "272644-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-e2c65988b451a96b",
+    "original_id": "272644-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-fde0fff2dccd1b09",
+    "original_id": "272644-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-604e0c940cf7e7c7",
+    "original_id": "294692-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-879134fb5ea0f135",
+    "original_id": "294692-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-002e499b88b5699c",
+    "original_id": "294692-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-73591c08cebdea41",
+    "original_id": "294692-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-ee72f36ce09f6a90",
+    "original_id": "272722-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-41127da9d9b6c271",
+    "original_id": "272722-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-2816676a994bf83c",
+    "original_id": "272722-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-eede37f036eecedf",
+    "original_id": "272678-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-6fd7311ea9fcb976",
+    "original_id": "272678-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-d470a2c9bed3d34d",
+    "original_id": "272678-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-79a1a40d86eb520b",
+    "original_id": "275748-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-522c2afeda7f9eb0",
+    "original_id": "275748-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-6c5247f56891ee0d",
+    "original_id": "275748-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-5a854397256e5261",
+    "original_id": "272326-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-f76a0a187398c3af",
+    "original_id": "272326-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-365a45dd03cb1a5b",
+    "original_id": "272326-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-a2b2385ee3ecbae6",
+    "original_id": "272326-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-c0b9dd0ce4acd666",
+    "original_id": "272646-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-5e545461ce0b8e90",
+    "original_id": "272646-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-84bc500d2bcb2e6f",
+    "original_id": "272646-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-0191d2db4ace5d54",
+    "original_id": "272646-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-0f915839e20af835",
+    "original_id": "273213-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-40c781f388731e30",
+    "original_id": "273213-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-d33b1933bdbd97d2",
+    "original_id": "273213-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-1e229ef1a997edbb",
+    "original_id": "273213-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-28f070d1151fb250",
+    "original_id": "272649-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-4f8cca398578092f",
+    "original_id": "272649-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-5abba90a260a043a",
+    "original_id": "272649-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-28859290df2bbdbf",
+    "original_id": "272649-positive-none",
+    "sentiment": "positive",
+    "emotion": "none"
+  },
+  {
+    "id": "T-603fe95a1cdb1ffd",
+    "original_id": "272648-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-c3a4d9777a963d8f",
+    "original_id": "272648-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-639187321ffc1db9",
+    "original_id": "272648-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-5fe05268f4e93062",
+    "original_id": "272648-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-b0d3331f70a91c43",
+    "original_id": "266853-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-99c98be1bdea2dd0",
+    "original_id": "266853-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-7786aabadc21531c",
+    "original_id": "266853-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-fd42b0e47ffa506d",
+    "original_id": "266853-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-d8a381339f1a869e",
+    "original_id": "272663-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-01c336da3b89f58b",
+    "original_id": "272663-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-513054082da94143",
+    "original_id": "272663-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-992beb2a1cae2e85",
+    "original_id": "272663-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-d8cdc5c5138699d7",
+    "original_id": "272636-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-916666dcf97df203",
+    "original_id": "272636-neutral-irony",
+    "sentiment": "neutral",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-8ce924741cdc4b50",
+    "original_id": "272636-neutral-joy",
+    "sentiment": "neutral",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-69e5dd3db0064ede",
+    "original_id": "272650-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-5191caee366df0a8",
+    "original_id": "272650-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-b9a17fb0f430c792",
+    "original_id": "272650-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-0428a52d3edeb1cb",
+    "original_id": "272650-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-c271568073d6c960",
+    "original_id": "276263-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-8c8669104fba9356",
+    "original_id": "276263-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-642071de04160646",
+    "original_id": "276263-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-07a547cb1202d1f6",
+    "original_id": "266877-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-312bb0e6a492c7d3",
+    "original_id": "266877-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-b81c3964bebcfe91",
+    "original_id": "266877-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-dfed5cb27fa59cbd",
+    "original_id": "266877-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-4e0bff26fbc9aa9f",
+    "original_id": "272974-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-4acf61ea6cbee8fc",
+    "original_id": "272974-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-8fcdccedc2583888",
+    "original_id": "272974-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-dac77f8b4d4c73cc",
+    "original_id": "272974-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-558e56e1345a51ee",
+    "original_id": "273185-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-848623843bd4e821",
+    "original_id": "273185-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-09690d11e77fe404",
+    "original_id": "273185-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-41bbce108ebfcf36",
+    "original_id": "272691-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-9d20221276feb6cf",
+    "original_id": "272691-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-84e890a19c58cafe",
+    "original_id": "272691-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-15558f3ddc76147f",
+    "original_id": "272691-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-53f0a4f85679ef1d",
+    "original_id": "272743-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-ffd18c3c4bb52e13",
+    "original_id": "272743-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-7227def678a95ae1",
+    "original_id": "272743-neutral-irony",
+    "sentiment": "neutral",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-fcb91fac2ab472bc",
+    "original_id": "272743-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-1965ac847b057c59",
+    "original_id": "272642-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-e298e5e5d25ab411",
+    "original_id": "272642-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-dda11d3d7f5658e6",
+    "original_id": "272642-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-55067168e6b72132",
+    "original_id": "272642-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-a6ad0736a2893a1d",
+    "original_id": "272674-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-ede3ccaffbca8078",
+    "original_id": "272674-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-f7540883a3f9ec04",
+    "original_id": "272674-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-406a080add9af5ca",
+    "original_id": "272674-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-d81e8447688084bf",
+    "original_id": "272688-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-0e7dcf6e7d959cad",
+    "original_id": "272688-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-15cd6ed20a399108",
+    "original_id": "272688-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-5b1d2653a29674b2",
+    "original_id": "272688-positive-none",
+    "sentiment": "positive",
+    "emotion": "none"
+  },
+  {
+    "id": "T-0a51141a0439a684",
+    "original_id": "294863-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-c5b40b36170ec408",
+    "original_id": "294863-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-0d9cd327564cb0b8",
+    "original_id": "294863-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-fc94caa90503beee",
+    "original_id": "294863-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-07231fd061d525a4",
+    "original_id": "272683-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-057c5598bb0c8a42",
+    "original_id": "272683-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-46df1fb279aa7063",
+    "original_id": "272683-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-d7f7bb3e3661620f",
+    "original_id": "272683-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-7d9617db0e02b9c8",
+    "original_id": "294696-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-73ce52b005f0762b",
+    "original_id": "294696-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-7416b6f5817506b5",
+    "original_id": "294696-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-d272dc8f6298e1e2",
+    "original_id": "294696-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-784ce29ba2b16ff1",
+    "original_id": "272753-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-75d15d31cf5983be",
+    "original_id": "272753-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-69422c6a820587fe",
+    "original_id": "272753-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-33e5945d23ab9e02",
+    "original_id": "272753-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-4e74b284b0041a1b",
+    "original_id": "272995-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-4ebf1ce333266610",
+    "original_id": "272995-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-e75bdd86c2f2ce78",
+    "original_id": "272995-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-29f07175e93762d7",
+    "original_id": "272995-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-37b74b68ee0a2ba2",
+    "original_id": "294862-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-66658b9269c94b89",
+    "original_id": "294862-negative-sadness",
+    "sentiment": "negative",
+    "emotion": "sadness"
+  },
+  {
+    "id": "T-7eec8bde498d0034",
+    "original_id": "294862-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-9d9088ac0ebc0473",
+    "original_id": "294862-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-22f75cfa626b1e59",
+    "original_id": "266539-negative-none",
+    "sentiment": "negative",
+    "emotion": "none"
+  },
+  {
+    "id": "T-ef0f4b962419487e",
+    "original_id": "266539-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-4c392114705aa2cc",
+    "original_id": "266539-positive-none",
+    "sentiment": "positive",
+    "emotion": "none"
+  },
+  {
+    "id": "T-c095bb494fdc4184",
+    "original_id": "272726-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-447f0a43856011f4",
+    "original_id": "272726-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-be348da0faa3c5f9",
+    "original_id": "272726-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-69d4a951b722ebcc",
+    "original_id": "272726-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-3449badd9ae2286d",
+    "original_id": "276264-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-13a8db26b2a5a2cf",
+    "original_id": "276264-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-617a95a15433790c",
+    "original_id": "276264-negative-irony",
+    "sentiment": "negative",
+    "emotion": "irony"
+  },
+  {
+    "id": "T-20327bd4252944c9",
+    "original_id": "276264-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  },
+  {
+    "id": "T-57f641ceb8c45a99",
+    "original_id": "294861-negative-anger",
+    "sentiment": "negative",
+    "emotion": "anger"
+  },
+  {
+    "id": "T-2121975f72ec82a1",
+    "original_id": "294861-negative-fear",
+    "sentiment": "negative",
+    "emotion": "fear"
+  },
+  {
+    "id": "T-d22591aac61f42d8",
+    "original_id": "294861-neutral-none",
+    "sentiment": "neutral",
+    "emotion": "none"
+  },
+  {
+    "id": "T-3c7e862a1291407c",
+    "original_id": "294861-positive-joy",
+    "sentiment": "positive",
+    "emotion": "joy"
+  }
+]

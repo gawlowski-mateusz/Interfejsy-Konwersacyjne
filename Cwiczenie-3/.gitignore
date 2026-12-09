@@ -25,3 +25,9 @@ prezentacja/*.synctex.gz
 # PDF-y robocze — do repozytorium trafiają kopie z nazwami Gawlowski_Wojtun_...
 sprawozdanie/sprawozdanie.pdf
 prezentacja/prezentacja.pdf
+
+# Dane dostępowe i lokalne konfiguracje CLARIN-PL
+config*.yml
+config*.yaml
+.env
+.env.*

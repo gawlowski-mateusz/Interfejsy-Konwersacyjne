@@ -1,0 +1,21 @@
+{
+  "device": "cpu",
+  "platform": "Windows-10-10.0.26300-SP0",
+  "torch": "2.15.0+cpu",
+  "transformers": "4.57.6",
+  "load_s": 47.74621670000033,
+  "warmup_s": 0.5456177999999454,
+  "models": [
+    {
+      "id": "tabularisai/multilingual-sentiment-analysis",
+      "revision": "eea032081f8d247b4303ef3565e7cec1b6f201c9",
+      "max_length": 512
+    },
+    {
+      "id": "tabularisai/multilingual-emotion-classification",
+      "revision": "b70346f3d6015955e4ae7fdd345358f0811190a7",
+      "max_length": 192
+    }
+  ],
+  "started": "2026-12-03T09:27:01.442122+00:00"
+}

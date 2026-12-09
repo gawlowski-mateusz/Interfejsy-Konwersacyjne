@@ -26,10 +26,65 @@
 \pgfplotsset{bielik/.style={fill=mnMuted!55,draw=none}, gemini/.style={fill=mnAccent,draw=none}}
 
 \input{../wyniki/latex/makra.tex}
+\input{../wyniki/rozszerzone/latex/makra_rozszerzone.tex}
+\input{../wyniki/rozszerzone/latex/makra_diagnostyczne.tex}
+\definecolor{tabColor}{HTML}{B77B38}
+\definecolor{emoColor}{HTML}{805C99}
+\pgfplotsset{tabularis/.style={fill=tabColor,draw=none},emotagger/.style={fill=emoColor,draw=none}}
+\newcommand{\nv}[3]{\nowywynik{#1}{#2}{#3}}
 \newcommand{\val}[2]{\csname wynik/#1/#2raw\endcsname}
 \newcommand{\tak}{\acc{\ding{51}}}
 \newcommand{\nie}{\muted{\ding{55}}}
 \newcommand{\kod}[1]{\texttt{#1}}
+
+% Wykresy: jawne pozycje slupkow i etykiet. Osie zawsze zaczynaja sie od zera.
+\newcommand{\modellegend}{%
+  \centering\footnotesize
+  \textcolor{mnMuted!55}{\rule{0.28cm}{0.18cm}}\,Bielik\quad
+  \textcolor{mnAccent}{\rule{0.28cm}{0.18cm}}\,Gemini\quad
+  \textcolor{tabColor}{\rule{0.28cm}{0.18cm}}\,TabularisAI\quad
+  \textcolor{emoColor}{\rule{0.28cm}{0.18cm}}\,Emotagger\par}
+\newcommand{\chartgrid}[1]{%
+  \foreach \y in {0,25,50,75,100}{%
+    \draw[mnFaint,line width=0.35pt] (0,\y) -- (#1,\y);
+    \node[anchor=east,inner sep=2pt,font=\scriptsize,text=mnMuted] at (0,\y) {\y};}
+  \draw[mnFaint,line width=0.55pt] (0,0) -- (0,100);}
+% center, width, colour, value, precision
+\newcommand{\vbar}[5]{%
+  \pgfmathsetmacro{\barvalue}{#4}
+  \fill[#3] ({#1-#2/2},0) rectangle ({#1+#2/2},\barvalue);
+  \node[anchor=south,inner sep=1.5pt,font=\scriptsize,text=mnText] at (#1,\barvalue)
+   {\pgfmathprintnumber[fixed,precision=#5,use comma]{\barvalue}};}
+\newcommand{\metricgroup}[3]{%
+  \vbar{#1-1.35}{0.67}{mnMuted!55}{\nv{175}{bielik}{#3}}{1}
+  \vbar{#1-0.45}{0.67}{mnAccent}{\nv{175}{gemini}{#3}}{1}
+  \vbar{#1+0.45}{0.67}{tabColor}{\nv{175}{tabularis}{#3}}{1}
+  \vbar{#1+1.35}{0.67}{emoColor}{\nv{175}{emotagger}{#3}}{1}
+  \node[anchor=north,font=\small,inner sep=3pt] at (#1,0) {#2};}
+\newcommand{\recallgroup}[3]{%
+  \vbar{#1-0.69}{0.34}{mnMuted!55}{\nv{175}{bielik}{#3}}{0}
+  \vbar{#1-0.23}{0.34}{mnAccent}{\nv{175}{gemini}{#3}}{0}
+  \vbar{#1+0.23}{0.34}{tabColor}{\nv{175}{tabularis}{#3}}{0}
+  \vbar{#1+0.69}{0.34}{emoColor}{\nv{175}{emotagger}{#3}}{0}
+  \node[anchor=north,font=\footnotesize,inner sep=3pt,align=center] at (#1,0) {#2};}
+\newcommand{\featuregroup}[3]{%
+  \vbar{#1-0.78}{0.45}{mnMuted!55}{\nv{175}{bielik}{#3}}{0}
+  \vbar{#1-0.26}{0.45}{mnAccent}{\nv{175}{gemini}{#3}}{0}
+  \vbar{#1+0.26}{0.45}{tabColor}{\nv{175}{tabularis}{#3}}{0}
+  \vbar{#1+0.78}{0.45}{emoColor}{\nv{175}{emotagger}{#3}}{0}
+  \node[anchor=north,font=\footnotesize,inner sep=3pt] at (#1,0) {#2};}
+\definecolor{errWrong}{HTML}{B55454}
+\definecolor{errExtra}{HTML}{B77B38}
+\definecolor{errMissing}{HTML}{6B7280}
+\newcommand{\stackseg}[4]{%
+  \fill[#4] (#2,{#1-0.27}) rectangle ({#2+#3},{#1+0.27});
+  \node[font=\footnotesize,text=white,inner sep=0pt] at ({#2+#3/2},#1) {#3};}
+\newcommand{\errkey}[1]{\textcolor{#1}{\rule{0.26cm}{0.17cm}}}
+\newcommand{\minibar}[4]{%
+  \node[anchor=east,font=\footnotesize,inner sep=3pt] at (0,#1) {#2};
+  \fill[#4] (0,{#1-0.18}) rectangle (#3,{#1+0.18});
+  \node[anchor=west,font=\footnotesize,inner sep=2pt] at (103,#1) {\pgfmathprintnumber[fixed,precision=2,use comma]{#3}};}
+
 
 \title[Sentyment i emocje dla asystenta hurtowni Toyota/Lexus]{Rozpoznawanie sentymentu i emocji dla asystenta hurtowni części samochodowych Toyota/Lexus}
 \subtitle{Interfejsy konwersacyjne \,·\, Ćwiczenie 3}
@@ -57,6 +112,7 @@
         \item \textbf{niepokój} --- dodatkowe wyjaśnienie (dopasowanie, zwrot)
         \item \textbf{ironia} --- skarga, nie zadowolenie
       \end{itemize}
+      {\scriptsize\acc{Priorytet: sentyment; emocje doprecyzowują reakcję.}}
     \column{0.39\textwidth}
       {\small\muted{Zbiór --- wspólna baza roku}}\par\vskip0.15cm
       {\Huge\acc{\zbior{teksty}}}\;{\small wypowiedzi}\par\vskip0.05cm
@@ -77,192 +133,261 @@
   \end{columns}
 \end{frame}
 
-% ---------------------------------------------------------------------
-\begin{frame}{Dwa modele językowe, to samo polecenie}
-  \centering
-  \begin{tikzpicture}[node distance=0.5cm]
-    \node[mn box,minimum width=2.0cm,minimum height=1.0cm] (txt) {Wypowiedź\\[-1pt]\scriptsize\color{mnMuted}\zbior{teksty} tekstów};
-    \node[mn box,text width=3.6cm,right=0.5cm of txt,yshift=0.36cm] (b) {Bielik 11B v2.3 \;\scriptsize\color{mnMuted}lokalnie, CPU};
-    \node[mn accent box,text width=3.6cm,below=0.15cm of b] (g) {Gemini 3.5 Flash-Lite \;\scriptsize API};
-    \node[mn box,text width=3.0cm,right=0.5cm of b,yshift=-0.36cm] (j) {JSON\\[-1pt]\scriptsize\color{mnMuted}sentyment, emocja,\\[-2pt]pewność, uzasadnienie};
-    \node[mn box,minimum width=2.1cm,minimum height=1.0cm,right=0.5cm of j] (m) {Miary\\[-1pt]\scriptsize\color{mnMuted}vs ocena autora};
-    \foreach \x in {b,g} {
-      \draw[mn arrow] (txt.east) -- ++(0.3,0) |- (\x.west);
-      \draw[mn arrow] (\x.east) -| ($(j.west)+(-0.3,0)$) -- (j.west);
-    }
-    \draw[mn arrow] (j) -- (m);
-  \end{tikzpicture}
 
-  \vskip0.25cm
-  \raggedright\small
-  \begin{itemize}\setlength{\itemsep}{0.15em}
-    \item \textbf{Polecenie zero-shot:} definicje etykiet z \kod{readme.txt}, bez przykładów ze zbioru; temperatura 0, format JSON wymuszony schematem
-    \item \textbf{Miary:} accuracy, precision, recall, F1 (makro), macierze pomyłek, kappa Cohena; bootstrap 95\,\% CI, test McNemara
-    \item \textbf{Odporność:} wyniki w podzbiorach --- negacja, emotikony, ironia, wypowiedzi mieszane
-  \end{itemize}
-  \vskip0.05cm
-  {\scriptsize\muted{Klasyczne klasyfikatory i usługi Google NL / Amazon Comprehend odpadły: brak polskiego albo brak ironii w etykietach.}}
+\begin{frame}{Dedykowane klasyfikatory kontra LLM-y}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l c c l@{}}
+\toprule Narzędzie & Typ & Sentyment & Emocje & Dostęp \\
+\midrule
+TabularisAI & dedykowane (2 modele) & 5 & 11 & lokalnie, CPU \\
+Emotagger & dedykowane & 3 & 8 & CLARIN-PL, API \\
+Bielik 11B v2.3 & LLM & 3 & 6 & lokalnie, CPU \\
+Gemini 3.5 Flash-Lite & LLM & 3 & 6 & API \\
+\bottomrule
+\end{tabular*}
+\vskip0.35cm
+\keybox{Czy specjalizacja poprawia skuteczność i szybkość? LLM-y są dodatkowym punktem odniesienia: pozwalają definiować etykiety, w tym ironię, której nie ma w słowniku obu dedykowanych narzędzi.}
+\footnotesize
+LLM-y: wspólne polecenie zero-shot, JSON. Klasyfikatory: sam tekst, pełne wyniki punktowe; dominująca klasa = najwyższy wynik.
+\source{Dokumentacja: CLARIN-PL Emotagger; karty modeli TabularisAI (Hugging Face).}
 \end{frame}
-
-% =====================================================================
+\begin{frame}{Metodologia badania}
+\begin{columns}[T,onlytextwidth]
+\column{0.45\textwidth}
+\keybox{\Large\acc{175} tekstów\par\normalsize Porównanie 4 modeli}
+\vskip0.12cm
+\keybox{\Large\acc{50} tekstów\par\normalsize Porównanie 4 modeli i 2 osób}
+\small\muted{Ocena względem etykiet autorów zapisanych w nazwach plików.}
+\column{0.51\textwidth}
+\textbf{Sentyment:}\par
+pozytywny, neutralny, negatywny.
+\vskip0.30cm
+\textbf{Emocje --- sześć klas referencyjnych:}\par
+radość, smutek, złość (w tym frustracja), strach, ironia, brak dominującej emocji.
+\vskip0.30cm
+\textbf{Miary:}\par
+Accuracy, Precision, Recall, F1 makro, macierze pomyłek i kappa Cohena.
+\end{columns}
+\source{Odpowiedzi spoza klas referencyjnych liczymy jako nietrafione. F1 makro liczymy po klasach referencyjnych.}
+\end{frame}
 \section{Wyniki}
-% ---------------------------------------------------------------------
-\begin{frame}{Sentyment: remis. Emocje: wyraźnie Gemini}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.55\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[mn xbar, width=0.88\linewidth, height=5.6cm,
-          xmin=50, xmax=104, xtick={50,60,70,80,90,100}, enlarge y limits=0.18, bar width=7pt,
-          symbolic y coords={ef1,eacc,sf1,sacc}, ytick=data,
-          yticklabels={{emocja: F1},{emocja: acc.},{sentyment: F1},{sentyment: acc.}},
-          xlabel={\% (makro F1, accuracy)}]
-          \addplot[bielik] coordinates {(\val{bielik}{F1E},ef1) (\val{bielik}{ACCE},eacc) (\val{bielik}{F1S},sf1) (\val{bielik}{ACCS},sacc)};
-          \addplot[gemini] coordinates {(\val{gemini}{F1E},ef1) (\val{gemini}{ACCE},eacc) (\val{gemini}{F1S},sf1) (\val{gemini}{ACCS},sacc)};
-          \legend{Bielik 11B, Gemini}
-        \end{axis}
-      \end{tikzpicture}
-    \column{0.41\textwidth}
-      \begin{itemize}\setlength{\itemsep}{0.45em}
-        \item \textbf{sentyment:} \wynik{bielik}{ACCS} vs \wynik{gemini}{ACCS}, $p$~=~\zbior{pS} --- bez istotnej różnicy
-        \item \textbf{emocja:} \wynik{bielik}{ACCE} vs \acc{\wynik{gemini}{ACCE}}, $p$~=~\zbior{pE}; kappa \wynik{bielik}{KE} vs \wynik{gemini}{KE}
-        \item 0 odpowiedzi spoza schematu --- JSON ze schematem działa
-        \item żadna wypowiedź negatywna nie została uznana za pozytywną
-      \end{itemize}
-  \end{columns}
+\begin{frame}{Sentyment: LLM-y trafniejsze, neutralny najtrudniejszy}
+\centering
+\modellegend
+\vskip0.07cm
+\begin{tikzpicture}[x=1cm,y=0.023cm]
+\chartgrid{12.2}
+\metricgroup{3.05}{Accuracy [\%]}{sentiment_mapped_accuracy}
+\metricgroup{9.15}{F1 makro [\%]}{sentiment_mapped_macro_f1}
+\end{tikzpicture}
+\vskip0.08cm
+{\small\muted{Recall według klasy (175 tekstów)}}\par\vskip0.07cm
+{\footnotesize
+\begin{tabular*}{0.95\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule Klasa & $n$ & Bielik & Gemini & TabularisAI & Emotagger\\
+\midrule
+pozytywny & 43 & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{bielik}{sentiment_mapped_positive_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{gemini}{sentiment_mapped_positive_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{tabularis}{sentiment_mapped_positive_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{emotagger}{sentiment_mapped_positive_recall}}\%\\
+negatywny & 91 & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{bielik}{sentiment_mapped_negative_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{gemini}{sentiment_mapped_negative_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{tabularis}{sentiment_mapped_negative_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{emotagger}{sentiment_mapped_negative_recall}}\%\\
+neutralny & 41 & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{bielik}{sentiment_mapped_neutral_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{gemini}{sentiment_mapped_neutral_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{tabularis}{sentiment_mapped_neutral_recall}}\% & \pgfmathprintnumber[fixed,fixed zerofill,precision=1,use comma]{\nv{175}{emotagger}{sentiment_mapped_neutral_recall}}\%\\
+\bottomrule
+\end{tabular*}}
+\vskip0.16cm
+\small Emotagger wyprzedza TabularisAI o 4,6 p.p. w Accuracy.
+\end{frame}
+\begin{frame}{Emocje: LLM-y pozostają skuteczniejsze}
+\centering
+\modellegend
+\vskip0.10cm
+\begin{tikzpicture}[x=1cm,y=0.033cm]
+\chartgrid{12.2}
+\metricgroup{3.05}{Accuracy [\%]}{emotion_mapped_accuracy}
+\metricgroup{9.15}{F1 makro [\%]}{emotion_mapped_macro_f1}
+\end{tikzpicture}
+\vskip0.15cm
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\small\textbf{Wpływ mapowania frustracji:}\par
+TabularisAI: Accuracy 53,7\% $\to$ 63,4\%;\par F1 makro 54,1\% $\to$ 61,1\%.
+\column{0.48\textwidth}
+\small\textbf{Cztery wspólne emocje (109 tekstów):}\par
+Gemini 94,5\%, Bielik 92,7\%,\par TabularisAI 69,7\%, Emotagger 56,9\%.
+\end{columns}
+\source{Wykres: sześć klas referencyjnych, frustracja zaliczona do złości; 175 tekstów. Wspólne emocje: radość, smutek, złość, strach.}
 \end{frame}
 
-% ---------------------------------------------------------------------
-\begin{frame}{Różnica to ironia}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.55\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[mn xbar, width=0.88\linewidth, height=6.0cm,
-          xmin=40, xmax=106, xtick={40,60,80,100}, enlarge y limits=0.11,
-          symbolic y coords={none,irony,fear,anger,sadness,joy}, ytick=data,
-          yticklabels={brak emocji,ironia,strach,złość,smutek,radość},
-          xlabel={F1 dla klasy [\%]}]
-          \addplot[bielik] coordinates {(\val{bielik}{EnoneF},none) (\val{bielik}{EironyF},irony) (\val{bielik}{EfearF},fear) (\val{bielik}{EangerF},anger) (\val{bielik}{EsadnessF},sadness) (\val{bielik}{EjoyF},joy)};
-          \addplot[gemini] coordinates {(\val{gemini}{EnoneF},none) (\val{gemini}{EironyF},irony) (\val{gemini}{EfearF},fear) (\val{gemini}{EangerF},anger) (\val{gemini}{EsadnessF},sadness) (\val{gemini}{EjoyF},joy)};
-          \legend{Bielik 11B, Gemini}
-        \end{axis}
-      \end{tikzpicture}
-    \column{0.41\textwidth}
-      {\small\muted{ironia rozpoznana (z \zbior{Eirony})}}\par\vskip0.05cm
-      {\Huge\acc{\wynik{gemini}{IROirony}}}\;\muted{\small Gemini}\quad{\Large \wynik{bielik}{IROirony}}\;\muted{\small Bielik}\par
-      \vskip0.25cm
-      \begin{itemize}\setlength{\itemsep}{0.3em}\small
-        \item Bielik \wynik{bielik}{IROanger}× ironia $\rightarrow$ \textbf{złość}, choć w uzasadnieniu pisze „ironia i złość''
-        \item stąd precyzja złości u Bielika \wynik{bielik}{EangerP} (Gemini \wynik{gemini}{EangerP})
-        \item pozostałe emocje: oba narzędzia F1 $\geq$ 0,79
-      \end{itemize}
-  \end{columns}
+\begin{frame}{Które emocje są najlepiej rozpoznawane?}
+\centering
+\modellegend
+\vskip0.13cm
+\begin{tikzpicture}[x=1cm,y=0.028cm]
+\chartgrid{12.6}
+\recallgroup{1.05}{radość}{emotion_mapped_joy_recall}
+\recallgroup{3.15}{smutek}{emotion_mapped_sadness_recall}
+\recallgroup{5.25}{złość}{emotion_mapped_anger_recall}
+\recallgroup{7.35}{strach}{emotion_mapped_fear_recall}
+\recallgroup{9.45}{ironia}{emotion_mapped_irony_recall}
+\recallgroup{11.55}{brak emocji}{emotion_mapped_none_recall}
+\end{tikzpicture}
+\vskip0.12cm
+\small
+\begin{itemize}\setlength{\itemsep}{0.1em}
+\item TabularisAI: Recall złości 20,7\% $\to$ 79,3\% po wliczeniu frustracji.
+\item Emotagger: strach tylko 4/28, a brak emocji nie występuje w słowniku.
+\item Ironia: Gemini 27/28, Bielik 12/28; dedykowane narzędzia nie mają tej klasy.
+\end{itemize}
+\source{Recall [\%], zaokrąglony do pełnych procentów; 175 tekstów. Klasy nieobsługiwane mają 0\% trafień.}
 \end{frame}
-
-% ---------------------------------------------------------------------
-\begin{frame}{Odporność: negacja tak, wieloznaczność nie}
-  \begin{columns}[c,onlytextwidth]
-    \column{0.55\textwidth}
-      \centering
-      \begin{tikzpicture}
-        \begin{axis}[mn xbar, width=0.76\linewidth, height=5.8cm,
-          xmin=40, xmax=106, xtick={40,60,80,100}, enlarge y limits=0.13,
-          symbolic y coords={mixS,mixE,iroE,emoE,negE}, ytick=data,
-          yticklabels={{mieszane: sentyment},{mieszane: emocja},{ironia: emocja},{emotikony: emocja},{negacja: emocja}},
-          xlabel={accuracy w podzbiorze [\%]}]
-          \addplot[bielik] coordinates {(\val{bielik}{TAGmieszaneS},mixS) (\val{bielik}{TAGmieszaneE},mixE) (\val{bielik}{TAGironiaE},iroE) (\val{bielik}{TAGemotikonyE},emoE) (\val{bielik}{TAGnegacjaE},negE)};
-          \addplot[gemini] coordinates {(\val{gemini}{TAGmieszaneS},mixS) (\val{gemini}{TAGmieszaneE},mixE) (\val{gemini}{TAGironiaE},iroE) (\val{gemini}{TAGemotikonyE},emoE) (\val{gemini}{TAGnegacjaE},negE)};
-          \legend{Bielik 11B, Gemini}
-        \end{axis}
-      \end{tikzpicture}
-    \column{0.41\textwidth}
-      \begin{itemize}\setlength{\itemsep}{0.35em}\small
-        \item \textbf{negacja} bez wpływu --- także litoty: „Nie powiem, żeby obsługa była niemiła'' $\rightarrow$ pochwała
-        \item \textbf{mieszane}: sentyment spada do \wynik{bielik}{TAGmieszaneS} / \wynik{gemini}{TAGmieszaneS} (reszta $\geq$ 97\,\%)
-        \item „Fajnie, że…, ale boję się…'' --- autor: \emph{negative}, narzędzia: \emph{neutral}; niepokój rozpoznany
-      \end{itemize}
-      \keybox{\small Część „błędów'' to dyskusyjna ocena referencyjna: \emph{positive-none} vs radość, ironia bez kontekstu („oh, jaki piękny dziś dzień'').}
-  \end{columns}
+\begin{frame}{Skąd błędy dedykowanych klasyfikatorów?}
+\centering
+{\small\muted{Liczba wypowiedzi (175), przed mapowaniem frustracji}}\par\vskip0.10cm
+\begin{tikzpicture}[x=0.059cm,y=1cm]
+\node[anchor=east,font=\small,inner sep=4pt] at (0,1.0) {TabularisAI};
+\node[anchor=east,font=\small,inner sep=4pt] at (0,0.28) {Emotagger};
+\stackseg{1.0}{0}{94}{mnAccent}
+\stackseg{1.0}{94}{21}{errWrong}
+\stackseg{1.0}{115}{32}{errExtra}
+\stackseg{1.0}{147}{28}{errMissing}
+\stackseg{0.28}{0}{62}{mnAccent}
+\stackseg{0.28}{62}{38}{errWrong}
+\stackseg{0.28}{100}{9}{errExtra}
+\stackseg{0.28}{109}{66}{errMissing}
+\end{tikzpicture}
+\vskip0.15cm
+{\footnotesize
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l l@{}}
+\toprule \textbf{Rodzaj klasyfikacji} & \textbf{Przykład / wyjaśnienie}\\
+\midrule
+\errkey{mnAccent}\, Poprawna emocja & autor: radość, model: radość\\
+\errkey{errWrong}\, Pomyłka w obrębie 6 klas & strach $\to$ smutek, choć model obsługuje strach\\
+\errkey{errExtra}\, Emocja spoza 6 klas & radość $\to$ wdzięczność, choć model obsługuje radość\\
+\errkey{errMissing}\, Model nie obsługuje emocji autora & np. ironia (oba), brak emocji (Emotagger)\\
+\bottomrule
+\end{tabular*}}
+\vskip0.18cm
+\raggedright\small
+\textbf{Top-1 $\to$ Top-2} (obsługiwane klasy): TabularisAI 94/147 $\to$ 132/147; Emotagger 62/109 $\to$ 85/109.
+\vskip0.13cm
+\keybox{\small Różne słowniki wyjaśniają część błędów; LLM-y są lepsze także na wspólnych klasach.}
 \end{frame}
-
-% ---------------------------------------------------------------------
+\begin{frame}{Strach czy smutek? Analiza błędów Emotaggera}
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}
+\keybox{\small „Boję się, że utknę w windzie, bo ostatnio ciągle się psuje.''}
+\column{0.48\textwidth}
+\keybox{\small „Kurczę, system się zawiesił w trakcie zapisywania projektu i nie wiem, czy wszystko nie przepadło... Trochę się boję odświeżyć stronę'' [emoji]}
+\end{columns}
+\vskip0.12cm
+\begin{columns}[T,onlytextwidth]
+\column{0.48\textwidth}\centering
+\begin{tikzpicture}[x=0.038cm,y=0.64cm]
+\foreach \x in {0,50,100}{\draw[mnFaint] (\x,0.55) -- (\x,3.35);\node[anchor=north,font=\scriptsize,text=mnMuted] at (\x,0.55) {\x};}
+\minibar{3}{smutek}{100}{emoColor}
+\minibar{2}{wstręt}{86.87}{emoColor!60}
+\minibar{1}{strach}{22.72}{mnAccent}
+\end{tikzpicture}
+\par\small Strach: wyraźnie niższy wynik.
+\column{0.48\textwidth}\centering
+\begin{tikzpicture}[x=0.038cm,y=0.64cm]
+\foreach \x in {0,50,100}{\draw[mnFaint] (\x,0.55) -- (\x,3.35);\node[anchor=north,font=\scriptsize,text=mnMuted] at (\x,0.55) {\x};}
+\minibar{3}{smutek}{100}{emoColor}
+\minibar{2}{wstręt}{77.23}{emoColor!60}
+\minibar{1}{strach}{96.82}{mnAccent}
+\end{tikzpicture}
+\par\small Strach wykryty, lecz nie dominujący.
+\end{columns}
+\source{Obie etykiety autora: strach. Wyniki punktowe w procentach, nie sumują się do 100. Emoji w cytacie oznaczono słowem.}
+\end{frame}
+\begin{frame}{Człowiek kontra model: te same 50 wypowiedzi}
+\centering\small
+\begin{tabular*}{0.94\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}\toprule
+ & \multicolumn{2}{c}{Sentyment} & \multicolumn{2}{c}{Emocje (po mapowaniu)}\\
+Oceniający & Acc. & F1 & Acc. & F1\\\midrule
+Bielik & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{bielik}{sentiment_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{bielik}{sentiment_mapped_macro_f1}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{bielik}{emotion_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{bielik}{emotion_mapped_macro_f1}}\\
+Gemini & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{gemini}{sentiment_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{gemini}{sentiment_mapped_macro_f1}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{gemini}{emotion_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{gemini}{emotion_mapped_macro_f1}}\\
+TabularisAI & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{tabularis}{sentiment_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{tabularis}{sentiment_mapped_macro_f1}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{tabularis}{emotion_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{tabularis}{emotion_mapped_macro_f1}}\\
+Emotagger & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{emotagger}{sentiment_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{emotagger}{sentiment_mapped_macro_f1}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{emotagger}{emotion_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{emotagger}{emotion_mapped_macro_f1}}\\
+Igor & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{igor}{sentiment_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{igor}{sentiment_mapped_macro_f1}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{igor}{emotion_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{igor}{emotion_mapped_macro_f1}}\\
+Mateusz & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{mateusz}{sentiment_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{mateusz}{sentiment_mapped_macro_f1}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{mateusz}{emotion_mapped_accuracy}} & \pgfmathprintnumber[fixed,precision=1]{\nv{50}{mateusz}{emotion_mapped_macro_f1}}\\
+\bottomrule\end{tabular*}
+\vskip0.25cm
+\keybox{\small W tym podzbiorze LLM-y częściej zgadzają się z intencją autora niż obaj oceniający. TabularisAI i Emotagger nie mają kategorii ironii; formularz ludzki również jej nie zawierał.}
+\source{Wszystkie wartości w procentach; wyniki względem intencji autora. Frustracja zaliczona do złości.}
+\end{frame}
+\begin{frame}{Rozbieżności ocen ludzkich}
+\begin{columns}[T,onlytextwidth]\column{0.44\textwidth}
+{\Huge\acc{76\%}}\quad sentyment\\[0.15cm]
+{\Huge\acc{52\%}}\quad emocje\\[0.1cm]
+\small\muted{Zgodność Igora i Mateusza w oryginalnym słowniku (38/50 i 26/50).}
+\vskip0.25cm
+\small Kappa: 0,66 (sentyment), 0,46 (emocje). Po mapowaniu emocji zgodność 68\%.
+\column{0.52\textwidth}
+\keybox{\small „Zrobiłem dzisiaj ten barszcz według przepisu z aplikacji [...] trochę smutno się robi, że już nie mogę jej powiedzieć, jak świetnie ten przepis się sprawdził.''}
+\small
+\begin{tabular}{lll}\toprule & Sentyment & Emocja\\\midrule Autor & pozytywny & smutek\\Igor & pozytywny & miłość\\Mateusz & mieszany & smutek\\\bottomrule\end{tabular}
+\end{columns}
+\vskip0.25cm
+\small Intencja autora jest punktem odniesienia, nie obiektywną prawdą o emocjach. Wypowiedzi mieszane mogą mieć kilka uzasadnionych interpretacji.
+\end{frame}
+\begin{frame}{Odporność: ironia i wieloznaczność nadal trudne}
+\centering
+\modellegend
+\vskip0.08cm
+\begin{tikzpicture}[x=1cm,y=0.020cm]
+\chartgrid{12.2}
+\featuregroup{1.525}{negacja (70)}{tag_negacja_sentiment_mapped}
+\featuregroup{4.575}{emotikony (58)}{tag_emotikony_sentiment_mapped}
+\featuregroup{7.625}{ironia (28)}{tag_ironia_sentiment_mapped}
+\featuregroup{10.675}{mieszane (42)}{tag_mieszane_sentiment_mapped}
+\end{tikzpicture}
+\par{\footnotesize\muted{Accuracy sentymentu [\%]; liczba tekstów w nawiasie.}}
+\vskip0.12cm
+\raggedright\small
+Ironia: poprawny sentyment Bielik 25/28, Gemini 26/28, TabularisAI 13/28, Emotagger 17/28.
+\vskip0.12cm
+\keybox{\small\textbf{Emotagger --- problem z emoji.} W 44/175 tekstów emoji zostały zmienione (np. na znak zapytania) lub usunięte; niekiedy zmieniły się także polskie znaki. Nie ustalono, czy nastąpiło to przed klasyfikacją, czy przy zapisie odpowiedzi.}
+\end{frame}
 \begin{frame}{Czas, pewność, integracja}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.31\textwidth}
-      {\small\muted{czas na wypowiedź (mediana)}}\par\vskip0.1cm
-      {\Huge\acc{\wynik{gemini}{TMED}}}\par{\small Gemini, przez internet}\par\vskip0.2cm
-      {\Huge \wynik{bielik}{TMED}}\par{\small Bielik, CPU \muted{(Ryzen 7 7700)}}
-    \column{0.31\textwidth}
-      {\small\muted{trafność obu etykiet wg pewności}}\par\vskip0.15cm
-      {\footnotesize
-      \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrr@{}}
-        \toprule
-        pewność & Bielik & Gemini \\
-        \midrule
-        $\geq 90$ & \wynik{bielik}{CAL2} & \acc{\wynik{gemini}{CAL2}} \\
-        70--89 & \wynik{bielik}{CAL1} & \wynik{gemini}{CAL1} \\
-        \bottomrule
-      \end{tabular*}}
-      \vskip0.15cm
-      {\scriptsize\muted{Pewność $<$ 90 to sygnał ostrożności --- próg dla decyzji kosztownych.}}
-    \column{0.31\textwidth}
-      {\small\muted{integracja}}\par\vskip0.1cm
-      \begin{itemize}\setlength{\itemsep}{0.25em}\footnotesize
-        \item oba: JSON, dowolny schemat etykiet, uzasadnienie
-        \item \textbf{Bielik}: 9,2\,GB, $\sim$10\,GB RAM, bez internetu, dane zostają w firmie
-        \item \textbf{Gemini}: klucz API; plan bezpłatny --- limity i dane u Google
-      \end{itemize}
-  \end{columns}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrl@{}}\toprule
+Model & Średnia [s] & Mediana [s] & Integracja\\\midrule
+TabularisAI & 0,078 & 0,070 & lokalnie; Transformers, CPU\\
+Gemini & 0,753 & 0,687 & API; JSON, limity\\
+Emotagger & 1,977 & 1,719 & API; zadania, limit HTTP 429\\
+Bielik & 19,569 & 18,768 & lokalnie; CPU (Ryzen 7 7700)\\\bottomrule\end{tabular*}
+\vskip0.25cm
+\begin{itemize}\item Czasy API obejmują sieć, kolejkę i pobranie odpowiedzi; lokalne pomiary bez ładowania modeli. Różne środowiska sprzętowe.
+\item Wyniki punktowe klasyfikatorów i deklarowana pewność LLM-ów nie są bezpośrednio porównywalne; bez kalibracji nie stosujemy sztywnego progu jako gwarancji trafności.
+\end{itemize}
 \end{frame}
-
-% =====================================================================
 \section{Wnioski}
-% ---------------------------------------------------------------------
 \begin{frame}{Emocje w dialogu: jak reagować?}
-  \centering
-  {\footnotesize
-  \renewcommand{\arraystretch}{1.2}\setlength{\tabcolsep}{4pt}
-  \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccl@{}}
-    \toprule
-    \textbf{Sygnał} & \textbf{Gemini P / R} & \textbf{Bielik P / R} & \textbf{Reakcja asystenta} \\
-    \midrule
-    złość & \wynik{gemini}{ANGP} / \wynik{gemini}{ANGR} & \wynik{bielik}{ANGP} / \wynik{bielik}{ANGR} & \tak{} ton: krótko, konkretnie \\
-    frustracja {\scriptsize\muted{(złość, ironia)}} & \wynik{gemini}{FRUP} / \wynik{gemini}{FRUR} & \wynik{bielik}{FRUP} / \wynik{bielik}{FRUR} & konsultant, gdy się powtarza \\
-    niepokój & \wynik{gemini}{FEARP} / \wynik{gemini}{FEARR} & \wynik{bielik}{FEARP} / \wynik{bielik}{FEARR} & \tak{} dodatkowe wyjaśnienie \\
-    \bottomrule
-  \end{tabular*}}
-  \vskip0.25cm
-  \raggedright
-  \begin{itemize}\setlength{\itemsep}{0.3em}\small
-    \item \textbf{Kontekst rozmowy}: tak --- wieloznaczne „Hmm, ciekawy ten konfigurator…'' rozstrzyga dopiero historia
-    \item \textbf{Błąd najgroźniejszy}: skarga wzięta za zadowolenie --- reakcje łagodne i odwracalne, emocji nie nazywać wprost
-  \end{itemize}
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}\toprule
+Sygnał & Reakcja asystenta\\\midrule
+złość & rzeczowo, krótko, konkretnie\\
+frustracja & konsultant, gdy problem się powtarza\\
+niepokój & dodatkowe wyjaśnienie dopasowania / zwrotu\\
+ironia & sprawdzić kontekst, nie traktować jako pochwały\\\bottomrule\end{tabular*}
+\vskip0.25cm\raggedright
+\begin{itemize}\item \textbf{Kontekst rozmowy}: tak --- wieloznaczne „Hmm, ciekawy ten konfigurator…'' rozstrzyga dopiero historia.
+\item \textbf{Błąd najgroźniejszy}: skarga wzięta za zadowolenie --- reakcje łagodne i odwracalne, emocji nie nazywać wprost.
+\end{itemize}
 \end{frame}
-
-% ---------------------------------------------------------------------
 \begin{frame}{Rekomendacja dla asystenta hurtowni}
-  \begin{columns}[T,onlytextwidth]
-    \column{0.52\textwidth}
-      {\small\muted{Rozmowa na żywo}}\par\vskip0.1cm
-      \begin{enumerate}\setlength{\itemsep}{0.2em}
-        \item \textbf{Gemini} (Flash-Lite) --- najlepszy w emocjach, ironia, $<$\,1\,s
-        \item wdrożenie: plan płatny / Vertex AI z umową powierzenia danych
-        \item analiza z kilkoma poprzednimi wypowiedziami
-        \item decyzje kosztowne tylko przy pewności $\geq 90$
-      \end{enumerate}
-    \column{0.42\textwidth}
-      {\small\muted{Wariant lokalny}}\par\vskip0.1cm
-      \begin{itemize}\setlength{\itemsep}{0.25em}
-        \item \textbf{Bielik 11B} --- dane nie opuszczają firmy, równie dobry w sentymencie
-        \item na CPU za wolny do dialogu $\rightarrow$ analiza rozmów po fakcie albo GPU
-      \end{itemize}
-  \end{columns}
-  \vskip0.15cm
-  {\scriptsize\muted{Ograniczenia: jedna ocena referencyjna na wypowiedź, pojedyncze wypowiedzi bez kontekstu, badany wariant Gemini Flash-Lite.}}
-  \vfill
-  \centering{\Large\acc{Dziękujemy za uwagę}}
-  \vskip0.2cm
+\begin{columns}[T,onlytextwidth]\column{0.52\textwidth}
+\textbf{Rozmowa na żywo: Gemini}\small
+\begin{itemize}\item Najwyższa accuracy sentymentu (91,4\%) i emocji (89,7\%); ironia 27/28.
+\item Mediana poniżej sekundy; wdrożenie wymaga oceny prywatności i limitów.
+\item Analiza historii dialogu; nieodwracalne decyzje wymagają potwierdzenia.
+\end{itemize}
+\column{0.43\textwidth}
+\textbf{Pozostałe narzędzia}\small
+\begin{itemize}\item TabularisAI: szybki wstępny sygnał sentymentu i frustracji, ale niższa trafność.
+\item Bielik: większa trafność, na CPU za wolny do płynnego dialogu.
+\item Emotagger: bogate wyniki wieloetykietowe, słaby odczyt strachu w badanym zbiorze.
+\end{itemize}
+\end{columns}
+\source{Ograniczenia: jeden autor referencyjny na tekst, różne słowniki i środowiska, brak kontekstu dialogu.}
+\centering\Large\acc{Dziękujemy za uwagę}
 \end{frame}
-
 \end{document}

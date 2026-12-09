@@ -1,0 +1,11 @@
+﻿scope;system;correct;wrong_reference_class;outside_reference_class;mapped_correct;both_correct
+175;bielik;142;33;0;142;131
+175;gemini;157;18;0;157;146
+175;tabularis;94;36;45;111;76
+175;emotagger;62;72;41;62;57
+50;bielik;38;12;0;38;36
+50;gemini;42;8;0;42;38
+50;tabularis;25;10;15;31;22
+50;emotagger;18;20;12;18;16
+50;igor;28;4;18;32;23
+50;mateusz;26;2;22;30;20

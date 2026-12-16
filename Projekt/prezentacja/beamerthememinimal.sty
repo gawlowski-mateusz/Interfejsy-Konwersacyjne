@@ -1,0 +1,174 @@
+% =====================================================================
+%  beamerthememinimal — nowoczesny, minimalistyczny motyw Beamer
+%  Białe tło, jeden kolor akcentu, brak logotypów i pasków bocznych.
+%
+%  Użycie:  \usetheme{minimal}
+%  Polecenia dodatkowe:
+%    \keybox{tekst}            wyróżniony akapit z akcentem po lewej
+%    \fn{tekst}                przypis (źródło) na dole slajdu
+%    \ainote{tekst}            drobna adnotacja w stopce, obok numeru slajdu
+%    \source{tekst}            źródło pod treścią slajdu
+%  Sekcje (\section) pokazywane są jako mała etykieta nad tytułem slajdu.
+% =====================================================================
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{beamerthememinimal}[2026/10/14 Minimal Beamer theme]
+
+\RequirePackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\RequirePackage{booktabs}
+\RequirePackage[most]{tcolorbox}
+
+% ---------------------------------------------------------------------
+%  Fonty
+% ---------------------------------------------------------------------
+\RequirePackage[T1]{fontenc}
+\RequirePackage[sfdefault,book]{FiraSans}
+\RequirePackage[scale=0.88]{FiraMono}
+\usefonttheme{professionalfonts}
+\RequirePackage[italic]{mathastext} % matematyka tym samym krojem co tekst
+
+% ---------------------------------------------------------------------
+%  Kolory
+% ---------------------------------------------------------------------
+\definecolor{mnText}{HTML}{1B1E23}
+\definecolor{mnMuted}{HTML}{6B7280}
+\definecolor{mnFaint}{HTML}{D9DCE1}
+\definecolor{mnSurface}{HTML}{F3F4F6}
+\definecolor{mnAccent}{HTML}{2B59E0}
+\definecolor{mnAccentSoft}{HTML}{E8EEFC}
+\definecolor{mnBg}{HTML}{FFFFFF}
+
+\setbeamercolor{normal text}{fg=mnText,bg=mnBg}
+\setbeamercolor{background canvas}{bg=mnBg}
+\setbeamercolor{structure}{fg=mnAccent}
+\setbeamercolor{alerted text}{fg=mnAccent}
+\setbeamercolor{example text}{fg=mnMuted}
+\setbeamercolor{title}{fg=mnText}
+\setbeamercolor{subtitle}{fg=mnAccent}
+\setbeamercolor{frametitle}{fg=mnText}
+\setbeamercolor{footline}{fg=mnMuted}
+\setbeamercolor{item}{fg=mnAccent}
+\setbeamercolor{enumerate item}{fg=mnAccent}
+
+% ---------------------------------------------------------------------
+%  Czcionki elementów
+% ---------------------------------------------------------------------
+\setbeamerfont{title}{size=\LARGE,series=\mdseries}
+\setbeamerfont{subtitle}{size=\small,series=\mdseries}
+\setbeamerfont{author}{size=\normalsize,series=\bfseries}
+\setbeamerfont{institute}{size=\small}
+\setbeamerfont{date}{size=\small}
+\setbeamerfont{frametitle}{size=\Large,series=\mdseries}
+\setbeamerfont{eyebrow}{size=\scriptsize,series=\mdseries}
+\setbeamerfont{footline}{size=\tiny}
+\setbeamerfont{itemize/enumerate subbody}{size=\normalsize}
+
+% ---------------------------------------------------------------------
+%  Układ
+% ---------------------------------------------------------------------
+\setbeamersize{text margin left=1.15cm,text margin right=1.15cm}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{background canvas}[default]
+
+% Tytuł slajdu: mała etykieta sekcji (numer w kolorze akcentu) + tytuł
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \vskip0.55cm
+  \ifnum\c@section>0\relax
+    {\usebeamerfont{eyebrow}%
+     {\color{mnAccent}\mn@twodigits{\insertsectionnumber}}%
+     \hskip0.6em{\color{mnMuted}\MakeUppercase{\insertsectionhead}}\par}%
+    \vskip0.18cm
+  \fi
+  {\usebeamerfont{frametitle}\usebeamercolor[fg]{frametitle}\insertframetitle\par}%
+  \vskip0.1cm
+  \global\setcounter{footnote}{0}% przypisy numerowane od 1 na każdym slajdzie
+}
+\newcommand\mn@twodigits[1]{\ifnum#1<10 0\fi#1}
+
+% Stopka: krótki tytuł po lewej, (opcjonalna adnotacja) i numer slajdu po prawej
+\gdef\mn@ainote{}
+\setbeamertemplate{footline}{%
+  \usebeamerfont{footline}\usebeamercolor[fg]{footline}%
+  \hbox to \paperwidth{%
+    \hskip1.15cm\insertshorttitle\hfill
+    \ifx\mn@ainote\@empty\else\mn@ainote\hskip1.2em\fi
+    {\color{mnText}\insertframenumber}\,/\,\inserttotalframenumber\hskip1.15cm}%
+  \vskip0.42cm
+  \gdef\mn@ainote{}}
+
+% Przypisy: mały, wyciszony tekst; znacznik w kolorze akcentu
+\setbeamerfont{footnote}{size=\tiny}
+\setbeamerfont{footnote mark}{size=\tiny}
+\setbeamercolor{footnote}{fg=mnMuted}
+\setbeamercolor{footnote mark}{fg=mnAccent}
+\setbeamertemplate{footnote}{%
+  \parindent0pt\noindent\raggedright\hangindent0.8em\hangafter1
+  \hbox to 0.8em{\usebeamercolor[fg]{footnote mark}\insertfootnotemark\hfil}%
+  \insertfootnotetext\par}
+\renewcommand\footnoterule{\kern-2pt{\color{mnFaint}\hrule width 1.6cm height 0.4pt}\kern3pt}
+\newcommand{\fn}[1]{\footnote[frame]{#1}}
+
+% Strona tytułowa
+\newcommand{\supervisor}[1]{\def\insertsupervisor{#1}}
+\let\insertsupervisor\@empty
+\setbeamertemplate{title page}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \fill[mnAccent] (current page.north west) rectangle
+      ([xshift=4pt]current page.south west);
+  \end{tikzpicture}%
+  \vskip0.2cm
+  {\usebeamerfont{subtitle}\usebeamercolor[fg]{subtitle}\insertsubtitle\par}
+  \vskip0.45cm
+  {\usebeamerfont{title}\usebeamercolor[fg]{title}%
+   \parbox{0.92\linewidth}{\raggedright\linespread{1.08}\selectfont\inserttitle}\par}
+  \vskip0.9cm
+  {\color{mnFaint}\rule{\linewidth}{0.4pt}}\par
+  \vskip0.4cm
+  {\usebeamerfont{author}\insertauthor\par}
+  \ifx\insertsupervisor\@empty\else
+    \vskip0.12cm
+    {\usebeamerfont{institute}\color{mnMuted}Promotor: \insertsupervisor\par}
+  \fi
+  \vskip0.12cm
+  {\usebeamerfont{institute}\color{mnMuted}\insertinstitute\par}
+  \vskip0.12cm
+  {\usebeamerfont{date}\color{mnMuted}\insertdate\par}
+}
+
+% ---------------------------------------------------------------------
+%  Listy
+% ---------------------------------------------------------------------
+\setbeamertemplate{itemize item}{%
+  \raisebox{0.28ex}{\color{mnAccent}\rule{0.36em}{0.36em}}}
+\setbeamertemplate{itemize subitem}{%
+  \raisebox{0.42ex}{\color{mnMuted}\rule{0.5em}{0.8pt}}}
+\setbeamertemplate{enumerate item}{%
+  {\color{mnAccent}\insertenumlabel}}
+\setlength{\leftmargini}{1.3em}
+\addtobeamertemplate{itemize/enumerate body begin}{}{\setlength{\itemsep}{0.45em}}
+
+% ---------------------------------------------------------------------
+%  Elementy pomocnicze
+% ---------------------------------------------------------------------
+\newtcolorbox{mnbox}[1][]{enhanced,frame hidden,sharp corners,
+  colback=mnSurface,borderline west={2.2pt}{0pt}{mnAccent},
+  left=9pt,right=9pt,top=6pt,bottom=6pt,before upper=\raggedright,boxsep=0pt,before skip=4pt,after skip=6pt,#1}
+\newcommand{\keybox}[1]{\begin{mnbox}#1\end{mnbox}}
+
+\newcommand{\source}[1]{\par\vfill{\scriptsize\color{mnMuted}#1\par}}
+\newcommand{\muted}[1]{{\color{mnMuted}#1}}
+\newcommand{\acc}[1]{{\color{mnAccent}#1}}
+
+\newcommand{\ainote}[1]{\gdef\mn@ainote{#1}}
+
+% Style TikZ wspólne dla schematów
+\tikzset{
+  mn box/.style={draw=mnFaint,fill=white,rounded corners=2pt,line width=0.6pt,
+    align=center,font=\footnotesize,inner sep=5pt,text=mnText},
+  mn accent box/.style={mn box,draw=mnAccent,fill=mnAccentSoft},
+  mn arrow/.style={-{Stealth[length=4pt,width=4pt]},draw=mnMuted,line width=0.6pt},
+  mn label/.style={font=\scriptsize,text=mnMuted},
+}
+
+\mode<all>

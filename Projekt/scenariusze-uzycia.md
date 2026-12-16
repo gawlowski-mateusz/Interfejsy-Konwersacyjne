@@ -245,7 +245,7 @@ Oznaczenia: **U** — użytkownik, **A** — asystent, *[…]* — działanie sy
 #### Przykładowy dialog (wypowiedzi z naszego zbioru do ćwiczenia 3)
 
 > **U:** Ile jeszcze mam czekać?! Amortyzatory KYB miały być wczoraj, a status od tygodnia stoi na „w realizacji”.
-> **A:** Sprawdziłem: amortyzatory są w drodze, będą gotowe jutro do dwunastej.
+> **A:** Amortyzatory są w drodze, będą gotowe jutro do dwunastej. Przepraszam za opóźnienie.
 > **U:** Brawo, trzeci raz to samo słyszę.
 > **A:** Rozumiem. Mogę przekazać sprawę konsultantowi, który sprawdzi dostawę — przekazać?
 

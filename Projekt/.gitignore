@@ -1,0 +1,16 @@
+__pycache__/
+
+# Pliki pomocnicze prezentacji (pdflatex)
+prezentacja/*.aux
+prezentacja/*.log
+prezentacja/*.nav
+prezentacja/*.out
+prezentacja/*.snm
+prezentacja/*.toc
+prezentacja/*.vrb
+prezentacja/*.fls
+prezentacja/*.fdb_latexmk
+prezentacja/*.synctex.gz
+
+# PDF roboczy — do repozytorium trafia kopia z nazwą Gawlowski_Wojtun_...
+prezentacja/prezentacja.pdf

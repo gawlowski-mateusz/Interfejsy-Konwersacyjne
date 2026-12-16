@@ -1,0 +1,1411 @@
+[
+  {
+    "name": "szukaj_czesci",
+    "description": "Użytkownik szuka części (oryginału lub zamienników) do pojazdu Toyota/Lexus, np. 'klocki do Corolli z 2017', 'lista zamienników filtra kabinowego do Lexusa IS'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "kategoria": {
+          "type": "string",
+          "description": "Kategoria części ze słownika hurtowni; potoczne nazwy zamieniaj na słownikowe ('amorki' → 'amortyzatory', 'filtr pyłkowy' → 'filtr kabinowy'). Spoza słownika: 'inna' + opis w polu kategoria_opis.",
+          "enum": [
+            "klocki hamulcowe",
+            "tarcze hamulcowe",
+            "filtr kabinowy",
+            "filtr powietrza",
+            "filtr oleju",
+            "filtr paliwa",
+            "olej silnikowy",
+            "świece zapłonowe",
+            "amortyzatory",
+            "wahacz",
+            "pompa wody",
+            "sprzęgło",
+            "akumulator",
+            "pióra wycieraczek",
+            "lusterko",
+            "reflektor",
+            "pasek rozrządu",
+            "łożysko koła",
+            "szyba",
+            "inna"
+          ]
+        },
+        "kategoria_opis": {
+          "type": "string",
+          "description": "Tylko gdy kategoria = 'inna'."
+        },
+        "pojazd": {
+          "type": "object",
+          "description": "Pojazd w formie podstawowej (mianownik), bez zgadywania brakujących danych.",
+          "properties": {
+            "marka": {
+              "type": "string",
+              "enum": [
+                "Toyota",
+                "Lexus"
+              ],
+              "description": "Podaj tylko, jeśli wynika z wypowiedzi lub z modelu."
+            },
+            "model": {
+              "type": "string",
+              "description": "Nazwa modelu w mianowniku, np. 'Corolla', 'Avensis', 'C-HR', 'IS', 'RX 450h'."
+            },
+            "rocznik": {
+              "type": "integer",
+              "minimum": 1980,
+              "maximum": 2027,
+              "description": "Rok produkcji; 'z szesnastego' = 2016, 'z dziewięćdziesiątego ósmego' = 1998."
+            },
+            "generacja": {
+              "type": "string",
+              "description": "Oznaczenie generacji, jeśli padło, np. 'E18', 'T27', 'XE10'."
+            },
+            "silnik": {
+              "type": "string",
+              "description": "Silnik tak, jak go opisano: pojemność i paliwo lub kod, np. '1.6 benzyna', '2.0 D-4D', '1.5 hybryda', '1ZZ-FE'."
+            }
+          }
+        },
+        "os": {
+          "type": "string",
+          "enum": [
+            "przednia",
+            "tylna",
+            "obie"
+          ]
+        },
+        "strona": {
+          "type": "string",
+          "enum": [
+            "lewa",
+            "prawa",
+            "obie"
+          ],
+          "description": "'od strony kierowcy' = lewa."
+        },
+        "producent": {
+          "type": "string",
+          "description": "Preferowany producent, np. 'Exedy', 'Bosch'."
+        },
+        "rodzaj": {
+          "type": "string",
+          "enum": [
+            "oryginal",
+            "zamienniki",
+            "wszystkie"
+          ]
+        },
+        "cena_max": {
+          "type": "number",
+          "description": "Górna granica ceny w złotych, jeśli padła."
+        },
+        "parametr_techniczny": {
+          "type": "string",
+          "description": "Np. lepkość oleju '5W40', oznaczenie skrzyni 'J160'. Przy autokorekcie ('5W30, to znaczy 5W40') — wartość ostatnia."
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "kategoria",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "uzupelnij_parametry",
+    "description": "Odpowiedź na pytanie doprecyzowujące albo dopowiedzenie parametrów bez nowego zadania, np. 'na przednią', 'z szesnastego, silnik jeden sześć'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pojazd": {
+          "type": "object",
+          "description": "Pojazd w formie podstawowej (mianownik), bez zgadywania brakujących danych.",
+          "properties": {
+            "marka": {
+              "type": "string",
+              "enum": [
+                "Toyota",
+                "Lexus"
+              ],
+              "description": "Podaj tylko, jeśli wynika z wypowiedzi lub z modelu."
+            },
+            "model": {
+              "type": "string",
+              "description": "Nazwa modelu w mianowniku, np. 'Corolla', 'Avensis', 'C-HR', 'IS', 'RX 450h'."
+            },
+            "rocznik": {
+              "type": "integer",
+              "minimum": 1980,
+              "maximum": 2027,
+              "description": "Rok produkcji; 'z szesnastego' = 2016, 'z dziewięćdziesiątego ósmego' = 1998."
+            },
+            "generacja": {
+              "type": "string",
+              "description": "Oznaczenie generacji, jeśli padło, np. 'E18', 'T27', 'XE10'."
+            },
+            "silnik": {
+              "type": "string",
+              "description": "Silnik tak, jak go opisano: pojemność i paliwo lub kod, np. '1.6 benzyna', '2.0 D-4D', '1.5 hybryda', '1ZZ-FE'."
+            }
+          }
+        },
+        "kategoria": {
+          "type": "string",
+          "description": "Kategoria części ze słownika hurtowni; potoczne nazwy zamieniaj na słownikowe ('amorki' → 'amortyzatory', 'filtr pyłkowy' → 'filtr kabinowy'). Spoza słownika: 'inna' + opis w polu kategoria_opis.",
+          "enum": [
+            "klocki hamulcowe",
+            "tarcze hamulcowe",
+            "filtr kabinowy",
+            "filtr powietrza",
+            "filtr oleju",
+            "filtr paliwa",
+            "olej silnikowy",
+            "świece zapłonowe",
+            "amortyzatory",
+            "wahacz",
+            "pompa wody",
+            "sprzęgło",
+            "akumulator",
+            "pióra wycieraczek",
+            "lusterko",
+            "reflektor",
+            "pasek rozrządu",
+            "łożysko koła",
+            "szyba",
+            "inna"
+          ]
+        },
+        "os": {
+          "type": "string",
+          "enum": [
+            "przednia",
+            "tylna",
+            "obie"
+          ]
+        },
+        "strona": {
+          "type": "string",
+          "enum": [
+            "lewa",
+            "prawa",
+            "obie"
+          ]
+        },
+        "nie_wiem": {
+          "type": "boolean",
+          "description": "Użytkownik nie zna odpowiedzi na zadane pytanie."
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "sprawdz_numer",
+    "description": "Pytanie o cenę, stan lub termin części o podanym numerze katalogowym (OE albo producenta zamiennika).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "numer_katalogowy": {
+          "type": "string",
+          "description": "Cyfry i litery bez spacji, myślnik tylko jeśli padł; cyfry wypowiedziane słownie zamień na cyfry."
+        },
+        "numer_niepelny": {
+          "type": "boolean",
+          "description": "Numer jest urwany lub część cyfr jest niezrozumiała."
+        },
+        "ilosc": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "numer_katalogowy",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "szczegoly_pozycji",
+    "description": "Pytanie o jedną pozycję z wyników: cena, stan, termin, dopasowanie ('ile kosztuje ten drugi?', 'a ten od Boscha jest od ręki?').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pozycja": {
+          "type": "object",
+          "description": "Odwołanie do pozycji z ostatnich wyników wyświetlonych na ekranie.",
+          "properties": {
+            "typ": {
+              "type": "string",
+              "enum": [
+                "numer_na_liscie",
+                "producent",
+                "oryginal",
+                "najtansza",
+                "najszybsza",
+                "ostatnio_omawiana"
+              ]
+            },
+            "wartosc": {
+              "type": "string",
+              "description": "Numer pozycji ('2') albo nazwa producenta ('TRW'); puste dla pozostałych typów."
+            }
+          },
+          "required": [
+            "typ"
+          ]
+        },
+        "aspekt": {
+          "type": "string",
+          "enum": [
+            "cena",
+            "dostepnosc",
+            "termin",
+            "dopasowanie",
+            "wszystko"
+          ]
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "pozycja",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "porownaj",
+    "description": "Porównanie co najmniej dwóch pozycji z wyników ('czym się różni ten tańszy od oryginału?').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pozycje": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "description": "Odwołanie do pozycji z ostatnich wyników wyświetlonych na ekranie.",
+            "properties": {
+              "typ": {
+                "type": "string",
+                "enum": [
+                  "numer_na_liscie",
+                  "producent",
+                  "oryginal",
+                  "najtansza",
+                  "najszybsza",
+                  "ostatnio_omawiana"
+                ]
+              },
+              "wartosc": {
+                "type": "string",
+                "description": "Numer pozycji ('2') albo nazwa producenta ('TRW'); puste dla pozostałych typów."
+              }
+            },
+            "required": [
+              "typ"
+            ]
+          },
+          "minItems": 2,
+          "maxItems": 3
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "pozycje",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "pokaz_wiecej",
+    "description": "Prośba o pozostałe wyniki ('jakie jeszcze?', 'pokaż wszystkie').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "dodaj_do_koszyka",
+    "description": "Dodanie pozycji do koszyka bez składania zamówienia.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pozycja": {
+          "type": "object",
+          "description": "Odwołanie do pozycji z ostatnich wyników wyświetlonych na ekranie.",
+          "properties": {
+            "typ": {
+              "type": "string",
+              "enum": [
+                "numer_na_liscie",
+                "producent",
+                "oryginal",
+                "najtansza",
+                "najszybsza",
+                "ostatnio_omawiana"
+              ]
+            },
+            "wartosc": {
+              "type": "string",
+              "description": "Numer pozycji ('2') albo nazwa producenta ('TRW'); puste dla pozostałych typów."
+            }
+          },
+          "required": [
+            "typ"
+          ]
+        },
+        "ilosc": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "jednostka": {
+          "type": "string",
+          "enum": [
+            "sztuka",
+            "komplet",
+            "para",
+            "litr"
+          ]
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "pozycja",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "zamow",
+    "description": "Zamówienie lub rezerwacja wybranej pozycji albo zawartości koszyka ('biorę TRW, jeden komplet, odbiór osobisty', 'zamawiam koszyk').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "pozycja": {
+          "type": "object",
+          "description": "Odwołanie do pozycji z ostatnich wyników wyświetlonych na ekranie.",
+          "properties": {
+            "typ": {
+              "type": "string",
+              "enum": [
+                "numer_na_liscie",
+                "producent",
+                "oryginal",
+                "najtansza",
+                "najszybsza",
+                "ostatnio_omawiana"
+              ]
+            },
+            "wartosc": {
+              "type": "string",
+              "description": "Numer pozycji ('2') albo nazwa producenta ('TRW'); puste dla pozostałych typów."
+            }
+          },
+          "required": [
+            "typ"
+          ]
+        },
+        "caly_koszyk": {
+          "type": "boolean"
+        },
+        "ilosc": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 999
+        },
+        "jednostka": {
+          "type": "string",
+          "enum": [
+            "sztuka",
+            "komplet",
+            "para",
+            "litr"
+          ]
+        },
+        "sposob_odbioru": {
+          "type": "string",
+          "enum": [
+            "odbior_osobisty",
+            "kurier"
+          ]
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "status_zamowienia",
+    "description": "Pytanie o stan złożonego zamówienia — po numerze, po opisie zawartości ('zamówienie na amortyzatory KYB') albo o ostatnie zamówienie.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "numer_zamowienia": {
+          "type": "string",
+          "pattern": "^[0-9]{5}$"
+        },
+        "opis_zawartosci": {
+          "type": "string"
+        },
+        "ostatnie": {
+          "type": "boolean"
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "identyfikuj_vin",
+    "description": "Użytkownik podaje numer VIN pojazdu (głosem, tekstem lub ze skanu).",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "vin": {
+          "type": "string",
+          "description": "17 znaków, wielkie litery, bez spacji."
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "vin",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "potwierdz",
+    "description": "Zgoda na ostatnie pytanie systemu ('tak', 'zgadza się', 'dawaj', 'zamawiam').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "odrzuc",
+    "description": "Zaprzeczenie ostatniemu pytaniu systemu, z poprawką lub bez ('nie, IS', 'nie, z 2005', 'nie teraz').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "poprawki": {
+          "type": "object",
+          "properties": {
+            "pojazd": {
+              "type": "object",
+              "description": "Pojazd w formie podstawowej (mianownik), bez zgadywania brakujących danych.",
+              "properties": {
+                "marka": {
+                  "type": "string",
+                  "enum": [
+                    "Toyota",
+                    "Lexus"
+                  ],
+                  "description": "Podaj tylko, jeśli wynika z wypowiedzi lub z modelu."
+                },
+                "model": {
+                  "type": "string",
+                  "description": "Nazwa modelu w mianowniku, np. 'Corolla', 'Avensis', 'C-HR', 'IS', 'RX 450h'."
+                },
+                "rocznik": {
+                  "type": "integer",
+                  "minimum": 1980,
+                  "maximum": 2027,
+                  "description": "Rok produkcji; 'z szesnastego' = 2016, 'z dziewięćdziesiątego ósmego' = 1998."
+                },
+                "generacja": {
+                  "type": "string",
+                  "description": "Oznaczenie generacji, jeśli padło, np. 'E18', 'T27', 'XE10'."
+                },
+                "silnik": {
+                  "type": "string",
+                  "description": "Silnik tak, jak go opisano: pojemność i paliwo lub kod, np. '1.6 benzyna', '2.0 D-4D', '1.5 hybryda', '1ZZ-FE'."
+                }
+              }
+            },
+            "kategoria": {
+              "type": "string",
+              "description": "Kategoria części ze słownika hurtowni; potoczne nazwy zamieniaj na słownikowe ('amorki' → 'amortyzatory', 'filtr pyłkowy' → 'filtr kabinowy'). Spoza słownika: 'inna' + opis w polu kategoria_opis.",
+              "enum": [
+                "klocki hamulcowe",
+                "tarcze hamulcowe",
+                "filtr kabinowy",
+                "filtr powietrza",
+                "filtr oleju",
+                "filtr paliwa",
+                "olej silnikowy",
+                "świece zapłonowe",
+                "amortyzatory",
+                "wahacz",
+                "pompa wody",
+                "sprzęgło",
+                "akumulator",
+                "pióra wycieraczek",
+                "lusterko",
+                "reflektor",
+                "pasek rozrządu",
+                "łożysko koła",
+                "szyba",
+                "inna"
+              ]
+            },
+            "os": {
+              "type": "string",
+              "enum": [
+                "przednia",
+                "tylna",
+                "obie"
+              ]
+            },
+            "strona": {
+              "type": "string",
+              "enum": [
+                "lewa",
+                "prawa",
+                "obie"
+              ]
+            },
+            "ilosc": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 999
+            },
+            "sposob_odbioru": {
+              "type": "string",
+              "enum": [
+                "odbior_osobisty",
+                "kurier"
+              ]
+            }
+          }
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "anuluj",
+    "description": "Rezygnacja: z bieżącego zapytania, z pozycji w koszyku lub z całej rozmowy ('zostaw to', 'zacznijmy od nowa').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "zakres": {
+          "type": "string",
+          "enum": [
+            "biezace_zadanie",
+            "koszyk",
+            "cala_rozmowa"
+          ]
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "zakres",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "powtorz",
+    "description": "Prośba o powtórzenie ostatniej odpowiedzi ('co?', 'powtórz').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "konsultant",
+    "description": "Wyraźna prośba o człowieka ('połącz mnie z konsultantem').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "powod": {
+          "type": "string"
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "poza_zakresem",
+    "description": "Temat, którego asystent nie obsługuje: inne marki, diagnostyka usterek, reklamacje i zwroty, płatności i faktury, zmiana złożonego zamówienia, inne.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "temat": {
+          "type": "string",
+          "enum": [
+            "inna_marka",
+            "diagnostyka",
+            "reklamacja_zwrot",
+            "platnosci_faktury",
+            "zmiana_zamowienia",
+            "inne"
+          ]
+        },
+        "marka": {
+          "type": "string",
+          "description": "Tylko dla tematu inna_marka."
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "temat",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "komentarz",
+    "description": "Wypowiedź bez nowej prośby: skarga, uwaga lub pochwała ('brawo, trzeci raz to samo', 'no nareszcie'). Prośbę o człowieka oznaczaj funkcją 'konsultant'.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "dotyczy": {
+          "type": "string",
+          "enum": [
+            "ostatnia_odpowiedz",
+            "zamowienie",
+            "obsluga",
+            "inne"
+          ]
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "dotyczy",
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "pomoc",
+    "description": "Pytanie o możliwości asystenta ('co potrafisz?', 'jak to działa?').",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "emocja"
+      ]
+    }
+  },
+  {
+    "name": "grzecznosc",
+    "description": "Powitanie, podziękowanie lub pożegnanie bez innej prośby.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "typ": {
+          "type": "string",
+          "enum": [
+            "powitanie",
+            "podziekowanie",
+            "pozegnanie"
+          ]
+        },
+        "emocja": {
+          "type": "object",
+          "description": "Sentyment i dominująca emocja bieżącej wypowiedzi z uwzględnieniem kilku poprzednich (te same klasy co w ćwiczeniu 3). Frustrację zaliczaj do złości. Ironia to skarga, nie pochwała.",
+          "properties": {
+            "sentyment": {
+              "type": "string",
+              "enum": [
+                "pozytywny",
+                "neutralny",
+                "negatywny"
+              ]
+            },
+            "emocja": {
+              "type": "string",
+              "enum": [
+                "radość",
+                "smutek",
+                "złość",
+                "strach",
+                "ironia",
+                "brak"
+              ]
+            },
+            "pewnosc": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100,
+              "description": "Deklarowana pewność oceny emocji, 0–100."
+            }
+          },
+          "required": [
+            "sentyment",
+            "emocja",
+            "pewnosc"
+          ]
+        }
+      },
+      "required": [
+        "typ",
+        "emocja"
+      ]
+    }
+  }
+]

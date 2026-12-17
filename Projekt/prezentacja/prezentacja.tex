@@ -32,7 +32,7 @@
 \subtitle{Interfejsy konwersacyjne \,·\, Projekt, etap 2}
 \author{Mateusz Gawłowski, Igor Wojtun}
 \institute{Informatyka Stosowana, studia II stopnia \,·\, Politechnika Wrocławska}
-\date{grudzień 2026}
+\date{semestr zimowy 2026/2027}
 
 \begin{document}
 
@@ -44,27 +44,26 @@
 % =====================================================================
 \section{Model interakcji}
 % ---------------------------------------------------------------------
-\begin{frame}{Co zaprojektowaliśmy w etapie 2}
+\begin{frame}{Postęp projektu}
   \begin{columns}[T,onlytextwidth]
     \column{0.50\textwidth}
-      \keybox{\small\textbf{Mowa niesie decyzję, ekran niesie dane.}\\
-        W mowie najważniejszy konkret i jedno pytanie; na ekranie komplet: oryginał i zamienniki, netto i brutto, stany, terminy.}
+      \keybox{\small\textbf{Istotne są konkrety}\\
+        W mowie najważniejszy są konkrety i szybkie pytania; na ekranie komplet informacji: lista częsci oryginalnych i zamienników, ceny netto i brutto, stany magazynowe, terminy.}
       \small
       \begin{itemize}\setlength{\itemsep}{0.25em}
-        \item \textbf{Inicjatywa mieszana} --- zadanie zaczyna użytkownik, asystent dopytuje tylko o to, czego brakuje.
-        \item \textbf{Kanały:} głos (dotknij i mów, słuchawka BT), tekst, dotyk, skan VIN.
-        \item \textbf{Nic nieodwracalnego bez zgody:} zamówienie i przekazanie do konsultanta zawsze po potwierdzeniu.
+        \item \textbf{Inicjatywa przemienna} --- zadanie zaczyna użytkownik, asystent dopytuje tylko o to, czego brakuje.
+        \item \textbf{Źródła:} głos, tekst, skan aparatem telefonu.
+        \item \textbf{Wymagane zgody:} zamówienie i przekazanie do konsultanta zawsze po potwierdzeniu.
       \end{itemize}
     \column{0.44\textwidth}
       {\small\muted{Rezultaty}}\par\vskip0.15cm
       \small
       \begin{tabular}{@{}r@{\hspace{0.7em}}l@{}}
         \toprule
-        {\Large\acc{19}} & intencji jako funkcje Gemini \\
-        {\Large\acc{6}} & rozmów, \acc{23} kroki (SU-01…12) \\
+        {\Large\acc{1}} & interaktywna makieta aplikacji \\
+        {\Large\acc{6}} & symulowanych rozmów \\
         {\Large\acc{19}} & aktów dialogowych systemu \\
         {\Large\acc{24}} & sytuacje wyjątkowe z reakcją \\
-        {\Large\acc{1}} & klikalna makieta aplikacji \\
         \bottomrule
       \end{tabular}
       \vskip0.2cm
@@ -79,13 +78,13 @@
     % rząd 1
     \node[b=1.6cm] (u) at (0.85,0) {\textbf{Użytkownik}\\głos, tekst,\\skan VIN};
     \node[b=2.1cm] (asr) at (3.65,0) {\textbf{Speech-to-Text}\\Chirp 3,\\normalizacja kodów};
-    \node[mn accent box,font=\scriptsize,minimum height=1.05cm,text width=2.3cm] (gem) at (6.75,0) {\textbf{Gemini}\\funkcja + parametry\\+ emocja};
-    \node[mn accent box,font=\scriptsize,minimum height=1.05cm,text width=2.1cm] (dm) at (9.85,0) {\textbf{Menedżer dialogu}\\rama, polityka,\\akt systemu};
+    \node[mn box,font=\scriptsize,minimum height=1.05cm,text width=2.3cm] (gem) at (6.75,0) {\textbf{Gemini}\\funkcja + parametry\\+ emocja};
+    \node[mn box,font=\scriptsize,minimum height=1.05cm,text width=2.1cm] (dm) at (9.85,0) {\textbf{Menedżer dialogu}\\akcja systemu};
     \node[b=1.45cm] (db) at (12.65,0) {\textbf{Baza}\\części, stany};
     % rząd 2
-    \node[b=2.1cm] (tpl) at (9.85,-1.85) {\textbf{Szablony}\\ekran {\color{mnFaint}|} mowa (WF-16)};
-    \node[b=2.3cm] (tts) at (6.75,-1.85) {\textbf{Text-to-Speech}\\Chirp 3 HD, głos Kore};
-    \node[b=2.1cm] (app) at (3.65,-1.85) {\textbf{Aplikacja}\\mowa, tekst, karty};
+    \node[b=2.1cm] (tpl) at (9.85,-1.85) {\textbf{Szablony}\\ekran {\color{mnFaint}|} mowa};
+    \node[b=2.3cm] (tts) at (6.75,-1.85) {\textbf{Text-to-Speech}\\Chirp 3 HD};
+    \node[b=2.1cm] (app) at (3.65,-1.85) {\textbf{Aplikacja}\\mowa, tekst, interfejs wizualny};
     % strzałki
     \draw[mn arrow] (u) -- (asr);
     \draw[mn arrow] (asr) -- (gem);
@@ -103,20 +102,19 @@
     \node[t,above=1pt of tts] {ok. 0,2 s};
   \end{tikzpicture}
   \vskip0.05cm\raggedright
-  \keybox{\small \textbf{Gemini tylko wybiera funkcję i parametry} (tryb ANY, temperatura 0) --- treść odpowiedzi składa menedżer z~szablonów i~danych z~bazy. Cel: mediana \mle\,2,5\,s od końca mowy (WN-01).}
-  \source{Bez Gemini (o ok. 1 s krócej): numer wpisany tekstem, skan VIN, dotknięcie podpowiedzi. Czasy z pomiarów w ćw. 1--3.}
+  \keybox{\small \textbf{Gemini tylko wybiera funkcję i parametry} --- treść odpowiedzi składa menedżer z~szablonów i~danych z~bazy. Cel: mediana \mle\,2,5\,s od końca mowy.}
 \end{frame}
 
 % =====================================================================
-\section{Intencje i przebieg dialogu}
+\section{Funkcje i przebieg dialogu}
 % ---------------------------------------------------------------------
-\begin{frame}{Intencje i wymagane informacje}
+\begin{frame}{Funkcje i wymagane informacje}
   \begin{columns}[T,onlytextwidth]
     \column{0.55\textwidth}
       \scriptsize
       \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}P{1.7cm}P{5.2cm}@{}}
         \toprule
-        \textbf{Grupa} & \textbf{Funkcje (intencje)} \\
+        \textbf{Grupa} & \textbf{Funkcje} \\
         \midrule
         wyszukiwanie & \kod{szukaj\_czesci}, \kod{uzupelnij\_parametry}, \kod{sprawdz\_numer}, \kod{identyfikuj\_vin} \\
         wyniki & \kod{szczegoly\_pozycji}, \kod{porownaj}, \kod{pokaz\_wiecej} \\
@@ -127,7 +125,7 @@
       \end{tabular*}
       \vskip0.2cm
       \small
-      \textbf{Wymagane do wyszukania:} kategoria, model, rocznik lub generacja; oś, strona i silnik --- \acc{tylko gdy dzielą wyniki}. Brakujące: z~ramy rozmowy, pytaniem albo z~VIN.
+      \textbf{Wymagane do wyszukania:} kategoria, model, rocznik lub generacja; oś, strona i silnik --- \acc{tylko gdy dzielą wyniki}.
     \column{0.40\textwidth}
       {\small\muted{Wywołanie dla „Szukam klocków hamulcowych do Toyoty Corolli z 2017.''}}\par\vskip0.1cm
       \begin{mnbox}[left=6pt,right=6pt]
@@ -178,12 +176,11 @@
 \begin{frame}{Doprecyzowanie i potwierdzenia}
   \begin{columns}[T,onlytextwidth]
     \column{0.46\textwidth}
-      \textbf{Doprecyzowanie (WF-04)}\par\vskip0.1cm
+      \textbf{Doprecyzowanie}\par\vskip0.1cm
       \small
       \begin{enumerate}\setlength{\itemsep}{0.2em}
         \item Pytanie o parametr, który \acc{najmocniej dzieli wyniki z bazy}; przy remisie: oś \ra{} strona \ra{} rocznik \ra{} silnik.
         \item Podpowiedzi tylko z wartościami \acc{istniejącymi w bazie}.
-        \item Nadmiar informacji przyjmowany: „Na przód. Silnik jeden sześć benzyna.''
         \item „Nie wiem'' \ra{} skan VIN; najwyżej \acc{3 pytania}, potem wyniki z filtrami.
       \end{enumerate}
     \column{0.50\textwidth}
@@ -201,8 +198,6 @@
         \textbf{zamówienie} & \acc{\textbf{zawsze jawne}}, arkusz \\
         \bottomrule
       \end{tabular*}
-      \vskip0.25cm
-      \keybox{\scriptsize\Uu{} …do Lexusa GS z 2003 roku.\quad \Aa{} …do Lexusa gie-es z~dwa tysiące trzeciego roku --- zgadza się?\quad \Uu{} Nie, IS.\quad \Aa{} Lexus i-es z dwa tysiące trzeciego, filtr kabinowy: trzy zamienniki i oryginał…}
   \end{columns}
 \end{frame}
 
@@ -217,11 +212,11 @@
       \scriptsize
       \begin{itemize}\setlength{\itemsep}{0.1em}
         \item mowa \mle\,25 słów, jedno pytanie na końcu, forma „ty''
-        \item \textbf{bez form z rodzajem} („Zamówienie przyjęte'', nie „sprawdziłem'')
+        \item \textbf{forma bezosobowa} („Zamówienie przyjęte'', zamiast "zamówiłem")
         \item emocji nie nazywa się wprost; ceny w mowie: netto (warsztat) lub brutto (klient)
       \end{itemize}
     \column{0.44\textwidth}
-      \textbf{Postać mówiona (WF-16)}\par\vskip0.1cm
+      \textbf{Postać mówiona}\par\vskip0.1cm
       \scriptsize
       \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll@{}}
         \toprule
@@ -237,8 +232,6 @@
         Lexus GS, C-HR & leksus gie-es, ce-ha-er \\
         \bottomrule
       \end{tabular*}
-      \vskip0.15cm
-      {\scriptsize\muted{Walidator: brak cyfr i skrótów w mowie, \mle\,28 słów, \mle\,1 pytanie, brak „-łem/-łam'', brutto = netto × 1,23.}\par}
   \end{columns}
 \end{frame}
 
@@ -253,10 +246,8 @@
           st/.style={mn box,font=\scriptsize,text width=5.4cm,align=left,minimum height=0.95cm}]
         \node[st] (s1) at (0,0) {\textbf{1. Powtórz z instrukcją}\\„Nie słyszę całego numeru. Powtórz go powoli, grupami cyfr.''};
         \node[st,below=0.22cm of s1] (s2) {\textbf{2. Zmień kanał}\\klawiatura z rozpoznanym fragmentem, skan VIN, wybór dotykiem};
-        \node[mn accent box,font=\scriptsize,text width=5.4cm,align=left,minimum height=0.95cm,below=0.22cm of s2] (s3) {\textbf{3. Konsultant} (propozycja)\\także przy frustracji = 2};
+        \node[mn box,font=\scriptsize,text width=5.4cm,align=left,minimum height=0.95cm,below=0.22cm of s2] (s3) {\textbf{3. Konsultant} (propozycja)\\także przy frustracji = 2};
       \end{tikzpicture}
-      \vskip0.1cm
-      {\scriptsize\muted{Licznik dla każdego elementu (kod, model, wybór), zerowany po sukcesie.}\par}
     \column{0.49\textwidth}
       \textbf{Wybrane sytuacje}\par\vskip0.1cm
       \scriptsize
@@ -270,12 +261,11 @@
         „ten drugi'' bez listy & „Którą część masz na myśli?'' \\
         brak sieci & mikrofon wyłączony, tekst w kolejce, stan na serwerze \\
         błąd Gemini & 1 ponowienie, potem reguły i podpowiedzi \\
-        błąd bazy & komunikat --- żadnych liczb z modelu \\
+        błąd bazy & komunikat o braku wyników \\
         nowa cena przed zamówieniem & arkusz z nową ceną, ponowne pytanie \\
         \bottomrule
       \end{tabular*}
   \end{columns}
-  \source{Pewność wypowiedzi: pewność ASR (jeśli dostępna), format, dopasowanie do bazy, lista par mylonych, flaga \kod{numer\_niepelny}. Pełny katalog: 24 sytuacje.}
 \end{frame}
 
 % ---------------------------------------------------------------------
@@ -297,12 +287,10 @@
       \vskip0.2cm
       \small
       \begin{itemize}\setlength{\itemsep}{0.15em}
-        \item emocji \acc{nie nazywa się} i \acc{nie pokazuje} użytkownikowi
-        \item pewność < 60 \ra{} tylko ton, bez licznika
+        \item emocji \acc{nie pokazuje} użytkownikowi
         \item \textbf{frustracja = 2} \ra{} propozycja konsultanta
       \end{itemize}
     \column{0.46\textwidth}
-      {\small\muted{Rozmowa R4 (wypowiedzi z naszego zbioru do ćw. 3)}}\par\vskip0.1cm
       \keybox{\scriptsize
         \Uu{} Ile jeszcze mam czekać?! Amortyzatory KYB miały być wczoraj… \hfill\akt{złość}\\[2pt]
         \Aa{} Zamówienie 48216 z amortyzatorami KYB jest w drodze --- gotowe jutro do 12:00. Przepraszam za opóźnienie.\\[2pt]
@@ -310,24 +298,22 @@
         \Aa{} Rozumiem. Mogę przekazać sprawę konsultantowi --- sprawdzi dostawę i oddzwoni. Przekazać?\\[2pt]
         \Uu{} Dawaj.\\[2pt]
         \Aa{} Przekazane. Konsultant oddzwoni w ciągu 15 minut.}
-      {\scriptsize\muted{Zgłoszenie: konto, zamówienie, problem, transkrypcja, przebieg emocji (tylko dla konsultanta).}\par}
   \end{columns}
 \end{frame}
 
 % =====================================================================
 \section{Makieta i scenariusze}
 % ---------------------------------------------------------------------
-\begin{frame}{Makieta: rozmowy odtwarzane krok po kroku}
+\begin{frame}{Makieta: symulacje rozmów i ekran aplikacji}
   \begin{columns}[T,onlytextwidth]
     \column{0.64\textwidth}
       \fcolorbox{mnFaint}{white}{\includegraphics[width=0.97\linewidth]{../makieta/zrzuty/makieta-pelna.png}}
     \column{0.32\textwidth}
       \small
       \begin{itemize}\setlength{\itemsep}{0.3em}
-        \item strona HTML bez zależności --- prototyp „Czarnoksiężnik z~Oz''
+        \item strona HTML bez zależności --- prototyp
         \item \textbf{w środku} aplikacja na Androida
-        \item \textbf{po prawej} cały cykl tury: wypowiedź, wywołanie Gemini z~emocją, baza, decyzja, tekst dla TTS
-        \item te same dane generują dokument scenariuszy --- makieta i opis są zawsze zgodne
+        \item \textbf{po prawej} cały cykl procesu (symulowana logika): wypowiedź, wywołanie Gemini z~emocją, baza, decyzja, tekst dla TTS
       \end{itemize}
   \end{columns}
 \end{frame}
@@ -335,7 +321,7 @@
 % ---------------------------------------------------------------------
 \begin{frame}{Kluczowe stany interfejsu}
   \centering
-  \zrzut{r1-4-oferta.png}{oferta: 3 karty, chip pojazdu}\hfill
+  \zrzut{r1-4-oferta.png}{oferta: 3 karty}\hfill
   \zrzut{r1-6-potwierdzenie.png}{potwierdzenie zamówienia}\hfill
   \zrzut{r2-2-tryb-tekstowy.png}{numer: przejście na tekst}\hfill
   \zrzut{r5-2-vin.png}{skan VIN, ceny brutto}\hfill
@@ -343,7 +329,7 @@
 \end{frame}
 
 % ---------------------------------------------------------------------
-\begin{frame}{Przykładowa rozmowa R1 z decyzjami systemu}
+\begin{frame}{Przykładowa rozmowa z decyzjami systemu}
   \scriptsize
   \begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}XP{3.75cm}@{}}
     \toprule
@@ -367,26 +353,15 @@
 % =====================================================================
 \section{Podsumowanie}
 % ---------------------------------------------------------------------
-\begin{frame}{Podsumowanie i następne kroki}
+\begin{frame}{Podsumowanie}
   \begin{columns}[T,onlytextwidth]
     \column{0.50\textwidth}
-      \textbf{Doprecyzowania względem etapu 1}\par\vskip0.05cm
+      \textbf{Doprecyzowane elementy}\par\vskip0.05cm
       \small
       \begin{itemize}\setlength{\itemsep}{0.15em}
         \item potwierdzenie niejawne przy pewnych parametrach, jawne przy niepewnych i \textbf{zawsze} przy zamówieniu
-        \item Gemini nie pisze odpowiedzi --- tylko funkcje i parametry
         \item VIN: cyfra kontrolna i rok modelowy w UE nieobowiązkowe \ra{} ostrzeżenie
-        \item ceny w mowie wg konta; formy bez rodzaju
-      \end{itemize}
-    \column{0.46\textwidth}
-      \textbf{Na początek etapu 3}\par\vskip0.05cm
-      \small
-      \begin{itemize}\setlength{\itemsep}{0.15em}
-        \item pomiar Gemini Live API (D8) wobec łańcucha ASR \ra{} Gemini \ra{} TTS
-        \item pewność rozpoznania w Chirp 3
-        \item test trafności wywołań funkcji na naszych wypowiedziach
-        \item rozliczanie usług ze środków projektu
-        \item dotknij i mów oraz słuchawka BT na telefonie
+        \item ceny w mowie wg konta użytkownika: netto (warsztat) lub brutto (klient)
       \end{itemize}
   \end{columns}
   \vskip0.5cm
